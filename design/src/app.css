@@ -969,3 +969,18 @@ html.ip-theater .ip-player-head { display: none; }
 html.ip-theater .e2-player { position: fixed; inset: 0; z-index: 900; border-radius: 0; background: #000; display: flex; flex-direction: column; margin: 0; padding: 0; border: 0; }
 html.ip-theater .e2-player > .row { display: none; }
 html.ip-theater .e2-player .ip-stage { flex: 1; height: 100%; max-height: none; aspect-ratio: auto; border-radius: 0; }
+
+/* narrow window: the top menu keeps every section visible (labels give way first, then spacing) */
+.nav { justify-content: safe space-evenly; }
+.nav.compact button { min-width: 44px; padding: 8px 8px; }
+.nav.compact button span { display: none; }
+.nav.compact button svg { font-size: 25px; }
+.nav.tight { gap: 0; padding-inline: 6px 24px; justify-content: flex-start; }
+.nav.tight button { min-width: 38px; padding: 7px 6px; }
+.nav.tight button svg { font-size: 22px; }
+
+/* Enigma2 remote: the receiver's own screen beside the remote */
+.e2-remote-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 440px); gap: 12px; align-items: start; }
+@media (max-width: 980px) { .e2-remote-wrap { grid-template-columns: minmax(0, 1fr); } }
+.e2-screen-img { display: grid; place-items: center; aspect-ratio: 16 / 9; margin: 0 10px 8px; border-radius: 10px; background: #000; overflow: hidden; }
+.e2-screen-img img { width: 100%; height: 100%; object-fit: contain; display: block; }

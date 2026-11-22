@@ -29,5 +29,8 @@ const dirs = E.e2ParseServices(JSON.stringify({ services: [{ servicename: 'Astra
 ok(dirs.length === 1 && dirs[0].dir === true, 'a satellite in the list is marked as a folder');
 ok(E.e2MovieUrl({ host: '192.168.1.20', port: 80, user: 'root', pass: 'x y' }, '/media/hdd/movie/a b.ts') === 'http://root:x%20y@192.168.1.20:80/file?file=%2Fmedia%2Fhdd%2Fmovie%2Fa%20b.ts', 'a recording is played over the web interface, login and path escaped');
 
+const sats = E.e2ParseSatellites(JSON.stringify({ satellites: [{ service: '1:7:1:0:0:0:0:0:0:0:(type == 1) FROM SATELLITES WHERE satellitePosition == 3300', name: 'Hispasat (30.0W)' }] }));
+ok(sats.length === 1 && sats[0].dir && /3300/.test(sats[0].ref) && E.e2ParseSatellites('x').length === 0, '/api/getsatellites as folders; bad answer gives nothing');
+
 console.log(`Passed ${pass}, failed ${fail.length}`);
 if (fail.length) process.exitCode = 1;

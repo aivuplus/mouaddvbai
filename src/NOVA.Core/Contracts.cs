@@ -147,6 +147,8 @@ public sealed class ServiceInfo
     /// <summary>Real picture size read from the video stream's own header during the scan (0 when scrambled or not seen).</summary>
     public int VideoWidth { get; set; }
     public int VideoHeight { get; set; }
+    /// <summary>Measured bitrate of the video PID during the scan (kb/s, 0 when too short to tell).</summary>
+    public int VideoKbps { get; set; }
     public bool IsRadio => ServiceType is 0x02 or 0x0A;
     public bool IsTv => ServiceType is 0x01 or 0x11 or 0x16 or 0x19 or 0x1F or 0x20;
 }

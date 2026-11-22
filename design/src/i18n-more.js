@@ -241,4 +241,8 @@ Object.assign(AR, {
   'Connecting to the receiver stream…': 'جارٍ الاتصال ببث الجهاز…',
   'No picture data from the receiver yet': 'لم تصل بيانات الصورة من الجهاز بعد',
   'Check the stream port (8001), the streaming login (Edit the receiver) and that the receiver has a free tuner for this channel.': 'تحقق من منفذ البث (8001) ومن اسم المستخدم وكلمة المرور للبث (تعديل الجهاز) ومن وجود موالف حر في الجهاز لهذه القناة.',
+  'Receiver screen': 'شاشة الجهاز',
+  'Live': 'مباشر',
+  'Live screen is off.': 'الشاشة المباشرة متوقفة.',
+  'What the receiver shows on its TV: its skin, menus and settings. Use the remote to move through them.': 'ما يعرضه الجهاز على التلفاز: السكين والقوائم والإعدادات. استعمل جهاز التحكم للتنقل فيها.',
 });

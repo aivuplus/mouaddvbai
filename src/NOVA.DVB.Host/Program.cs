@@ -426,6 +426,7 @@ internal static class Program
             if (!locked && !scanner.HasPat && now > lockDeadline) break;      // nothing is broadcasting here
             if (noCarrierMs > 0 && reportsPresence && !present && !anyQuality && !locked && !scanner.HasPat && now > scanStart + noCarrierMs) break;
             if (probe != null && now < scanStart + 1200 && scanner.IsComplete) continue;   // a moment for the T2-MI probe
+            if (probe != null && now < scanStart + 2600 && scanner.IsComplete && probe.Undecided) continue;   // a PID still being tried as T2-MI / TS-in-TS
             if (scanner.HasPat && patAt == 0) patAt = now;
             if (!scanner.IsComplete)
             {
@@ -447,13 +448,15 @@ internal static class Program
             catch (InvalidOperationException) { }            // the capture thread added a PID meanwhile: go on
         }
         _scanner = null;
+        try { scanner.FinishVideoRates(); } catch (InvalidOperationException) { }
         if (probe != null) _analyzer = null;
         var t2Found = new JsonArray();
         if (probe != null)
             foreach (var f in probe.T2mi().Where(f => f.InnerPackets > 0))
             {
                 t2Found.Add(new JsonObject { ["pid"] = f.Pid, ["plp"] = f.Plp, ["plps"] = new JsonArray(f.Plps.Select(x => (JsonNode)x).ToArray()), ["innerPackets"] = f.InnerPackets });
-                Log.Info($"Scan: T2-MI found on PID {f.Pid}, PLPs [{string.Join(",", f.Plps)}], {f.InnerPackets} inner TS packets");
+                Log.Info(f.Direct ? $"Scan: TS-in-TS found on PID {f.Pid}, {f.InnerPackets} inner TS packets"
+                                  : $"Scan: T2-MI found on PID {f.Pid}, PLPs [{string.Join(",", f.Plps)}], {f.InnerPackets} inner TS packets");
             }
         var services = scanner.Services.Where(s => s.Name.Length > 0 || s.Streams.Count > 0).ToList();
         // A BISS-scrambled T2-MI PID (Abertis feeds) cannot be recognised from its payload. What can be seen: one

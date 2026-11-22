@@ -101,9 +101,14 @@ async function e2LoadList() {
 }
 async function e2LoadServices(ref) {
   E2.loading = 'services'; E2.services = []; E2.epg = {}; e2Render();
-  const r = await e2Api(`/api/getservices?sRef=${encodeURIComponent(ref)}`, undefined, 30000);
+  const r = await e2Api(`/api/getservices?sRef=${encodeURIComponent(ref)}`, undefined, 45000);
   E2.loading = '';
   E2.services = r.ok ? e2ParseServices(r.text) : [];
+  /* some images give the satellite list only through /api/getsatellites */
+  if (!E2.services.length && !E2.stack.length && E2.src === 'sat') {
+    const rs = await e2Api(`/api/getsatellites?stype=${E2.stype}`, undefined, 30000);
+    if (rs.ok) { E2.services = e2ParseSatellites(rs.text); if (E2.services.length) { E2.err = ''; e2Render(); return; } }
+  }
   if (!r.ok) E2.err = e2Err(r);
   e2Render();
   if (r.ok && E2.services.some(x => !x.dir)) e2LoadEpgNow(ref);
@@ -118,6 +123,13 @@ async function e2LoadEpgNow(ref) {
     E2.epg = map;
     if (S.view === 'enigma2' && E2.tab === 'channels') e2Render();
   } catch (e) { /* the receiver has no guide for this list */ }
+}
+/* /api/getsatellites: { satellites: [ { service, name } ] } - every satellite opens its own channel list */
+function e2ParseSatellites(text) {
+  try {
+    const j = typeof text === 'string' ? JSON.parse(text) : text;
+    return (j.satellites || []).filter(x => x && x.service).map(x => ({ ref: x.service, name: x.name || x.service, iptv: false, dir: true }));
+  } catch (e) { return []; }
 }
 function e2OpenDir(svc) { E2.stack.push({ ref: svc.ref, name: svc.name }); e2LoadServices(svc.ref); }
 function e2Back() {
@@ -169,7 +181,25 @@ async function e2Status() {
 }
 function e2Key(name) {
   const code = E2_KEYS[name]; if (!code) return;
-  e2Api(`/api/remotecontrol?command=${code}`, undefined, 6000).then(r => { if (!r.ok) toast(e2Err(r), 'warn'); });
+  e2Api(`/api/remotecontrol?command=${code}`, undefined, 6000).then(r => { if (!r.ok) toast(e2Err(r), 'warn'); else { clearTimeout(e2LiveT); e2LiveT = setTimeout(e2LiveTick, 450); } });
+}
+/* The receiver's own screen (its skin, menus and picture) next to the remote, refreshed while the tab is open,
+   so the receiver is fully controlled from here. */
+let e2LiveT = 0, e2LiveBusy = false;
+function e2LiveTick() {
+  clearTimeout(e2LiveT);
+  if (S.view !== 'enigma2' || E2.tab !== 'remote' || E2.live === false || !e2Box() || document.hidden) return;
+  if (e2LiveBusy) return;
+  e2LiveBusy = true;
+  e2Api('/grab?format=jpg&r=720&mode=all', undefined, 10000).then(r => {
+    e2LiveBusy = false;
+    if (r.ok && r.dataUrl) {
+      E2.liveImg = r.dataUrl;
+      const im = document.getElementById('e2-live'); if (im) { im.src = r.dataUrl; im.hidden = false; }
+      const w = document.getElementById('e2-live-wait'); if (w) w.remove();
+    } else { const w = document.getElementById('e2-live-wait'); if (w) w.textContent = e2Err(r); }
+    e2LiveT = setTimeout(e2LiveTick, 1500);
+  });
 }
 
 /* ---------- watching a receiver channel in MouadDVB ---------- */
@@ -177,6 +207,7 @@ function e2Watch(svc) {
   const b = e2Box(); if (!b || !svc) return;
   const url = e2StreamOf(svc.ref);
   E2.playing = { ref: svc.ref, name: svc.name, iptv: !!url };
+  E2.tab = 'channels';                                        /* the picture is shown on the Channels tab */
   if (url) {                                                 /* an IPTV service of the bouquet: the player opens its URL */
     e2Post({ cmd: 'playStream', url, opts: playOpts(null) });
   } else {
@@ -197,7 +228,9 @@ function e2Zap(step) {
 function e2OnOpened() {
   const p = E2.pending; if (!p) return false;
   E2.pending = null;
-  e2Post({ cmd: 'play', sid: p.sid, name: p.name, provider: '', freqMHz: 0, pol: 'H', symbolRate: 0, satPosition: 0, number: 0, serviceType: 0, diseqcPort: 0, opts: playOpts(null) });
+  /* a receiver stream arrives in bursts over the network: a larger buffer keeps the picture smooth */
+  const o = playOpts(null);
+  e2Post({ cmd: 'play', sid: p.sid, name: p.name, provider: '', freqMHz: 0, pol: 'H', symbolRate: 0, satPosition: 0, number: 0, serviceType: 0, diseqcPort: 0, opts: { ...o, buffer: Math.max(Number(o.buffer) || 0, 1500) } });
   return true;
 }
 /* what the receiver stream is doing, under the picture: receiving, waiting, or the error in words */
@@ -267,7 +300,12 @@ function e2ChannelsHTML() {
 }
 function e2RemoteHTML() {
   const k = (name, label, cls = '') => `<button class="btn e2-k ${cls}" data-act="e2-key" data-v="${name}" aria-label="${esc(label)}" data-tip="${esc(label)}">${label}</button>`;
-  return `<section class="card e2-remote">
+  if (E2.live !== false) setTimeout(e2LiveTick, 60);
+  const screen = `<section class="card e2-screen"><div class="row" style="padding:8px 10px;gap:8px"><b class="sp">${t('Receiver screen')}</b>
+      <label class="row" style="gap:6px"><input type="checkbox" data-chg="e2-live" ${E2.live !== false ? 'checked' : ''}>${t('Live')}</label></div>
+    <div class="e2-screen-img">${E2.live !== false ? `<img id="e2-live" alt="${t('Receiver screen')}" ${E2.liveImg ? `src="${E2.liveImg}"` : 'hidden'}>${E2.liveImg ? '' : `<span id="e2-live-wait" class="muted">${t('Loading…')}</span>`}` : `<span class="muted">${t('Live screen is off.')}</span>`}</div>
+    <p class="hint" style="padding:0 10px 10px">${t('What the receiver shows on its TV: its skin, menus and settings. Use the remote to move through them.')}</p></section>`;
+  return `<div class="e2-remote-wrap">${screen}<section class="card e2-remote">
     <div class="e2-rrow">${k('power', '⏻', 'danger')}<span class="sp"></span>${k('mute', '🔇')}</div>
     <div class="e2-grid3">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => k(String(n), String(n))).join('')}${k('prev', '↺')}${k('0', '0')}${k('help', '?')}</div>
     <div class="e2-rrow">${k('volup', 'VOL +')}${k('chup', 'CH +')}</div><div class="e2-rrow">${k('voldown', 'VOL −')}${k('chdown', 'CH −')}</div>
@@ -276,7 +314,7 @@ function e2RemoteHTML() {
     <div class="e2-rrow">${k('red', '', 'e2-red')}${k('green', '', 'e2-green')}${k('yellow', '', 'e2-yellow')}${k('blue', '', 'e2-blue')}</div>
     <div class="e2-rrow">${k('tv', 'TV')}${k('radio', 'RADIO')}${k('audio', 'AUDIO')}${k('subtitle', 'SUB')}${k('text', 'TXT')}${k('list', 'LIST')}</div>
     <div class="e2-rrow">${k('rewind', '⏪')}${k('play', '▶')}${k('pause', '⏸')}${k('stop', '⏹')}${k('ff', '⏩')}${k('rec', '⏺', 'danger')}</div>
-    <p class="hint">${t('The keys act on the receiver itself, as its own remote does. Arrow keys, Enter and Escape on the keyboard work too while this tab is open.')}</p></section>`;
+    <p class="hint">${t('The keys act on the receiver itself, as its own remote does. Arrow keys, Enter and Escape on the keyboard work too while this tab is open.')}</p></section></div>`;
 }
 function e2BoxHTML(b) {
   const i = E2.info || {}, sg = E2.signal || {}, cur = E2.current?.info || {}, now = E2.current?.now || {};
@@ -419,6 +457,7 @@ A['e2-grab'] = async () => {
   if (r.ok && r.dataUrl) { E2.grab = r.dataUrl; e2Render(); } else toast(e2Err(r), 'warn');
 };
 CHG['e2-bouquet'] = el => e2LoadBouquet(el.value);
+CHG['e2-live'] = el => { E2.live = el.checked; e2Render(); };
 let e2qT = 0;
 CHG['e2-q'] = el => { E2.q = el.value; clearTimeout(e2qT); e2qT = setTimeout(() => { e2Render(); const i = document.getElementById('e2-q'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 150); };
 
@@ -451,4 +490,4 @@ if (typeof NAV !== 'undefined' && !NAV.some(x => x[0] === 'enigma2')) {
 }
 VIEWS.push('enigma2');
 
-if (typeof module !== 'undefined') module.exports = { e2Sid, e2StreamOf, e2StreamUrl, e2ParseBouquets, e2ParseServices, e2IsMarker, e2IsDir, e2RootRef, e2MovieUrl, E2_KEYS };
+if (typeof module !== 'undefined') module.exports = { e2Sid, e2StreamOf, e2StreamUrl, e2ParseBouquets, e2ParseServices, e2IsMarker, e2IsDir, e2RootRef, e2MovieUrl, e2ParseSatellites, E2_KEYS };

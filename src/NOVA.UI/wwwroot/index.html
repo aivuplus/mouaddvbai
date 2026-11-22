@@ -1175,6 +1175,21 @@ html.ip-theater .e2-player { position: fixed; inset: 0; z-index: 900; border-rad
 html.ip-theater .e2-player > .row { display: none; }
 html.ip-theater .e2-player .ip-stage { flex: 1; height: 100%; max-height: none; aspect-ratio: auto; border-radius: 0; }
 
+/* narrow window: the top menu keeps every section visible (labels give way first, then spacing) */
+.nav { justify-content: safe space-evenly; }
+.nav.compact button { min-width: 44px; padding: 8px 8px; }
+.nav.compact button span { display: none; }
+.nav.compact button svg { font-size: 25px; }
+.nav.tight { gap: 0; padding-inline: 6px 24px; justify-content: flex-start; }
+.nav.tight button { min-width: 38px; padding: 7px 6px; }
+.nav.tight button svg { font-size: 22px; }
+
+/* Enigma2 remote: the receiver's own screen beside the remote */
+.e2-remote-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 440px); gap: 12px; align-items: start; }
+@media (max-width: 980px) { .e2-remote-wrap { grid-template-columns: minmax(0, 1fr); } }
+.e2-screen-img { display: grid; place-items: center; aspect-ratio: 16 / 9; margin: 0 10px 8px; border-radius: 10px; background: #000; overflow: hidden; }
+.e2-screen-img img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
 </style>
 <div class="backdrop" aria-hidden="true"></div>
 <div class="app" id="app">
@@ -1605,6 +1620,10 @@ Object.assign(AR, {
   'Connecting to the receiver stream…': 'جارٍ الاتصال ببث الجهاز…',
   'No picture data from the receiver yet': 'لم تصل بيانات الصورة من الجهاز بعد',
   'Check the stream port (8001), the streaming login (Edit the receiver) and that the receiver has a free tuner for this channel.': 'تحقق من منفذ البث (8001) ومن اسم المستخدم وكلمة المرور للبث (تعديل الجهاز) ومن وجود موالف حر في الجهاز لهذه القناة.',
+  'Receiver screen': 'شاشة الجهاز',
+  'Live': 'مباشر',
+  'Live screen is off.': 'الشاشة المباشرة متوقفة.',
+  'What the receiver shows on its TV: its skin, menus and settings. Use the remote to move through them.': 'ما يعرضه الجهاز على التلفاز: السكين والقوائم والإعدادات. استعمل جهاز التحكم للتنقل فيها.',
 });
 
 /* Arabic text for plugins and the smaller info bar. */
@@ -2793,7 +2812,7 @@ function renderChrome() {
   $('#app').className = `app ${S.layout.sidebar ? '' : 'no-side'} ${theater ? 'theater' : ''}`;
   $('#top').innerHTML = `${TOPART}
     <button class="brand" data-act="go" data-v="live" aria-label="MouadDVB">${LOGO}<span class="brand-word"><b>Mouad</b><span>DVB</span><small>${t('Professional Satellite TV Solution')}</small></span></button>
-    <nav class="nav" aria-label="${t('Main sections')}">${NAV.map(([v, i, l]) => `<button data-act="go" data-v="${v}" ${S.view === v ? 'aria-current="page"' : ''}>${ic(i)}<span>${t(l)}</span></button>`).join('')}</nav>
+    <nav class="nav" aria-label="${t('Main sections')}">${NAV.map(([v, i, l]) => `<button data-act="go" data-v="${v}" ${S.view === v ? 'aria-current="page"' : ''} aria-label="${t(l)}" data-tip="${t(l)}">${ic(i)}<span>${t(l)}</span></button>`).join('')}</nav>
     <div class="top-end"><div class="winbar">
       <button data-act="about" aria-label="${t('About')}" data-tip="${t('About')}">${ic('info')}</button>
       <button data-act="win-min" aria-label="${t('Minimize')}" data-tip="${t('Minimize')}">${ic('min')}</button>
@@ -2804,11 +2823,22 @@ function renderChrome() {
     <div class="side-foot">${DISH}<b>MouadDVB</b><small>v1.3.0 &nbsp;•&nbsp; ${t('Professional Edition')}</small></div>`;
   renderStatus();
   tickClock();
+  requestAnimationFrame(fitNav);
 }
 function tickClock() {
   const c = $('#clock'), d = $('#date');
   if (c) { const n = new Date(); c.textContent = fmtTime(n); d.textContent = fmtDay(n); }
 }
+/* A narrow window: the top menu first drops its labels (icons with tooltips), then tightens, so no section
+   (Settings at the end) is pushed out of sight. Measured, not guessed from the window width. */
+function fitNav() {
+  const n = document.querySelector('#top .nav'); if (!n) return;
+  n.classList.remove('compact', 'tight');
+  if (n.scrollWidth > n.clientWidth + 2) n.classList.add('compact');
+  if (n.scrollWidth > n.clientWidth + 2) n.classList.add('tight');
+  n.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+}
+addEventListener('resize', () => { clearTimeout(fitNav.t); fitNav.t = setTimeout(fitNav, 60); });
 function renderStatus() {
   const m = S.mode, ch = curCh();
   const std = hasDevice() ? tpOf(ch)?.std || '—' : '—';
@@ -4619,8 +4649,8 @@ function mergeScan(o) {
       const fresh = o.build(f, sat, tp, keep.lcn);
       for (const field of SCAN_FIELDS) if (fresh[field] !== undefined) keep[field] = fresh[field];
       /* the size read in this scan, or the one confirmed by watching it, decides HD/SD - not the declared service type */
-      if (fresh.res) keep.res = fresh.res;
-      else if (keep.res && keep.type !== 'radio') keep.q = qualityFromRes(keep.res) || keep.q;
+      if (fresh.res) { keep.res = fresh.res; keep.resSrc = fresh.resSrc || 'scan'; }
+      else if (keep.res && keep.resSrc && keep.type !== 'radio') keep.q = qualityFromRes(keep.res) || keep.q;
       if (!keep.renamed) keep.name = fresh.name;
       keep.f = tp.freq; keep.p = tp.pol;
       if (streamKey(tp)) keep.sk = streamKey(tp); else delete keep.sk;
@@ -5546,7 +5576,19 @@ if (NATIVE) (() => {
     if (cv.includes('MPEG')) return 'SD';
     return 'SD';
   };
-  /* Refresh saved lists with the real value, except channels already confirmed by a real decode (res set). */
+  /* When the picture size could not be read in the scan (scrambled, or no header in time): an H.264/HEVC channel
+     declared as SD (type 0x01 is formally MPEG-2 SD, 0x16 H.264 SD - both often set on HD channels) is taken as HD
+     when its measured video bitrate is that of HD. The decoded picture corrects it when watched. */
+  const qFromScan = f => {
+    const q = qFromStream(f.svcType, f.video?.codec, f.type === 'radio');
+    const st = Number(f.svcType) || 0, cv = String(f.video?.codec || '').toUpperCase();
+    if (q === 'SD' && (st === 0x01 || st === 0x16) && /264|265|AVC|HEVC/.test(cv) && f.vkbps >= 5000) return 'HD';
+    return q;
+  };
+  /* Old lists carried a made-up "720 x 576" for channels never watched, which kept them SD: a size is kept only
+     when it was read (scan) or decoded (watching). Once. */
+  if (!S.settings.resV) { S.channels.forEach(c => { if (c.res && !c.resSrc) delete c.res; }); S.settings.resV = 1; }
+  /* Refresh saved lists with the real value, except channels whose size was read or decoded. */
   S.channels.forEach(c => { if (c.type !== 'radio' && !c.res) { const q = qFromStream(c.svcType, c.vcodec, false); if (q) c.q = q; } });
   function manualTp() {
     const s2 = scan.mstd === 'DVB-S2';
@@ -5634,7 +5676,7 @@ if (NATIVE) (() => {
        and no quality at all), stop waiting for a missing PMT 1.5 s after the PAT and names. Careful: the old timings. */
     const fast = (S.settings.scanSpeed || 'fast') !== 'careful';
     /* videoMs: a short moment more for clear video headers, so HD/SD comes from the real picture size */
-    const timing = fast ? { timeoutMs: 7000, lockMs: 1800, psiSettleMs: 1500, pollMs: 60, noCarrierMs: 1000, videoMs: 700 } : { timeoutMs: 9000, lockMs: 3000, psiSettleMs: 3500, pollMs: 150, noCarrierMs: 0, videoMs: 1600 };
+    const timing = fast ? { timeoutMs: 7000, lockMs: 1800, psiSettleMs: 1500, pollMs: 60, noCarrierMs: 1000, videoMs: 1200 } : { timeoutMs: 9000, lockMs: 3000, psiSettleMs: 3500, pollMs: 150, noCarrierMs: 0, videoMs: 1600 };
     const tp = scan.tps[scan.i], sat = satById(scan.sat);
     /* Auto T2-MI (Abertis): every T2-MI PID the key list has a key for on this frequency is scanned inside, each
        right after this transponder (which is still scanned normally). PIDs from the keys, never guessed. */
@@ -5659,7 +5701,7 @@ if (NATIVE) (() => {
       const radio = sv.serviceType === 2 || sv.serviceType === 0x0A || (!video && audio.length > 0);
       if (!video && !audio.length) return;
       if ((radio && !scan.radio) || (!radio && !scan.tv) || (scan.fta && !sv.freeToAir)) return;
-      scan.found.push({ name: sv.name || `Service ${sv.sid}`, provider: sv.provider, type: radio ? 'radio' : 'tv', fta: sv.freeToAir, caids: Array.isArray(sv.caSystems) ? sv.caSystems : [], tp: p, sid: sv.sid, tsid: sv.tsid, onid: sv.onid || m.onid || 0, svcType: sv.serviceType, vw: Number(sv.videoWidth) || 0, vh: Number(sv.videoHeight) || 0, video, audio, subs: sv.streams.filter(x => x.kind === 'subtitle'), txt: sv.streams.some(x => x.kind === 'teletext') });
+      scan.found.push({ name: sv.name || `Service ${sv.sid}`, provider: sv.provider, type: radio ? 'radio' : 'tv', fta: sv.freeToAir, caids: Array.isArray(sv.caSystems) ? sv.caSystems : [], tp: p, sid: sv.sid, tsid: sv.tsid, onid: sv.onid || m.onid || 0, svcType: sv.serviceType, vw: Number(sv.videoWidth) || 0, vh: Number(sv.videoHeight) || 0, vkbps: Number(sv.videoKbps) || 0, video, audio, subs: sv.streams.filter(x => x.kind === 'subtitle'), txt: sv.streams.some(x => x.kind === 'teletext') });
       added++;
     });
     /* T2-MI found inside this transponder (Look inside T2-MI feeds): its inner channels are scanned next,
@@ -5779,8 +5821,8 @@ if (NATIVE) (() => {
     const radio = f.type === 'radio';
     const words = f.name.replace(/[^\p{L}\p{N} ]/gu, '').trim().split(/\s+/);
     return { id: uid('ch'), lcn, name: f.name, provider: f.provider || '', code: words.slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'TV', num: '', kind: radio ? 'radio' : 'news',
-      q: radio ? 'R' : (qualityFromRes(f.vw, f.vh) || qFromStream(f.svcType, f.video?.codec, radio)), p1: '#3a4678', p2: '#1d2547', type: f.type, sat: sat.id, f: tp.freq, p: tp.pol, tp: 0,
-      vcodec: f.video?.codec || '', acodec: f.audio[0]?.codec || '', res: f.vw && f.vh ? `${f.vw} x ${f.vh}` : '', kbps: 0, sid: f.sid, tsid: f.tsid, vpid: f.video?.pid || 0, apid: f.audio[0]?.pid || 0,
+      q: radio ? 'R' : (qualityFromRes(f.vw, f.vh) || qFromScan(f)), p1: '#3a4678', p2: '#1d2547', type: f.type, sat: sat.id, f: tp.freq, p: tp.pol, tp: 0,
+      vcodec: f.video?.codec || '', acodec: f.audio[0]?.codec || '', res: f.vw && f.vh ? `${f.vw} x ${f.vh}` : '', ...(f.vw && f.vh ? { resSrc: 'scan' } : {}), kbps: 0, sid: f.sid, tsid: f.tsid, vpid: f.video?.pid || 0, apid: f.audio[0]?.pid || 0,
       audio: f.audio.map(a => a.lang || a.codec), subs: f.subs.map(a => a.lang), fta: f.fta, caids: f.caids || [], fav: [], locked: false, hidden: false, onid: f.onid, svcType: f.svcType, txt: f.txt };
   }
   /* The key typed for the T2-MI PID becomes a BISS Manager key linked to the saved transponder. */
@@ -6476,7 +6518,7 @@ if (NATIVE) (() => {
           /* a late answer from the channel before a zap must not label this one (the player says which SID it decoded) */
           if (m.sid != null && (Number(m.sid) < 0 || (Number(c.sid) && Number(m.sid) !== Number(c.sid)))) break;   /* -1: a file or URL */
           if (typeof E2 !== 'undefined' && E2.playing && S.view === 'enigma2') break;                              /* an Enigma2 channel, not this one */
-          c.res = `${m.width} x ${m.height}`;
+          c.res = `${m.width} x ${m.height}`; c.resSrc = 'decode';
           c.q = qualityFromRes(m.width, m.height) || c.q;                     /* the decoded picture is the final word */
           save();
           if (S.view === 'live') { renderNow(); renderList(true); renderPlayer(); }
@@ -7284,9 +7326,14 @@ async function e2LoadList() {
 }
 async function e2LoadServices(ref) {
   E2.loading = 'services'; E2.services = []; E2.epg = {}; e2Render();
-  const r = await e2Api(`/api/getservices?sRef=${encodeURIComponent(ref)}`, undefined, 30000);
+  const r = await e2Api(`/api/getservices?sRef=${encodeURIComponent(ref)}`, undefined, 45000);
   E2.loading = '';
   E2.services = r.ok ? e2ParseServices(r.text) : [];
+  /* some images give the satellite list only through /api/getsatellites */
+  if (!E2.services.length && !E2.stack.length && E2.src === 'sat') {
+    const rs = await e2Api(`/api/getsatellites?stype=${E2.stype}`, undefined, 30000);
+    if (rs.ok) { E2.services = e2ParseSatellites(rs.text); if (E2.services.length) { E2.err = ''; e2Render(); return; } }
+  }
   if (!r.ok) E2.err = e2Err(r);
   e2Render();
   if (r.ok && E2.services.some(x => !x.dir)) e2LoadEpgNow(ref);
@@ -7301,6 +7348,13 @@ async function e2LoadEpgNow(ref) {
     E2.epg = map;
     if (S.view === 'enigma2' && E2.tab === 'channels') e2Render();
   } catch (e) { /* the receiver has no guide for this list */ }
+}
+/* /api/getsatellites: { satellites: [ { service, name } ] } - every satellite opens its own channel list */
+function e2ParseSatellites(text) {
+  try {
+    const j = typeof text === 'string' ? JSON.parse(text) : text;
+    return (j.satellites || []).filter(x => x && x.service).map(x => ({ ref: x.service, name: x.name || x.service, iptv: false, dir: true }));
+  } catch (e) { return []; }
 }
 function e2OpenDir(svc) { E2.stack.push({ ref: svc.ref, name: svc.name }); e2LoadServices(svc.ref); }
 function e2Back() {
@@ -7352,7 +7406,25 @@ async function e2Status() {
 }
 function e2Key(name) {
   const code = E2_KEYS[name]; if (!code) return;
-  e2Api(`/api/remotecontrol?command=${code}`, undefined, 6000).then(r => { if (!r.ok) toast(e2Err(r), 'warn'); });
+  e2Api(`/api/remotecontrol?command=${code}`, undefined, 6000).then(r => { if (!r.ok) toast(e2Err(r), 'warn'); else { clearTimeout(e2LiveT); e2LiveT = setTimeout(e2LiveTick, 450); } });
+}
+/* The receiver's own screen (its skin, menus and picture) next to the remote, refreshed while the tab is open,
+   so the receiver is fully controlled from here. */
+let e2LiveT = 0, e2LiveBusy = false;
+function e2LiveTick() {
+  clearTimeout(e2LiveT);
+  if (S.view !== 'enigma2' || E2.tab !== 'remote' || E2.live === false || !e2Box() || document.hidden) return;
+  if (e2LiveBusy) return;
+  e2LiveBusy = true;
+  e2Api('/grab?format=jpg&r=720&mode=all', undefined, 10000).then(r => {
+    e2LiveBusy = false;
+    if (r.ok && r.dataUrl) {
+      E2.liveImg = r.dataUrl;
+      const im = document.getElementById('e2-live'); if (im) { im.src = r.dataUrl; im.hidden = false; }
+      const w = document.getElementById('e2-live-wait'); if (w) w.remove();
+    } else { const w = document.getElementById('e2-live-wait'); if (w) w.textContent = e2Err(r); }
+    e2LiveT = setTimeout(e2LiveTick, 1500);
+  });
 }
 
 /* ---------- watching a receiver channel in MouadDVB ---------- */
@@ -7360,6 +7432,7 @@ function e2Watch(svc) {
   const b = e2Box(); if (!b || !svc) return;
   const url = e2StreamOf(svc.ref);
   E2.playing = { ref: svc.ref, name: svc.name, iptv: !!url };
+  E2.tab = 'channels';                                        /* the picture is shown on the Channels tab */
   if (url) {                                                 /* an IPTV service of the bouquet: the player opens its URL */
     e2Post({ cmd: 'playStream', url, opts: playOpts(null) });
   } else {
@@ -7380,7 +7453,9 @@ function e2Zap(step) {
 function e2OnOpened() {
   const p = E2.pending; if (!p) return false;
   E2.pending = null;
-  e2Post({ cmd: 'play', sid: p.sid, name: p.name, provider: '', freqMHz: 0, pol: 'H', symbolRate: 0, satPosition: 0, number: 0, serviceType: 0, diseqcPort: 0, opts: playOpts(null) });
+  /* a receiver stream arrives in bursts over the network: a larger buffer keeps the picture smooth */
+  const o = playOpts(null);
+  e2Post({ cmd: 'play', sid: p.sid, name: p.name, provider: '', freqMHz: 0, pol: 'H', symbolRate: 0, satPosition: 0, number: 0, serviceType: 0, diseqcPort: 0, opts: { ...o, buffer: Math.max(Number(o.buffer) || 0, 1500) } });
   return true;
 }
 /* what the receiver stream is doing, under the picture: receiving, waiting, or the error in words */
@@ -7450,7 +7525,12 @@ function e2ChannelsHTML() {
 }
 function e2RemoteHTML() {
   const k = (name, label, cls = '') => `<button class="btn e2-k ${cls}" data-act="e2-key" data-v="${name}" aria-label="${esc(label)}" data-tip="${esc(label)}">${label}</button>`;
-  return `<section class="card e2-remote">
+  if (E2.live !== false) setTimeout(e2LiveTick, 60);
+  const screen = `<section class="card e2-screen"><div class="row" style="padding:8px 10px;gap:8px"><b class="sp">${t('Receiver screen')}</b>
+      <label class="row" style="gap:6px"><input type="checkbox" data-chg="e2-live" ${E2.live !== false ? 'checked' : ''}>${t('Live')}</label></div>
+    <div class="e2-screen-img">${E2.live !== false ? `<img id="e2-live" alt="${t('Receiver screen')}" ${E2.liveImg ? `src="${E2.liveImg}"` : 'hidden'}>${E2.liveImg ? '' : `<span id="e2-live-wait" class="muted">${t('Loading…')}</span>`}` : `<span class="muted">${t('Live screen is off.')}</span>`}</div>
+    <p class="hint" style="padding:0 10px 10px">${t('What the receiver shows on its TV: its skin, menus and settings. Use the remote to move through them.')}</p></section>`;
+  return `<div class="e2-remote-wrap">${screen}<section class="card e2-remote">
     <div class="e2-rrow">${k('power', '⏻', 'danger')}<span class="sp"></span>${k('mute', '🔇')}</div>
     <div class="e2-grid3">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => k(String(n), String(n))).join('')}${k('prev', '↺')}${k('0', '0')}${k('help', '?')}</div>
     <div class="e2-rrow">${k('volup', 'VOL +')}${k('chup', 'CH +')}</div><div class="e2-rrow">${k('voldown', 'VOL −')}${k('chdown', 'CH −')}</div>
@@ -7459,7 +7539,7 @@ function e2RemoteHTML() {
     <div class="e2-rrow">${k('red', '', 'e2-red')}${k('green', '', 'e2-green')}${k('yellow', '', 'e2-yellow')}${k('blue', '', 'e2-blue')}</div>
     <div class="e2-rrow">${k('tv', 'TV')}${k('radio', 'RADIO')}${k('audio', 'AUDIO')}${k('subtitle', 'SUB')}${k('text', 'TXT')}${k('list', 'LIST')}</div>
     <div class="e2-rrow">${k('rewind', '⏪')}${k('play', '▶')}${k('pause', '⏸')}${k('stop', '⏹')}${k('ff', '⏩')}${k('rec', '⏺', 'danger')}</div>
-    <p class="hint">${t('The keys act on the receiver itself, as its own remote does. Arrow keys, Enter and Escape on the keyboard work too while this tab is open.')}</p></section>`;
+    <p class="hint">${t('The keys act on the receiver itself, as its own remote does. Arrow keys, Enter and Escape on the keyboard work too while this tab is open.')}</p></section></div>`;
 }
 function e2BoxHTML(b) {
   const i = E2.info || {}, sg = E2.signal || {}, cur = E2.current?.info || {}, now = E2.current?.now || {};
@@ -7602,6 +7682,7 @@ A['e2-grab'] = async () => {
   if (r.ok && r.dataUrl) { E2.grab = r.dataUrl; e2Render(); } else toast(e2Err(r), 'warn');
 };
 CHG['e2-bouquet'] = el => e2LoadBouquet(el.value);
+CHG['e2-live'] = el => { E2.live = el.checked; e2Render(); };
 let e2qT = 0;
 CHG['e2-q'] = el => { E2.q = el.value; clearTimeout(e2qT); e2qT = setTimeout(() => { e2Render(); const i = document.getElementById('e2-q'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 150); };
 
@@ -7634,7 +7715,7 @@ if (typeof NAV !== 'undefined' && !NAV.some(x => x[0] === 'enigma2')) {
 }
 VIEWS.push('enigma2');
 
-if (typeof module !== 'undefined') module.exports = { e2Sid, e2StreamOf, e2StreamUrl, e2ParseBouquets, e2ParseServices, e2IsMarker, e2IsDir, e2RootRef, e2MovieUrl, E2_KEYS };
+if (typeof module !== 'undefined') module.exports = { e2Sid, e2StreamOf, e2StreamUrl, e2ParseBouquets, e2ParseServices, e2IsMarker, e2IsDir, e2RootRef, e2MovieUrl, e2ParseSatellites, E2_KEYS };
 
 /* Weather for a city the user chooses (Settings > Weather). Forecast from MET Norway, city search from
    OpenStreetMap Nominatim; both are asked by the Windows app (WeatherService), which keeps the last forecast so

@@ -87,8 +87,8 @@ function mergeScan(o) {
       const fresh = o.build(f, sat, tp, keep.lcn);
       for (const field of SCAN_FIELDS) if (fresh[field] !== undefined) keep[field] = fresh[field];
       /* the size read in this scan, or the one confirmed by watching it, decides HD/SD - not the declared service type */
-      if (fresh.res) keep.res = fresh.res;
-      else if (keep.res && keep.type !== 'radio') keep.q = qualityFromRes(keep.res) || keep.q;
+      if (fresh.res) { keep.res = fresh.res; keep.resSrc = fresh.resSrc || 'scan'; }
+      else if (keep.res && keep.resSrc && keep.type !== 'radio') keep.q = qualityFromRes(keep.res) || keep.q;
       if (!keep.renamed) keep.name = fresh.name;
       keep.f = tp.freq; keep.p = tp.pol;
       if (streamKey(tp)) keep.sk = streamKey(tp); else delete keep.sk;

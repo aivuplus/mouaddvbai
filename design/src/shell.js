@@ -42,7 +42,7 @@ function renderChrome() {
   $('#app').className = `app ${S.layout.sidebar ? '' : 'no-side'} ${theater ? 'theater' : ''}`;
   $('#top').innerHTML = `${TOPART}
     <button class="brand" data-act="go" data-v="live" aria-label="MouadDVB">${LOGO}<span class="brand-word"><b>Mouad</b><span>DVB</span><small>${t('Professional Satellite TV Solution')}</small></span></button>
-    <nav class="nav" aria-label="${t('Main sections')}">${NAV.map(([v, i, l]) => `<button data-act="go" data-v="${v}" ${S.view === v ? 'aria-current="page"' : ''}>${ic(i)}<span>${t(l)}</span></button>`).join('')}</nav>
+    <nav class="nav" aria-label="${t('Main sections')}">${NAV.map(([v, i, l]) => `<button data-act="go" data-v="${v}" ${S.view === v ? 'aria-current="page"' : ''} aria-label="${t(l)}" data-tip="${t(l)}">${ic(i)}<span>${t(l)}</span></button>`).join('')}</nav>
     <div class="top-end"><div class="winbar">
       <button data-act="about" aria-label="${t('About')}" data-tip="${t('About')}">${ic('info')}</button>
       <button data-act="win-min" aria-label="${t('Minimize')}" data-tip="${t('Minimize')}">${ic('min')}</button>
@@ -53,11 +53,22 @@ function renderChrome() {
     <div class="side-foot">${DISH}<b>MouadDVB</b><small>v1.3.0 &nbsp;•&nbsp; ${t('Professional Edition')}</small></div>`;
   renderStatus();
   tickClock();
+  requestAnimationFrame(fitNav);
 }
 function tickClock() {
   const c = $('#clock'), d = $('#date');
   if (c) { const n = new Date(); c.textContent = fmtTime(n); d.textContent = fmtDay(n); }
 }
+/* A narrow window: the top menu first drops its labels (icons with tooltips), then tightens, so no section
+   (Settings at the end) is pushed out of sight. Measured, not guessed from the window width. */
+function fitNav() {
+  const n = document.querySelector('#top .nav'); if (!n) return;
+  n.classList.remove('compact', 'tight');
+  if (n.scrollWidth > n.clientWidth + 2) n.classList.add('compact');
+  if (n.scrollWidth > n.clientWidth + 2) n.classList.add('tight');
+  n.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+}
+addEventListener('resize', () => { clearTimeout(fitNav.t); fitNav.t = setTimeout(fitNav, 60); });
 function renderStatus() {
   const m = S.mode, ch = curCh();
   const std = hasDevice() ? tpOf(ch)?.std || '—' : '—';

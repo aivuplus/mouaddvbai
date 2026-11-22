@@ -133,11 +133,14 @@ ok(b2.channels.length === 3000 && Date.now() - t0 < 3000, `3000 services merged 
   const sat = { id: 's1', tps: [] };
   const qb = (f, s2, tp, lcn) => ({ ...build(f, s2, tp, lcn), q: f.q || 'SD', res: f.res || '' });
   const m1 = mergeScan({ channels: [], sat, found: [svc(TP1, 1, 'Wide')], scanned: [], build: qb, newId });
-  m1.channels[0].res = '1920 x 1080'; m1.channels[0].q = 'HD';                 /* confirmed by watching */
+  m1.channels[0].res = '1920 x 1080'; m1.channels[0].resSrc = 'decode'; m1.channels[0].q = 'HD';   /* confirmed by watching */
   const m2 = mergeScan({ channels: m1.channels, sat, found: [svc(TP1, 1, 'Wide', { q: 'SD' })], scanned: [], build: qb, newId });
   ok(m2.channels[0].q === 'HD', 'a rescan that only knows the declared service type keeps the HD seen when watching');
   const m3 = mergeScan({ channels: m2.channels, sat, found: [svc(TP1, 1, 'Wide', { q: 'SD', res: '720 x 576' })], scanned: [], build: qb, newId });
   ok(m3.channels[0].q === 'SD' && m3.channels[0].res === '720 x 576', 'a size read in the scan itself replaces the old one');
+  const old = { ...m3.channels[0], res: '720 x 576', q: 'SD' }; delete old.resSrc;                 /* a made-up size of an old list */
+  const m4 = mergeScan({ channels: [old], sat, found: [svc(TP1, 1, 'Wide', { q: 'HD' })], scanned: [], build: qb, newId });
+  ok(m4.channels[0].q === 'HD', 'a size nobody read or decoded does not hold a channel at SD');
 }
 
 console.log(`\nPassed ${pass}, failed ${fail.length}`);

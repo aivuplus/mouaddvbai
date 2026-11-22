@@ -253,7 +253,19 @@ if (NATIVE) (() => {
     if (cv.includes('MPEG')) return 'SD';
     return 'SD';
   };
-  /* Refresh saved lists with the real value, except channels already confirmed by a real decode (res set). */
+  /* When the picture size could not be read in the scan (scrambled, or no header in time): an H.264/HEVC channel
+     declared as SD (type 0x01 is formally MPEG-2 SD, 0x16 H.264 SD - both often set on HD channels) is taken as HD
+     when its measured video bitrate is that of HD. The decoded picture corrects it when watched. */
+  const qFromScan = f => {
+    const q = qFromStream(f.svcType, f.video?.codec, f.type === 'radio');
+    const st = Number(f.svcType) || 0, cv = String(f.video?.codec || '').toUpperCase();
+    if (q === 'SD' && (st === 0x01 || st === 0x16) && /264|265|AVC|HEVC/.test(cv) && f.vkbps >= 5000) return 'HD';
+    return q;
+  };
+  /* Old lists carried a made-up "720 x 576" for channels never watched, which kept them SD: a size is kept only
+     when it was read (scan) or decoded (watching). Once. */
+  if (!S.settings.resV) { S.channels.forEach(c => { if (c.res && !c.resSrc) delete c.res; }); S.settings.resV = 1; }
+  /* Refresh saved lists with the real value, except channels whose size was read or decoded. */
   S.channels.forEach(c => { if (c.type !== 'radio' && !c.res) { const q = qFromStream(c.svcType, c.vcodec, false); if (q) c.q = q; } });
   function manualTp() {
     const s2 = scan.mstd === 'DVB-S2';
@@ -341,7 +353,7 @@ if (NATIVE) (() => {
        and no quality at all), stop waiting for a missing PMT 1.5 s after the PAT and names. Careful: the old timings. */
     const fast = (S.settings.scanSpeed || 'fast') !== 'careful';
     /* videoMs: a short moment more for clear video headers, so HD/SD comes from the real picture size */
-    const timing = fast ? { timeoutMs: 7000, lockMs: 1800, psiSettleMs: 1500, pollMs: 60, noCarrierMs: 1000, videoMs: 700 } : { timeoutMs: 9000, lockMs: 3000, psiSettleMs: 3500, pollMs: 150, noCarrierMs: 0, videoMs: 1600 };
+    const timing = fast ? { timeoutMs: 7000, lockMs: 1800, psiSettleMs: 1500, pollMs: 60, noCarrierMs: 1000, videoMs: 1200 } : { timeoutMs: 9000, lockMs: 3000, psiSettleMs: 3500, pollMs: 150, noCarrierMs: 0, videoMs: 1600 };
     const tp = scan.tps[scan.i], sat = satById(scan.sat);
     /* Auto T2-MI (Abertis): every T2-MI PID the key list has a key for on this frequency is scanned inside, each
        right after this transponder (which is still scanned normally). PIDs from the keys, never guessed. */
@@ -366,7 +378,7 @@ if (NATIVE) (() => {
       const radio = sv.serviceType === 2 || sv.serviceType === 0x0A || (!video && audio.length > 0);
       if (!video && !audio.length) return;
       if ((radio && !scan.radio) || (!radio && !scan.tv) || (scan.fta && !sv.freeToAir)) return;
-      scan.found.push({ name: sv.name || `Service ${sv.sid}`, provider: sv.provider, type: radio ? 'radio' : 'tv', fta: sv.freeToAir, caids: Array.isArray(sv.caSystems) ? sv.caSystems : [], tp: p, sid: sv.sid, tsid: sv.tsid, onid: sv.onid || m.onid || 0, svcType: sv.serviceType, vw: Number(sv.videoWidth) || 0, vh: Number(sv.videoHeight) || 0, video, audio, subs: sv.streams.filter(x => x.kind === 'subtitle'), txt: sv.streams.some(x => x.kind === 'teletext') });
+      scan.found.push({ name: sv.name || `Service ${sv.sid}`, provider: sv.provider, type: radio ? 'radio' : 'tv', fta: sv.freeToAir, caids: Array.isArray(sv.caSystems) ? sv.caSystems : [], tp: p, sid: sv.sid, tsid: sv.tsid, onid: sv.onid || m.onid || 0, svcType: sv.serviceType, vw: Number(sv.videoWidth) || 0, vh: Number(sv.videoHeight) || 0, vkbps: Number(sv.videoKbps) || 0, video, audio, subs: sv.streams.filter(x => x.kind === 'subtitle'), txt: sv.streams.some(x => x.kind === 'teletext') });
       added++;
     });
     /* T2-MI found inside this transponder (Look inside T2-MI feeds): its inner channels are scanned next,
@@ -486,8 +498,8 @@ if (NATIVE) (() => {
     const radio = f.type === 'radio';
     const words = f.name.replace(/[^\p{L}\p{N} ]/gu, '').trim().split(/\s+/);
     return { id: uid('ch'), lcn, name: f.name, provider: f.provider || '', code: words.slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'TV', num: '', kind: radio ? 'radio' : 'news',
-      q: radio ? 'R' : (qualityFromRes(f.vw, f.vh) || qFromStream(f.svcType, f.video?.codec, radio)), p1: '#3a4678', p2: '#1d2547', type: f.type, sat: sat.id, f: tp.freq, p: tp.pol, tp: 0,
-      vcodec: f.video?.codec || '', acodec: f.audio[0]?.codec || '', res: f.vw && f.vh ? `${f.vw} x ${f.vh}` : '', kbps: 0, sid: f.sid, tsid: f.tsid, vpid: f.video?.pid || 0, apid: f.audio[0]?.pid || 0,
+      q: radio ? 'R' : (qualityFromRes(f.vw, f.vh) || qFromScan(f)), p1: '#3a4678', p2: '#1d2547', type: f.type, sat: sat.id, f: tp.freq, p: tp.pol, tp: 0,
+      vcodec: f.video?.codec || '', acodec: f.audio[0]?.codec || '', res: f.vw && f.vh ? `${f.vw} x ${f.vh}` : '', ...(f.vw && f.vh ? { resSrc: 'scan' } : {}), kbps: 0, sid: f.sid, tsid: f.tsid, vpid: f.video?.pid || 0, apid: f.audio[0]?.pid || 0,
       audio: f.audio.map(a => a.lang || a.codec), subs: f.subs.map(a => a.lang), fta: f.fta, caids: f.caids || [], fav: [], locked: false, hidden: false, onid: f.onid, svcType: f.svcType, txt: f.txt };
   }
   /* The key typed for the T2-MI PID becomes a BISS Manager key linked to the saved transponder. */
@@ -1183,7 +1195,7 @@ if (NATIVE) (() => {
           /* a late answer from the channel before a zap must not label this one (the player says which SID it decoded) */
           if (m.sid != null && (Number(m.sid) < 0 || (Number(c.sid) && Number(m.sid) !== Number(c.sid)))) break;   /* -1: a file or URL */
           if (typeof E2 !== 'undefined' && E2.playing && S.view === 'enigma2') break;                              /* an Enigma2 channel, not this one */
-          c.res = `${m.width} x ${m.height}`;
+          c.res = `${m.width} x ${m.height}`; c.resSrc = 'decode';
           c.q = qualityFromRes(m.width, m.height) || c.q;                     /* the decoded picture is the final word */
           save();
           if (S.view === 'live') { renderNow(); renderList(true); renderPlayer(); }

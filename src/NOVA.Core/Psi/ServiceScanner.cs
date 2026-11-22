@@ -24,6 +24,7 @@ public sealed class ServiceScanner
         public readonly byte[] Buf = new byte[48 * 1024];
         public int Len, Searched;
         public bool Done;
+        public long Count, First, Last;
     }
     private int _tsid = -1, _onid = -1;
 
@@ -43,13 +44,30 @@ public sealed class ServiceScanner
         int pid = ((p[off + 1] & 0x1F) << 8) | p[off + 2];
         if (pid == PidPat || pid == PidSdt || pid == PidNit || _assemblers.ContainsKey(pid))
             Assembler(pid).Feed(p, off);
-        else if (_video.Count > 0 && _video.TryGetValue(pid, out var v) && !v.Done) FeedVideo(v, p, off);
+        else if (_video.Count > 0 && _video.TryGetValue(pid, out var v))
+        {
+            long now = Environment.TickCount64;                          // the video bitrate, scrambled or not
+            if (v.Count++ == 0) v.First = now;
+            v.Last = now;
+            if (!v.Done) FeedVideo(v, p, off);
+        }
+    }
+
+    /// <summary>Writes the measured video bitrate into each service (needs at least 400 ms of its video).</summary>
+    public void FinishVideoRates()
+    {
+        foreach (var v in _video.Values.ToArray())
+        {
+            long ms = v.Last - v.First;
+            if (ms < 400 || v.Count < 20) continue;
+            if (_services.TryGetValue(v.Sid, out var svc)) svc.VideoKbps = (int)(v.Count * 188L * 8 / ms);
+        }
     }
 
     /// <summary>Collects the clear payload of a video PID until its sequence header gives the picture size.</summary>
     private void FeedVideo(VideoProbe v, byte[] p, int off)
     {
-        if ((p[off + 3] & 0xC0) != 0) { v.Done = true; return; }        // scrambled: the size cannot be read here
+        if ((p[off + 3] & 0xC0) != 0) { v.Done = true; return; }        // scrambled: the size cannot be read here (the bitrate still counts)
         int afc = (p[off + 3] >> 4) & 3;
         if ((afc & 1) == 0) return;                                      // no payload
         int start = off + 4;

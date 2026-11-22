@@ -57,4 +57,29 @@ public class StreamAnalyzerTests
         a.Feed(d, d.Length);
         Assert.Empty(a.T2mi());
     }
+
+    [Fact]
+    public void A_ts_in_ts_pid_without_unit_starts_is_found_like_abertis()
+    {
+        var a = new StreamAnalyzer();
+        var inner = new List<byte[]>();
+        for (int k = 0; k < 40; k++) { inner.AddRange(T2miTests.Inner(1, 0)); inner.AddRange(T2miTests.Inner(9, 0x200)); }
+        var d = T2miTests.WrapTsInTs(inner, 2025);
+        for (int pos = 0; pos < d.Length; pos += 1880) a.Feed(d.Skip(pos).Take(1880).ToArray(), Math.Min(1880, d.Length - pos));
+        var f = Assert.Single(a.T2mi());
+        Assert.Equal(2025, f.Pid);
+        Assert.True(f.Direct);
+        Assert.Contains(f.InnerPids, x => x.Pid == 0x200);
+    }
+
+    [Fact]
+    public void A_video_pid_that_starts_units_is_not_tried_as_ts_in_ts()
+    {
+        var a = new StreamAnalyzer();
+        var d = Plain(0x300, 400);
+        for (int i = 0; i < 400; i += 20) d[i * 188 + 1] |= 0x40;      // a PES start now and then, like video
+        a.Feed(d, d.Length);
+        Assert.Empty(a.T2mi());
+        Assert.False(a.Undecided);
+    }
 }
