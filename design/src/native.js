@@ -97,6 +97,13 @@ if (NATIVE) (() => {
     const ch = chById(id);
     if (!ch) return;
     if (ch.locked && !unlocked.has(id)) { askPin(ch); return; }
+    /* the engine was reading an Enigma2 receiver (Enigma2 screen): reopen the satellite card, then tune */
+    if (typeof E2 !== 'undefined' && E2.borrowed && Engine.caps?.sourceKind === 'enigma2') {
+      E2.borrowed = false; E2.playing = null; Engine.resumeTune = id; Engine.opening = true; Engine.lastTune = null;
+      engine('open', TS().kind === 'streamreader' ? { source: 'streamreader', index: Number(TSsr().index) || 0 } : { index: Number(S.settings.device) || 0 });
+      toast(t('Switching back to the satellite card…'));
+      return;
+    }
     if (!Engine.opened) { toast(t('No satellite tuner found'), 'warn'); return; }
     const sat = satById(ch.sat), tp = tpOf(ch);
     if (!sat || !tp) { toast(t('This channel has no transponder. Scan it again.'), 'bad'); return; }
@@ -192,6 +199,13 @@ if (NATIVE) (() => {
       + `<p class="hint">${t('Same transponder only: no second tuner is needed. Each window decodes its own picture, so a weak PC may manage only one or two. Double-click a window to watch it here.')}</p>`;
   }
   A['pip-pop'] = el => openPop(el, pipPopHTML());
+  /* Screenshot of the picture (LibVLC), saved as PNG; the toast offers to show it in its folder */
+  Object.assign(ICONS, { camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle>' });
+  A.snapshot = () => {
+    const c = curCh(), name = S.view === 'iptv' && typeof IP !== 'undefined' && IP.cur ? IP.cur.name : c?.name;
+    post({ cmd: 'snapshot', name: name || 'MouadDVB', folder: String(S.settings.snapFolder || '').trim() });
+  };
+  A['snapshot-show'] = () => post({ cmd: 'showSnapshot' });
   /* the list is open: show the new state (the player bar may have been redrawn, so find its button again) */
   const pipRefresh = () => { const a = $('[data-act="pip-pop"]'); if (a && popEl && popEl.querySelector('[data-act="pip-close-all"]')) openPop(a, pipPopHTML()); };
   A['pip-one'] = el => { const c = chById(el.dataset.v); if (!c) return; if ((Engine.pips || []).includes(c.sid)) post({ cmd: 'pipClose', sid: c.sid }); else pipOpen(c); };
@@ -206,6 +220,7 @@ if (NATIVE) (() => {
   A.fullscreen = () => {
     /* In the IPTV section, double-click / F / Enter enlarge the IPTV picture (its own full screen), not Live TV's. */
     if (S.view === 'iptv' && typeof IP !== 'undefined' && IP.playing && typeof ipTheater === 'function') { ipTheater(!IP.theater); return; }
+    if (S.view === 'enigma2' && typeof E2 !== 'undefined' && E2.playing && typeof e2Theater === 'function') { e2Theater(!E2.theater); return; }
     const on = document.documentElement.classList.toggle('fs');
     post({ cmd: 'fullscreen', on });
     if (on) toast(t('Press Esc or double-click the picture to leave full screen'));
@@ -323,7 +338,12 @@ if (NATIVE) (() => {
     /* Faster per-transponder dwell (early-out when PAT+SDT are in). The NIT lists the whole network, so it is read
        once and then not waited for on every remaining transponder. */
     const wantNit = !!scan.net && !scan.gotNit;
-    engine('scan', { id: scan.i, timeoutMs: 8000, lockMs: 2500, psiSettleMs: 3500, nit: wantNit, tune: scanTune(satById(scan.sat), scan.tps[scan.i]) });
+    /* Fast (default): poll every 60 ms, give up a dead transponder after 1.8 s (1 s when the card reports no carrier
+       and no quality at all), stop waiting for a missing PMT 1.5 s after the PAT and names. Careful: the old timings. */
+    const fast = (S.settings.scanSpeed || 'fast') !== 'careful';
+    const timing = fast ? { timeoutMs: 7000, lockMs: 1800, psiSettleMs: 1500, pollMs: 60, noCarrierMs: 1000 } : { timeoutMs: 9000, lockMs: 3000, psiSettleMs: 3500, pollMs: 150, noCarrierMs: 0 };
+    const tp = scan.tps[scan.i];
+    engine('scan', { id: scan.i, ...timing, nit: wantNit, detectT2mi: !!S.settings.scanT2auto && !tp.t2mi, tune: scanTune(satById(scan.sat), tp) });
   }
   function onScanResult(m) {
     const p = scan.tps[scan.i];
@@ -337,6 +357,18 @@ if (NATIVE) (() => {
       scan.found.push({ name: sv.name || `Service ${sv.sid}`, provider: sv.provider, type: radio ? 'radio' : 'tv', fta: sv.freeToAir, caids: Array.isArray(sv.caSystems) ? sv.caSystems : [], tp: p, sid: sv.sid, tsid: sv.tsid, onid: sv.onid || m.onid || 0, svcType: sv.serviceType, video, audio, subs: sv.streams.filter(x => x.kind === 'subtitle'), txt: sv.streams.some(x => x.kind === 'teletext') });
       added++;
     });
+    /* T2-MI found inside this transponder (Look inside T2-MI feeds): its inner channels are scanned next,
+       as a transponder of their own (same frequency, T2-MI PID and PLP), so Save adds them like any other. */
+    for (const f of m.t2miFound || []) {
+      const plps = Array.isArray(f.plps) && f.plps.length > 1 ? f.plps : [f.plps?.[0] ?? -1];
+      plps.forEach((plp, k) => {
+        const exists = scan.tps.some(x => x.t2mi && x.pol === p.pol && Math.abs(x.freq - p.freq) <= 3 && Number(x.t2miPid) === f.pid && (plp < 0 || Number(x.plp) === plp));
+        if (exists) return;
+        const inner = { ...p, id: uid('tp'), t2mi: true, t2miPid: f.pid, ...(plp >= 0 && plps.length > 1 ? { plp } : {}) };
+        scan.tps.splice(scan.i + 1 + k, 0, inner);
+        scan.log.unshift(`<b>T2-MI</b> ${p.freq} ${p.pol}: PID ${f.pid}${plp >= 0 && plps.length > 1 ? ` PLP ${plp}` : ''} — ${t('scanning its channels next')}`);
+      });
+    }
     /* complete = PAT, SDT and every PMT read: only then may the old results of this transponder be replaced */
     (scan.done ||= []).push({ tp: p, ok: !!(m.locked && m.complete && (m.services || []).length), sids: (m.services || []).map(sv => sv.sid) });
     const sl = typeof streamLabel === 'function' ? streamLabel(p) : '';
@@ -1022,7 +1054,12 @@ if (NATIVE) (() => {
       }
       case 'ready': engine('list'); engine('pluginStatus'); break;
       case 'devices': onDevices(m); break;
-      case 'opened': Engine.srOpening = false; epgConfig(); Engine.opening = false; Engine.opened = true; Engine.name = m.name; Engine.caps = m.capabilities; Engine.index = Number(S.settings.device) || 0; Engine.lastTune = null; setMode('ready'); renderStatus(); if (S.view === 'preferences') refresh(); toast(`${t('Tuner ready')}: ${m.name}`, 'good'); if (S.settings.startup === 'last' && S.channels.length && chById(S.player.ch)) tune(S.player.ch); break;
+      case 'opened': Engine.srOpening = false; epgConfig(); Engine.opening = false; Engine.opened = true; Engine.name = m.name; Engine.caps = m.capabilities; Engine.index = Number(S.settings.device) || 0; Engine.lastTune = null; setMode('ready'); renderStatus(); if (S.view === 'preferences') refresh();
+        /* a channel of an Enigma2 receiver (Enigma2 screen): play it, no "tuner ready" on every zap */
+        if (m.capabilities?.sourceKind === 'enigma2' && typeof e2OnOpened === 'function' && e2OnOpened()) break;
+        toast(`${t('Tuner ready')}: ${m.name}`, 'good');
+        if (Engine.resumeTune && chById(Engine.resumeTune)) { const id = Engine.resumeTune; Engine.resumeTune = ''; tune(id); break; }
+        if (S.settings.startup === 'last' && S.channels.length && chById(S.player.ch)) tune(S.player.ch); break;
       case 'closed': Engine.opened = false; setMode('nodevice'); if (S.view === 'preferences') refresh(); break;
       case 'satipServers': Engine.satipServers = m.servers || []; Engine.satipScanning = false; if (m.error) toast(`${t('SAT>IP search failed')}: ${m.error}`, 'warn'); if (S.view === 'preferences' && setCat === 'tunersource') refresh(); break;
       case 'enigma2Services': Engine.enigma2Services = m.services || []; Engine.enigma2Loading = false; if (m.error) toast(`${t('Could not load channels')}: ${m.error}`, 'warn'); else if (m.name) toast(`${m.name}: ${(m.services || []).length} ${t('channels')}`, 'good'); if (S.view === 'preferences' && setCat === 'tunersource') refresh(); break;
@@ -1052,6 +1089,14 @@ if (NATIVE) (() => {
       case 'lav':
         if (m.state === 'missing') toast(t('LAV Filters were not found, so LibVLC plays the channel. Install LAV Filters or put them in the LAV folder beside MouadDVB.'), 'warn');
         else if (m.state === 'error') toast(`${t('LAV could not play this channel, so LibVLC plays it.')}${m.error ? ` (${m.error})` : ''}`, 'warn');
+        break;
+      case 'snapshot':
+        if (m.ok) {
+          toast(`${t('Screenshot saved')}: ${String(m.path).split(/[\\/]/).pop()}`, 'good');
+          const el = $('#toasts')?.lastElementChild;
+          if (el) { const b = document.createElement('button'); b.className = 'btn sm'; b.dataset.act = 'snapshot-show'; b.textContent = t('Show in folder'); el.append(b); }
+        }
+        else toast(t(m.error === 'lav' ? 'Screenshots work with the LibVLC engine (Settings, Playback).' : m.error === 'noPicture' ? 'No picture to take a screenshot of.' : 'The screenshot could not be saved.'), 'warn');
         break;
       case 'pip':
         Engine.pips = Array.isArray(m.list) ? m.list : [];
@@ -1116,9 +1161,12 @@ if (NATIVE) (() => {
   let lastRect = '';
   function reportVideo() {
     /* the IPTV screen has its own picture area */
-    const ipStage = typeof iptvStage === 'function' ? iptvStage() : null;
+    const ipOwn = typeof iptvStage === 'function' ? iptvStage() : null;
+    const e2Own = !ipOwn && typeof e2Stage === 'function' ? e2Stage() : null;      /* the Enigma2 screen has its own picture area too */
+    const ipStage = ipOwn || e2Own;
     const stage = ipStage || $('#stage'), overlay = ipStage ? 0 : $('#stage-over')?.children.length;
-    const show = ipStage ? !modals.length && !popEl && !document.hidden && !document.getElementById('lic-gate') && iptvStageVisible(ipStage)
+    const show = e2Own ? !modals.length && !popEl && !document.hidden && !document.getElementById('lic-gate')
+      : ipStage ? !modals.length && !popEl && !document.hidden && !document.getElementById('lic-gate') && iptvStageVisible(ipStage)
       : !!stage && S.view === 'live' && S.layout.video && !overlay && !modals.length && !popEl && S.player.playing && S.mode === 'live' && !document.hidden && !document.getElementById('lic-gate');
     const r = stage?.getBoundingClientRect(), bar = ipStage ? 0 : $('#controls')?.getBoundingClientRect().height || 0;
     const msg = { cmd: 'videoRect', x: r?.left || 0, y: r?.top || 0, w: r?.width || 0, h: Math.max(0, (r?.height || 0) - bar), dpr: window.devicePixelRatio, show };

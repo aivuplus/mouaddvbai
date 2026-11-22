@@ -3,7 +3,7 @@
 const { spawnSync } = require('child_process');
 const path = require('path');
 const root = path.join(__dirname, '..', '..');
-const suites = ['tests/ui/decap.test.cjs', 'tests/ui/satini.test.cjs', 'tests/ui/translate.test.cjs', 'tests/ui/scanmerge.test.cjs', 'tests/ui/biss.test.cjs', 'tests/ui/biss-ui.cjs', 'tests/ui/m3u.test.cjs', 'design/test/features.cjs', 'tests/ui/mouaddvb-native.cjs', 'tests/ui/mouaddvb-phases.cjs', 'tests/ui/ipaudio-db.cjs', 'tests/ui/license-ui.cjs', 'tests/ui/iptv-ui.cjs', 'tests/ui/weather-ui.cjs', 'tests/ui/subtitles-ui.cjs', 'tests/ui/infobar-styles.cjs', 'tests/ui/multistream-ui.cjs', 'tests/ui/analyze-ui.cjs'];
+const suites = ['tests/ui/decap.test.cjs', 'tests/ui/satini.test.cjs', 'tests/ui/translate.test.cjs', 'tests/ui/enigma2.test.cjs', 'tests/ui/scanmerge.test.cjs', 'tests/ui/biss.test.cjs', 'tests/ui/biss-ui.cjs', 'tests/ui/m3u.test.cjs', 'design/test/features.cjs', 'tests/ui/mouaddvb-native.cjs', 'tests/ui/mouaddvb-phases.cjs', 'tests/ui/ipaudio-db.cjs', 'tests/ui/license-ui.cjs', 'tests/ui/iptv-ui.cjs', 'tests/ui/weather-ui.cjs', 'tests/ui/subtitles-ui.cjs', 'tests/ui/infobar-styles.cjs', 'tests/ui/multistream-ui.cjs', 'tests/ui/analyze-ui.cjs'];
 let failed = 0;
 for (const s of suites) {
   const t0 = Date.now();

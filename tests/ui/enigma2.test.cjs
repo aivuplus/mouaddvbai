@@ -1,0 +1,26 @@
+/* Enigma2 receiver helpers (design/src/enigma2.js). Test data only, no receiver. */
+const path = require('path');
+global.ICONS = {}; global.SIDE = [['recordings']]; global.VIEWS = []; global.SCREENS = {}; global.A = {}; global.CHG = {}; global.NATIVE = false; global.document = { addEventListener() {} };
+const E = require(path.join(__dirname, '..', '..', 'design', 'src', 'enigma2.js'));
+let pass = 0; const fail = [];
+const ok = (c, n) => { if (c) pass++; else { fail.push(n); console.log('FAIL', n); } };
+
+ok(E.e2Sid('1:0:19:3EC:50DC:16E:A00000:0:0:0:') === 1004, 'SID from a DVB service reference (hex 4th field)');
+ok(E.e2Sid('1:0:1:1F4:7E4:2:11A0000:0:0:0:') === 500, 'SID 1F4 = 500');
+ok(E.e2Sid('garbage') === 0, 'no SID in a bad reference');
+ok(E.e2StreamOf('4097:0:1:0:0:0:0:0:0:0:http%3a//example.com/live.ts:My IPTV') === 'http://example.com/live.ts', 'IPTV service URL decoded');
+ok(E.e2StreamOf('1:0:19:3EC:50DC:16E:A00000:0:0:0:') === '', 'a DVB service is not an IPTV link');
+ok(E.e2StreamOf('5002:0:1:0:0:0:0:0:0:0:file%3a//etc/passwd:x') === '', 'only network schemes are accepted');
+ok(E.e2StreamUrl({ host: '192.168.1.20', stream: 8001 }, '1:0:19:3EC:50DC:16E:A00000:0:0:0:') === 'http://192.168.1.20:8001/1:0:19:3EC:50DC:16E:A00000:0:0:0:', 'stream address without login');
+ok(E.e2StreamUrl({ host: '10.0.0.5', stream: 8002, user: 'root', pass: 'p@ss:1' }, '1:0:1:1:1:1:1:0:0:0:') === 'http://root:p%40ss%3A1@10.0.0.5:8002/1:0:1:1:1:1:1:0:0:0:', 'login escaped in the address');
+const bq = E.e2ParseBouquets(JSON.stringify({ bouquets: [['1:7:1:0:0:0:0:0:0:0:FROM BOUQUET "userbouquet.fav.tv" ORDER BY bouquet', 'Favourites'], ['', 'empty'], 'bad'] }));
+ok(bq.length === 1 && bq[0].name === 'Favourites', 'bouquets parsed, bad entries skipped');
+const sv = E.e2ParseServices(JSON.stringify({ services: [
+  { servicename: 'A', servicereference: '1:0:19:1:1:1:1:0:0:0:' }, { servicename: '--- Sport ---', servicereference: '1:64:1:0:0:0:0:0:0:0:' },
+  { servicename: 'IP', servicereference: '4097:0:1:0:0:0:0:0:0:0:http%3a//x/y.ts:IP' }, { servicename: 'no ref' }] }));
+ok(sv.length === 2 && sv[0].name === 'A' && sv[1].iptv === true, 'services parsed: markers and empty refs skipped, IPTV marked');
+ok(E.e2ParseBouquets('not json').length === 0 && E.e2ParseServices('<xml/>').length === 0, 'bad answers give empty lists');
+ok(E.E2_KEYS.ok === 352 && E.E2_KEYS[0] === 11 && E.E2_KEYS[1] === 2 && E.E2_KEYS.power === 116 && E.E2_KEYS.red === 398, 'remote key codes match Enigma2 (KEY_*)');
+
+console.log(`Passed ${pass}, failed ${fail.length}`);
+if (fail.length) process.exitCode = 1;

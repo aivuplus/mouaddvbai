@@ -79,7 +79,61 @@ function infobarData(ch = curCh()) {
     ch: `${t('CH')} ${pad3(ch.lcn)}`, q: q || '', codec: [ch.vcodec, w && h ? aspectOf(w, h) : '', w && h ? `${w}\u00d7${h}` : ''].filter(Boolean).join(' · '),
     rate: ibRate(ch), satLine: [sat ? `${sat.name} ${sat.pos.toFixed(1)}°${sat.dir}` : '', tp ? [tp.freq, tp.pol, tp.sr, tp.fec, tp.std, tp.mod].filter(v => v != null && v !== '' && v !== 'Auto').join(' ') : ''].filter(Boolean).join('  ·  '),
     sLabel: 'S', qLabel: 'Q', btns: ibButtons(ch),
+    e2: e2Data(ch, sat, tp, n, x, q, w, h, sg, audioLang, now),
+    e2Next: t('NEXT'), e2Tuners: t('TUNERS'),
   };
+}
+/* The Enigma2-style bar (like the receiver skins): transponder line, now/next with minutes left and duration,
+   flag boxes, the conditional-access letters of the channel, SNR and AGC with bars, tuner letters. */
+const E2_CA = [['S', 0x0100, 0x01FF], ['V', 0x0500, 0x05FF], ['I', 0x0600, 0x06FF], ['Nd', 0x0900, 0x09FF], ['Co', 0x0B00, 0x0BFF], ['Cw', 0x0D00, 0x0DFF], ['B', 0x2600, 0x26FF], ['N', 0x1800, 0x18FF]];
+function e2Data(ch, sat, tp, n, x, q, w, h, sg, audioLang, now) {
+  const ids = (ch.caids || []).map(Number);
+  const vc = String(ch.vcodec || '');
+  const codec = /265|hevc/i.test(vc) ? 'MPEG-H H.265' : /264|avc/i.test(vc) ? 'MPEG4 H.264' : /mpeg-?2|mp2v/i.test(vc) ? 'MPEG2' : vc;
+  const ac = String(ch.acodec || '').toUpperCase();
+  const dolby = /AC-?3|E-?AC|DOLBY|DD/.test(ac);
+  const mins = ms => `${Math.max(0, Math.round(ms / 6e4))} ${t('Mins')}`;
+  const locked = NATIVE ? !!Engine.signal?.locked : S.mode === 'live';
+  return {
+    tpLine: [tp?.std, tp?.freq, tp?.pol, tp?.sr, tp && tp.fec !== 'Auto' ? tp.fec : '', tp?.mod, sat ? `${sat.pos.toFixed(1)}°${sat.dir}` : ''].filter(v => v != null && v !== '').join('   '),
+    provider: ch.provider || sat?.name || '',
+    nowLeft: n ? `+${Math.max(0, Math.ceil((n.end - now) / 6e4))} ${t('Mins')}` : '', nextDur: x ? mins(x.end - x.start) : '',
+    nowStart: n ? fmtTime(n.start) : '', nowEnd: n ? fmtTime(n.end) : '', nextStart: x ? fmtTime(x.start) : '', nextEnd: x ? fmtTime(x.end) : '',
+    flags: [
+      { t: q || 'SD', on: !!q }, { t: w && h ? `${w}x${h}` : '—', on: !!(w && h), res: true }, { t: codec || '—', on: !!codec, wide: true },
+      { t: 'DOLBY', on: dolby }, { t: w && h && aspectOf(w, h) ? aspectOf(w, h) : '16:9', on: !!(w && h) }, { t: 'TXT', on: !!ch.txt }, { t: 'SUB', on: !!ch.subs?.length }, { t: 'HBBTV', on: false },
+    ],
+    crypt: !ch.fta, ca: E2_CA.map(([l, a, b]) => ({ t: l, on: ids.some(id => id >= a && id <= b) })),
+    snrPct: sg.snr, snrDb: sg.db, agcPct: sg.agc, rfDbm: sg.rf, lock: locked,
+    tuners: [{ t: 'A', on: true }],
+    ids: [`SID ${ch.sid ?? '—'}`, ch.vpid ? `VPID ${ch.vpid}` : '', ch.apid ? `APID ${ch.apid}` : ''].filter(Boolean).join('  ·  '),
+    audioLine: [audioLang ? String(audioLang).toUpperCase().slice(0, 3) : '', ac || ''].filter(Boolean).join(' · '),
+    res: w && h ? `${w}x${h}` : '',
+  };
+}
+function enigma2HTML(d) {
+  const e = d.e2, p = d.picon;
+  const logo = p.src ? `<img src="${esc(p.src)}" alt="">` : `<span class="ib-mono" style="background:linear-gradient(130deg,${esc(p.c1 || '#3a4678')},${esc(p.c2 || '#1d2547')})">${esc(p.code || 'TV')}</span>`;
+  const bar = (pct, cls) => `<span class="e2-bar ${cls || ''}"><i style="width:${pct == null ? 0 : clamp(pct, 0, 100)}%"></i></span>`;
+  return `<div class="e2-left"><div class="e2-logo">${logo}</div><div class="e2-num ltr">${esc(d.num)}</div></div>
+    <div class="e2-mid">
+      <div class="e2-row1"><b class="e2-name" dir="auto">${esc(d.name)}</b><span class="e2-prov" dir="auto">${esc(e.provider)}</span></div>
+      <div class="e2-tp ltr">${esc(e.tpLine)}</div>
+      ${d.now ? `<div class="e2-now"><span class="ltr">${esc(e.nowStart)}</span><span class="e2-dash ltr">- ${esc(e.nowEnd)}</span><b dir="auto">${esc(d.now.title)}</b><span class="e2-left-min ltr">${esc(e.nowLeft)}</span></div>
+        <div class="e2-prog"><i style="width:${d.now.pct}%"></i></div>` : `<div class="e2-now"><b>${esc(d.noEpg)}</b></div><div class="e2-prog"></div>`}
+      <div class="e2-next"><span class="e2-lbl">${t('NEXT')}</span><span class="ltr e2-nt">${esc(e.nextStart)}</span><span class="ltr e2-nt">${e.nextEnd ? '- ' + esc(e.nextEnd) : ''}</span><span dir="auto" class="e2-ntitle">${esc(d.next?.title || '')}</span><span class="ltr e2-dur">${esc(e.nextDur)}</span></div>
+      <div class="e2-foot ltr"><span class="e2-ids">${esc(e.ids)}</span><span class="e2-aud">${esc(e.audioLine)}</span></div>
+    </div>
+    <div class="e2-right">
+      <div class="e2-clock"><b class="ltr">${esc(d.time)}</b><span class="ltr">${esc(d.date)}</span><em class="${e.lock ? 'on' : 'off'}">${e.lock ? 'LOCK' : 'NO LOCK'}</em></div>
+      <div class="e2-flags">${e.flags.map(f => `<span class="e2-flag ${f.on ? 'on' : ''} ${f.wide ? 'wide' : ''} ${f.res ? 'res' : ''} ltr">${esc(f.t)}</span>`).join('')}</div>
+      <div class="e2-ca"><span class="e2-crypt ${e.crypt ? 'on' : ''}">${e.crypt ? 'CRYPT' : 'FTA'}</span>${e.ca.map(c => `<span class="${c.on ? 'on' : ''}">${c.t}</span>`).join('')}</div>
+      <div class="e2-sig">
+        <div><span class="e2-k">SNR</span><b class="ltr">${e.snrPct == null ? '—' : e.snrPct + '%'}</b><span class="ltr e2-db">${e.snrDb != null ? e.snrDb + ' dB' : ''}</span>${bar(e.snrPct)}</div>
+        <div><span class="e2-k">AGC</span><b class="ltr">${e.agcPct == null ? (e.rfDbm != null ? e.rfDbm + ' dBm' : '—') : e.agcPct + '%'}</b><span></span>${bar(e.agcPct, 'agc')}</div>
+      </div>
+      <div class="e2-tun"><span class="e2-k">${t('TUNERS')}</span><span class="ltr">${e.tuners.map(x => `<i class="${x.on ? 'on' : ''}">${x.t}</i>`).join('')}</span><small class="ltr">${esc(e.res)}</small></div>
+    </div>`;
 }
 /* Bit rate of this channel as measured by the app (packets of its PIDs), or N/A. Never a fixed number. */
 function ibRate(ch) {
@@ -177,7 +231,7 @@ function ibRender() {
   el.classList.toggle('show', !!d);
   el.dataset.size = S.settings.osdSize || 'compact';
   el.dataset.style = S.settings.osdStyle || 'nova';
-  if (d) el.innerHTML = `<div class="ib s-${esc(d.style)}" dir="ltr">${infobarHTML(d)}</div>`;
+  if (d) el.innerHTML = `<div class="ib s-${esc(d.style)}" dir="ltr">${d.style === 'enigma2' ? enigma2HTML(d) : infobarHTML(d)}</div>`;
 }
 /* Shows the bar for the chosen time (Settings, Info bar). Showing it again only ever makes the time longer,
    and it stays while the mouse is over it; it hides when the time is up and the mouse has left. */

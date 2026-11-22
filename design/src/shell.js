@@ -52,19 +52,7 @@ function renderChrome() {
   $('#side').innerHTML = `<nav class="side-nav" aria-label="${t('Sections')}">${SIDE.map(([v, i, l]) => `<button data-act="go" data-v="${v}" ${S.view === v ? 'aria-current="page"' : ''} data-tip="${t(l)}">${ic(i)}<span>${t(l)}</span>${ic('chev', 'chev')}</button>`).join('')}</nav>
     <div class="side-foot">${DISH}<b>MouadDVB</b><small>v1.3.0 &nbsp;•&nbsp; ${t('Professional Edition')}</small></div>`;
   renderStatus();
-  renderDock();
   tickClock();
-}
-/* The v5.0 "Ultimate" theme shows a bottom dock of quick launchers for real screens (no fake sources). */
-function renderDock(th) {
-  const ultimate = ((th || preview || S.theme).ui || 'classic') === 'ultimate';
-  let dock = document.getElementById('dock');
-  if (!ultimate) { dock?.remove(); return; }
-  if (!dock) { dock = document.createElement('div'); dock.id = 'dock'; dock.className = 'dock'; const app = $('#app'); app.insertBefore(dock, $('#status')); }
-  const items = [['live', 'sat', 'Live TV'], ['channels', 'tv', 'TV channels'], ['epg', 'cal', 'EPG'], ['scan', 'search', 'Scan'],
-    ['recordings', 'rec', 'Recordings'], ['biss', 'key', 'BISS'], ['picons', 'pic', 'Picons'], ['cam', 'card', 'Plugins'], ['preferences', 'gear', 'Settings']];
-  dock.innerHTML = `<div class="dock-in">${items.map(([v, i, l]) => `<button class="dock-i ${S.view === v ? 'on' : ''}" data-act="go" data-v="${v}" data-tip="${t(l)}">${ic(i)}<span>${t(l)}</span></button>`).join('')}</div>
-    <div class="dock-badge">MouadDVB v5.0 <b>Ultimate</b></div>`;
 }
 function tickClock() {
   const c = $('#clock'), d = $('#date');
@@ -125,11 +113,33 @@ function applyTheme(th) {
   r.setAttribute('data-cards', th.cards);
   r.setAttribute('data-icons', th.icons);
   r.setAttribute('data-density', th.density);
-  r.setAttribute('data-ui', th.ui || 'classic');     // 'ultimate' switches to the full v5.0 layout (CSS re-layout + dock)
+  r.removeAttribute('data-ui');
+  document.getElementById('dock')?.remove();
   r.style.setProperty('--ui', th.font / 100);
-  renderDock(th);                                      // the bottom dock exists only in the ultimate theme
-  if (th.accent) { r.style.setProperty('--accent', th.accent); r.style.setProperty('--grad', `linear-gradient(100deg, color-mix(in srgb, ${th.accent} 80%, black), ${th.accent})`); }
+  applyThemeColors(r, th.colors);                      // a theme made in Theme maker (or installed) carries its own colors
+  const acc = th.accent || (th.colors && HEX6.test(th.colors.accent || '') ? th.colors.accent : '');
+  if (acc) { r.style.setProperty('--accent', acc); r.style.setProperty('--grad', `linear-gradient(100deg, color-mix(in srgb, ${acc} 80%, black), ${acc})`); }
   else { r.style.removeProperty('--accent'); r.style.removeProperty('--grad'); }
+}
+
+/* Colors of a made or installed theme. Panels and fields are derived from the panel color, so a theme needs only
+   five colors. Without colors the built-in theme's own values apply. */
+const THEME_VARS = ['--bg-0', '--bg-1', '--bg-2', '--surface', '--surface-2', '--surface-3', '--surface-solid', '--field', '--fg', '--fg-2', '--fg-3', '--accent-deep', '--accent-2', '--accent-3', '--glow', '--glow-2', '--line', '--line-2', '--edge-a', '--edge-b'];
+const HEX6 = /^#[0-9a-f]{6}$/i;
+function applyThemeColors(r, c) {
+  for (const v of THEME_VARS) r.style.removeProperty(v);
+  if (!c || !HEX6.test(c.bg || '') || !HEX6.test(c.panel || '')) return;
+  const mix = (a, b, pct) => `color-mix(in srgb, ${a} ${pct}%, ${b})`;
+  const fg = HEX6.test(c.text || '') ? c.text : '#f3f5fa', a1 = HEX6.test(c.accent || '') ? c.accent : '#7868f0', a2 = HEX6.test(c.accent2 || '') ? c.accent2 : '#28b8ff';
+  const set = (k, v) => r.style.setProperty(k, v);
+  set('--bg-0', mix(c.bg, '#000', 80)); set('--bg-1', c.bg); set('--bg-2', mix(c.bg, c.panel, 60));
+  set('--surface', mix(c.panel, 'transparent', 78)); set('--surface-2', mix(c.panel, fg, 92)); set('--surface-3', mix(c.panel, fg, 85));
+  set('--surface-solid', c.panel); set('--field', mix(c.bg, 'transparent', 75));
+  set('--fg', fg); set('--fg-2', mix(fg, c.panel, 68)); set('--fg-3', mix(fg, c.panel, 50));
+  set('--line', mix(fg, 'transparent', 15)); set('--line-2', mix(fg, 'transparent', 28));
+  set('--accent-deep', mix(a1, '#000', 82)); set('--accent-2', a2); set('--accent-3', a2);
+  set('--glow', mix(a1, 'transparent', 50)); set('--glow-2', mix(a2, 'transparent', 30));
+  set('--edge-a', mix(a1, 'transparent', 55)); set('--edge-b', mix(a2, 'transparent', 30));
 }
 
 /* ---------- Live TV ---------- */
@@ -194,6 +204,7 @@ function renderPlayer() {
     <button class="icon-btn ipa-ctl ${typeof RA !== 'undefined' && RA.id ? 'on' : ''}" data-act="ipa-pick" data-tip="${t('IP Audio')}" aria-label="${t('IP Audio')}">${ic('radio')}</button>
     <button class="icon-btn" data-act="sig-pop" data-tip="${t('Signal & Tuner')}" aria-label="${t('Signal & Tuner')}">${ic('signal')}</button>
     <button class="icon-btn" data-act="infobar" ${off ? 'disabled' : ''} data-tip="${t('Info bar')} (I)" aria-label="${t('Info bar')}">${ic('info')}</button>
+    ${NATIVE ? `<button class="icon-btn" data-act="snapshot" ${off ? 'disabled' : ''} data-tip="${t('Screenshot (S)')}" aria-label="${t('Screenshot')}">${ic('camera')}</button>` : ''}
     ${NATIVE ? `<button class="icon-btn ${typeof Engine !== 'undefined' && (Engine.pips || []).length ? 'on' : ''}" data-act="pip-pop" ${off ? 'disabled' : ''} data-tip="${t('Picture in picture')}" aria-label="${t('Picture in picture')}">${ic('layers')}</button>` : ''}
     ${NATIVE ? `<button class="icon-btn ${typeof Engine !== 'undefined' && Engine.extActive ? 'on' : ''}" data-act="ext-open" ${off ? 'disabled' : ''} aria-pressed="${!!(typeof Engine !== 'undefined' && Engine.extActive)}" data-tip="${t(typeof Engine !== 'undefined' && Engine.extActive ? 'Watch here again' : 'Open in external player')}" aria-label="${t('Open in external player')}">${ic('film')}</button>` : ''}
     <button class="icon-btn" data-act="fullscreen" data-tip="${t('Fullscreen')}" aria-label="${t('Fullscreen')}">${ic('full')}</button>
@@ -212,11 +223,26 @@ function visibleChannels() {
   if (f.tab === 'radio') list = list.filter(c => c.type === 'radio');
   if (f.tab === 'fav') list = list.filter(c => c.fav.length);
   if (f.hd) list = list.filter(c => c.q === 'HD' || c.q === '4K');
+  if (f.sd) list = list.filter(c => c.q !== 'HD' && c.q !== '4K');
   if (f.fta) list = list.filter(c => c.fta);
+  if (f.ca) list = list.filter(c => !c.fta);
+  if (f.biss) list = list.filter(c => (c.caids || []).some(id => id >= 0x2600 && id <= 0x26FF) || S.biss?.some(b => b.target === c.id));
   if (f.sat) list = list.filter(c => c.sat === f.sat);
-  if (q) list = list.filter(c => c.name.toLowerCase().includes(q));
+  if (f.prov) list = list.filter(c => (c.provider || '') === f.prov);
+  /* transponder filters look the transponder up only when one of them is on */
+  if (f.pol || f.std || f.wrap) list = list.filter(c => {
+    const tp = tpOf(c); if (!tp) return false;
+    if (f.pol && tp.pol !== f.pol) return false;
+    if (f.std && tp.std !== f.std) return false;
+    if (f.wrap === 't2mi' && !tp.t2mi) return false;
+    if (f.wrap === 'mis' && !(tp.isi >= 0)) return false;
+    return true;
+  });
+  /* the search matches the name, the provider and the frequency (11222 or 11222 H) */
+  if (q) list = list.filter(c => c.name.toLowerCase().includes(q) || (c.provider || '').toLowerCase().includes(q) || (/^\d{4,5}/.test(q) && (() => { const tp = tpOf(c); return tp && `${tp.freq} ${tp.pol}`.toLowerCase().startsWith(q); })()));
   return sortChannels(list, f.sort);
 }
+const FLT_KEYS = ['hd', 'sd', 'fta', 'ca', 'biss', 'pol', 'std', 'wrap', 'prov'];
 /* Shared by the channel list and Channel Manager. */
 function sortChannels(list, sort) {
   const lon = c => { const s = satById(c.sat); return s ? lonOf(s) : 999; };
@@ -232,7 +258,7 @@ function renderList(keepSearch) {
   const el = $('#p-list'); if (!el) return;
   const f = S.filter, list = hasDevice() ? visibleChannels() : [], cur = S.player.ch;
   if (f.sat && !satById(f.sat)) f.sat = '';
-  const filtered = f.hd || f.fta;
+  const filtered = FLT_KEYS.some(k => f[k]);
   if (!keepSearch) el.innerHTML = `<div class="list-pad">
       <div class="card-head">${ic('cal')}<h2>${t('Channel List')} <span class="sub" id="ch-count"></span></h2><span class="sp"></span>
         <button class="icon-btn" data-act="list-filter" aria-label="${t('Filter channels')}" data-tip="${t('Filter channels')}" style="${filtered ? 'color:var(--accent-2)' : ''}">${ic('filter')}</button>
@@ -399,12 +425,29 @@ CHG['ch-search'] = el => {
   clearTimeout(chSearchT); chSearchT = setTimeout(() => renderList(true), 80);
   clearTimeout(chSearchSaveT); chSearchSaveT = setTimeout(save, 600);
 };
-A['clear-filter'] = () => { Object.assign(S.filter, { q: '', hd: false, fta: false, sat: '', tab: 'all' }); save(); renderList(); };
+A['clear-filter'] = () => { Object.assign(S.filter, { q: '', sat: '', tab: 'all' }); for (const k of FLT_KEYS) S.filter[k] = k === 'pol' || k === 'std' || k === 'wrap' || k === 'prov' ? '' : false; save(); closePop(); renderList(); };
+/* Light filters: the menu is built when it opens; the list re-filters once per choice. Opposites switch each other off. */
 A['list-filter'] = el => {
   const f = S.filter;
-  openPop(el, `<h4>${t('Filter channels')}</h4>${mi('flt', 'HD and 4K only', { v: 'hd', checked: f.hd })}${mi('flt', 'Free-to-air only', { v: 'fta', checked: f.fta })}`);
+  const provs = [...new Set(S.channels.map(c => c.provider).filter(Boolean))].sort((a, b) => a.localeCompare(b)).slice(0, 60);
+  const any = FLT_KEYS.some(k => f[k]);
+  openPop(el, `<h4>${t('Filter channels')}</h4>
+    ${mi('flt', 'Free-to-air only', { v: 'fta', checked: f.fta })}${mi('flt', 'Scrambled only', { v: 'ca', checked: f.ca })}${mi('flt', 'BISS channels', { v: 'biss', checked: f.biss })}
+    <div class="sep"></div>${mi('flt', 'HD and 4K only', { v: 'hd', checked: f.hd })}${mi('flt', 'SD only', { v: 'sd', checked: f.sd })}
+    <div class="sep"></div>${mi('flt', 'Horizontal', { v: 'pol|H', checked: f.pol === 'H' })}${mi('flt', 'Vertical', { v: 'pol|V', checked: f.pol === 'V' })}
+    ${mi('flt', 'DVB-S', { v: 'std|DVB-S', checked: f.std === 'DVB-S' })}${mi('flt', 'DVB-S2', { v: 'std|DVB-S2', checked: f.std === 'DVB-S2' })}
+    <div class="sep"></div>${mi('flt', 'T2-MI channels', { v: 'wrap|t2mi', checked: f.wrap === 't2mi' })}${mi('flt', 'Multistream channels', { v: 'wrap|mis', checked: f.wrap === 'mis' })}
+    ${provs.length ? `<div class="sep"></div><label class="field" style="padding:4px 9px"><span>${t('Provider')}</span><select data-chg="flt-prov"><option value="">${t('All providers')}</option>${provs.map(p => `<option ${f.prov === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></label>` : ''}
+    ${any ? `<div class="sep"></div>${mi('clear-filter', 'Clear filters', { icon: 'x' })}` : ''}`);
 };
-A.flt = el => { const k = el.dataset.v; S.filter[k] = !S.filter[k]; save(); closePop(); renderList(); };
+const FLT_OPP = { fta: 'ca', ca: 'fta', hd: 'sd', sd: 'hd' };
+A.flt = el => {
+  const [k, v] = el.dataset.v.split('|');
+  if (v !== undefined) S.filter[k] = S.filter[k] === v ? '' : v;
+  else { S.filter[k] = !S.filter[k]; if (S.filter[k] && FLT_OPP[k]) S.filter[FLT_OPP[k]] = false; }
+  save(); closePop(); renderList();
+};
+CHG['flt-prov'] = el => { S.filter.prov = el.value; save(); closePop(); renderList(); };
 A['list-menu'] = el => openPop(el, `<h4>${t('Manage')}</h4>${mi('go', 'Channel Manager', { v: 'channels', icon: 'list' })}${mi('customize', 'Customize layout', { icon: 'layout' })}`);
 A['toggle-fav'] = el => {
   const c = chById(el.dataset.v);
@@ -491,6 +534,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); A['ch-step']({ dataset: { v: e.key === 'ArrowDown' ? 1 : -1 } }); }
   else if (e.key.toLowerCase() === 'm') A['toggle-mute']();
   else if (e.key.toLowerCase() === 'f') A.fullscreen();
+  else if (e.key.toLowerCase() === 's' && NATIVE) A.snapshot();
   else if (e.key === ' ') { e.preventDefault(); A['toggle-play'](); }
 });
 

@@ -66,6 +66,11 @@ internal sealed class OsdWindow : Window
     private readonly StackPanel _slimBtns = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
     private readonly Dictionary<string, OsdButton> _buttons = [];
 
+    private readonly Viewbox _viewbox;
+    private Enigma2Bar? _e2;                 // the Enigma2 design, built the first time it is chosen
+    private bool _e2Active;
+    private FrameworkElement Current => _e2Active && _e2 != null ? _e2.Root : _root;
+
     private Palette _pal = Palette.For("nova", Color.FromRgb(0x78, 0x68, 0xF0), Color.FromRgb(0x28, 0xB8, 0xFF));
     private string _style = "nova", _paletteKey = "";
     private double _designH = TwoRowH, _minW = TwoRowMinW, _share = 0.2;
@@ -99,7 +104,8 @@ internal sealed class OsdWindow : Window
         Height = 120;
         _sRow = new SignalRow(this, "M4,10 A7.31,7.31 0 0 0 14,20 Z M9,15 L12,12 M17,13 A6,6 0 0 0 11,7 M21,13 A10,10 0 0 0 11,3", stroke: true);
         _qRow = new SignalRow(this, "M2,15 h3 v5 h-3 Z M7.5,11 h3 v9 h-3 Z M13,7 h3 v13 h-3 Z M18.5,3 h3 v17 h-3 Z", stroke: false);
-        Content = new Viewbox { Stretch = Stretch.Uniform, Child = Build() };
+        _viewbox = new Viewbox { Stretch = Stretch.Uniform, Child = Build() };
+        Content = _viewbox;
         _hwnd = new WindowInteropHelper(this) { Owner = owner }.EnsureHandle();
         MouseEnter += (_, _) => Hovered?.Invoke(true);
         MouseLeave += (_, _) => Hovered?.Invoke(false);
@@ -305,6 +311,17 @@ internal sealed class OsdWindow : Window
 
     private void Apply(JsonObject d)
     {
+        if (Str(d, "style") == "enigma2")
+        {
+            _e2 ??= new Enigma2Bar(this);
+            _e2.Apply(d);
+            if (!_e2Active || _viewbox.Child != _e2.Root) { _viewbox.Child = _e2.Root; _e2Active = true; }
+            _designH = Enigma2Bar.DesignH;
+            _minW = Enigma2Bar.MinW;
+            _share = Str(d, "size") switch { "normal" => 0.27, "large" => 0.32, _ => 0.23 };
+            return;
+        }
+        if (_e2Active) { _viewbox.Child = _root; _e2Active = false; _paletteKey = ""; }
         var accent = ColorOf(Str(d, "accent"), Color.FromRgb(0x78, 0x68, 0xF0));
         var accent2 = ColorOf(Str(d, "accent2"), Color.FromRgb(0x28, 0xB8, 0xFF));
         string style = Str(d, "style") is "glass" or "classic" or "light" or "minimal" ? Str(d, "style") : "nova";
@@ -617,7 +634,8 @@ internal sealed class OsdWindow : Window
         double scale = Math.Min(_h * _share / _designH, width / _minW);
         double height = Math.Max(40, _designH * scale);
         double designW = width / scale;
-        if (Math.Abs(_root.Width - designW) > 0.5 || double.IsNaN(_root.Width)) _root.Width = designW;
+        var cur = Current;
+        if (Math.Abs(cur.Width - designW) > 0.5 || double.IsNaN(cur.Width)) cur.Width = designW;
         int pw = (int)Math.Round(width), ph = (int)Math.Round(height);
         int px = (int)Math.Round(_x + margin), py = (int)Math.Round(_y + _h - height - margin);
         py = (int)Math.Clamp(py, _y, Math.Max(_y, _y + _h - ph));
@@ -650,6 +668,277 @@ internal sealed class OsdWindow : Window
     // ---------- Parts ----------
 
     /// <summary>"S 92%" or "Q 96%" with ten segments. No value from the driver: the text the interface sends (N/A) and no lit segment.</summary>
+    /// <summary>
+    /// The Enigma2 design (like a receiver skin): logo and channel number on the left; name, provider, the full
+    /// transponder line, now/next with minutes left and duration, IDs and audio in the middle; clock and lock,
+    /// flag boxes, the conditional-access letters, SNR and AGC with bars and the tuner letters on the right.
+    /// Same data as the HTML bar (d["e2"]); the design is 260 high and follows the picture's width.
+    /// </summary>
+    private sealed class Enigma2Bar
+    {
+        public const double DesignH = 260, MinW = 1650;
+        private static readonly Brush Fg = Frozen(0xE8, 0xED, 0xF6), Muted = Frozen(0xA8, 0xB4, 0xC8), Cyan = Frozen(0x2A, 0xD4, 0xFF),
+            Yellow = Frozen(0xFF, 0xC9, 0x3C), Green = Frozen(0x2F, 0xDC, 0x9A), Orange = Frozen(0xFF, 0xB6, 0x48), Red = Frozen(0xC3, 0x20, 0x3A),
+            Dim = Frozen(0x55, 0x5E, 0x70), Tile = FrozenA(0x10, 0xFF, 0xFF, 0xFF), TileOn = FrozenA(0x22, 0xFF, 0xFF, 0xFF), Track = FrozenA(0x1C, 0xFF, 0xFF, 0xFF), Line = FrozenA(0x1C, 0xFF, 0xFF, 0xFF);
+        private static readonly FontFamily Mono = new("Consolas, Cascadia Mono, Segoe UI");
+
+        private readonly OsdWindow _o;
+        public Grid Root { get; } = new() { Height = DesignH };
+        private readonly Image _logo = new() { Stretch = Stretch.Uniform, Margin = new Thickness(14) };
+        private readonly TextBlock _logoCode = new(), _num = new(), _name = new(), _prov = new(), _tp = new();
+        private readonly TextBlock _nowStart = new(), _nowEnd = new(), _nowTitle = new(), _nowLeft = new();
+        private readonly TextBlock _nextLbl = new(), _nextStart = new(), _nextEnd = new(), _nextTitle = new(), _nextDur = new(), _ids = new(), _audio = new();
+        private readonly TextBlock _time = new(), _date = new(), _lock = new(), _crypt = new(), _snrPct = new(), _snrDb = new(), _agcPct = new(), _tunLbl = new(), _res = new();
+        private readonly ColumnDefinition _progDone = new(), _progRest = new(), _snrDone = new(), _snrRest = new(), _agcDone = new(), _agcRest = new();
+        private readonly Border _cryptBox = new() { CornerRadius = new CornerRadius(3), Padding = new Thickness(8, 1, 8, 2), Margin = new Thickness(0, 0, 8, 0) };
+        private readonly TextBlock[] _flags = new TextBlock[8];
+        private readonly Border[] _flagBoxes = new Border[8];
+        private readonly StackPanel _ca = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        private readonly StackPanel _tuners = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        private string _logoKey = "";
+
+        private static Brush Frozen(byte r, byte g, byte b) { var x = new SolidColorBrush(Color.FromRgb(r, g, b)); x.Freeze(); return x; }
+        private static Brush FrozenA(byte a, byte r, byte g, byte b) { var x = new SolidColorBrush(Color.FromArgb(a, r, g, b)); x.Freeze(); return x; }
+
+        private TextBlock T(TextBlock t, double size, Brush color, FontWeight weight, bool mono = false)
+        {
+            _o.Text(t, size, weight);
+            if (mono) t.FontFamily = Mono;
+            t.Foreground = color;
+            return t;
+        }
+
+        private static Grid Bar(ColumnDefinition done, ColumnDefinition rest, Brush fill, double height)
+        {
+            var g = new Grid { Height = height, Background = Track, VerticalAlignment = VerticalAlignment.Center };
+            done.Width = Star(0.001);
+            rest.Width = Star(100);
+            g.ColumnDefinitions.Add(done);
+            g.ColumnDefinitions.Add(rest);
+            g.Children.Add(new Border { Background = fill });
+            return g;
+        }
+
+        private static void SetBar(ColumnDefinition done, ColumnDefinition rest, double? pct)
+        {
+            double p = Math.Clamp(pct ?? 0, 0, 100);
+            done.Width = Star(Math.Max(p, 0.001));
+            rest.Width = Star(Math.Max(100 - p, 0.001));
+        }
+
+        public Enigma2Bar(OsdWindow o)
+        {
+            _o = o;
+            var panel = new Border
+            {
+                Margin = new Thickness(10),
+                CornerRadius = new CornerRadius(10),
+                BorderThickness = new Thickness(1.5),
+                BorderBrush = FrozenA(0x30, 0xFF, 0xFF, 0xFF),
+                Background = new LinearGradientBrush(Color.FromArgb(0xF4, 0x0E, 0x16, 0x26), Color.FromArgb(0xF6, 0x06, 0x0A, 0x14), 90),
+                Padding = new Thickness(16, 12, 18, 12),
+            };
+            Root.Children.Add(panel);
+            var g = new Grid();
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = Px(190) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = Star() });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = Px(430) });
+            panel.Child = g;
+
+            // left: logo tile and channel number
+            var left = new Grid { Margin = new Thickness(0, 0, 18, 0) };
+            left.RowDefinitions.Add(new RowDefinition { Height = Star() });
+            left.RowDefinitions.Add(new RowDefinition { Height = Px(62) });
+            var logoTile = new Border { Background = Tile, CornerRadius = new CornerRadius(6), Margin = new Thickness(0, 0, 0, 8) };
+            var logoGrid = new Grid();
+            logoGrid.Children.Add(T(_logoCode, 40, Fg, FontWeights.Bold));
+            _logoCode.HorizontalAlignment = HorizontalAlignment.Center;
+            logoGrid.Children.Add(_logo);
+            logoTile.Child = logoGrid;
+            left.Children.Add(At(logoTile, 0, 0));
+            var numTile = new Border { Background = Tile, CornerRadius = new CornerRadius(6), Child = T(_num, 34, Green, FontWeights.Bold, mono: true) };
+            _num.HorizontalAlignment = HorizontalAlignment.Center;
+            left.Children.Add(At(numTile, 1, 0));
+            g.Children.Add(At(left, 0, 0));
+
+            // middle
+            var mid = new StackPanel { VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 0, 20, 0) };
+            var row1 = new Grid();
+            row1.ColumnDefinitions.Add(new ColumnDefinition { Width = Star() });
+            row1.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row1.Children.Add(At(T(_name, 52, Fg, FontWeights.SemiBold), 0, 0));
+            row1.Children.Add(At(T(_prov, 26, Fg, FontWeights.Normal), 0, 1));
+            mid.Children.Add(row1);
+            mid.Children.Add(T(_tp, 27, Muted, FontWeights.Normal, mono: true));
+            var now = new Grid { Margin = new Thickness(0, 6, 0, 0) };
+            foreach (var w in new[] { GridLength.Auto, GridLength.Auto, Star(), GridLength.Auto }) now.ColumnDefinitions.Add(new ColumnDefinition { Width = w });
+            now.Children.Add(At(T(_nowStart, 30, Fg, FontWeights.SemiBold, mono: true), 0, 0));
+            now.Children.Add(At(T(_nowEnd, 30, Muted, FontWeights.Normal, mono: true), 0, 1));
+            _nowEnd.Margin = new Thickness(14, 0, 22, 0);
+            now.Children.Add(At(T(_nowTitle, 44, Cyan, FontWeights.Bold), 0, 2));
+            now.Children.Add(At(T(_nowLeft, 30, Yellow, FontWeights.Bold, mono: true), 0, 3));
+            mid.Children.Add(now);
+            var prog = Bar(_progDone, _progRest, Cyan, 9);
+            prog.Margin = new Thickness(0, 6, 0, 8);
+            mid.Children.Add(prog);
+            var next = new Grid();
+            foreach (var w in new[] { GridLength.Auto, GridLength.Auto, GridLength.Auto, Star(), GridLength.Auto }) next.ColumnDefinitions.Add(new ColumnDefinition { Width = w });
+            next.Children.Add(At(T(_nextLbl, 22, Muted, FontWeights.SemiBold, mono: true), 0, 0));
+            next.Children.Add(At(T(_nextStart, 29, Cyan, FontWeights.Bold, mono: true), 0, 1));
+            next.Children.Add(At(T(_nextEnd, 29, Cyan, FontWeights.Bold, mono: true), 0, 2));
+            _nextStart.Margin = new Thickness(22, 0, 14, 0);
+            next.Children.Add(At(T(_nextTitle, 34, Fg, FontWeights.Normal), 0, 3));
+            _nextTitle.Margin = new Thickness(26, 0, 12, 0);
+            next.Children.Add(At(T(_nextDur, 28, Muted, FontWeights.Normal, mono: true), 0, 4));
+            mid.Children.Add(next);
+            mid.Children.Add(new Border { Height = 1.5, Background = Line, Margin = new Thickness(0, 7, 0, 7) });
+            var foot = new Grid();
+            foot.ColumnDefinitions.Add(new ColumnDefinition { Width = Star() });
+            foot.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            foot.Children.Add(At(T(_ids, 24, Orange, FontWeights.Normal, mono: true), 0, 0));
+            foot.Children.Add(At(T(_audio, 24, Fg, FontWeights.Normal, mono: true), 0, 1));
+            mid.Children.Add(foot);
+            g.Children.Add(At(mid, 0, 1));
+
+            // right
+            var right = new Border { BorderBrush = Line, BorderThickness = new Thickness(1.5, 0, 0, 0), Padding = new Thickness(18, 0, 0, 0) };
+            var rs = new StackPanel();
+            right.Child = rs;
+            var clock = new Grid();
+            clock.ColumnDefinitions.Add(new ColumnDefinition { Width = Star() });
+            clock.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            clock.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            clock.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            var time = T(_time, 50, Fg, FontWeights.Medium);
+            time.HorizontalAlignment = HorizontalAlignment.Right;
+            clock.Children.Add(At(time, 0, 0, 1, 2));
+            clock.Children.Add(At(T(_date, 20, Muted, FontWeights.Normal, mono: true), 1, 0));
+            clock.Children.Add(At(T(_lock, 20, Green, FontWeights.Bold, mono: true), 1, 1));
+            rs.Children.Add(clock);
+            var flags = new Grid { Margin = new Thickness(0, 8, 0, 6) };
+            for (int i = 0; i < 5; i++) flags.ColumnDefinitions.Add(new ColumnDefinition { Width = Star() });
+            flags.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            flags.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            // row 1: quality, resolution (2), codec (2); row 2: DOLBY, aspect, TXT, SUB, HBBTV
+            var place = new[] { new[] { 0, 0, 1 }, new[] { 0, 1, 2 }, new[] { 0, 3, 2 }, new[] { 1, 0, 1 }, new[] { 1, 1, 1 }, new[] { 1, 2, 1 }, new[] { 1, 3, 1 }, new[] { 1, 4, 1 } };
+            for (int i = 0; i < 8; i++)
+            {
+                _flags[i] = T(new TextBlock(), 18, Dim, FontWeights.Bold, mono: true);
+                _flags[i].HorizontalAlignment = HorizontalAlignment.Center;
+                _flagBoxes[i] = new Border { CornerRadius = new CornerRadius(3), Margin = new Thickness(2), Padding = new Thickness(4, 3, 4, 4), Background = Tile, Child = _flags[i] };
+                flags.Children.Add(At(_flagBoxes[i], place[i][0], place[i][1], 1, place[i][2]));
+            }
+            rs.Children.Add(flags);
+            var caRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
+            _cryptBox.Child = T(_crypt, 20, Fg, FontWeights.Bold, mono: true);
+            caRow.Children.Add(_cryptBox);
+            caRow.Children.Add(_ca);
+            rs.Children.Add(caRow);
+            rs.Children.Add(SignalLine("SNR", _snrPct, _snrDb, _snrDone, _snrRest, Cyan));
+            rs.Children.Add(SignalLine("AGC", _agcPct, null, _agcDone, _agcRest, Yellow));
+            var tun = new Grid { Margin = new Thickness(0, 6, 0, 0) };
+            tun.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            tun.ColumnDefinitions.Add(new ColumnDefinition { Width = Star() });
+            tun.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            tun.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            tun.Children.Add(At(T(_tunLbl, 18, Muted, FontWeights.SemiBold, mono: true), 0, 0));
+            tun.Children.Add(At(_tuners, 0, 1));
+            var res = T(_res, 18, Fg, FontWeights.Normal, mono: true);
+            res.HorizontalAlignment = HorizontalAlignment.Right;
+            tun.Children.Add(At(res, 1, 0, 1, 2));
+            rs.Children.Add(tun);
+            g.Children.Add(At(right, 0, 2));
+        }
+
+        private StackPanel SignalLine(string label, TextBlock pct, TextBlock? db, ColumnDefinition done, ColumnDefinition rest, Brush fill)
+        {
+            var sp = new StackPanel { Margin = new Thickness(0, 2, 0, 4) };
+            var g = new Grid();
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = Px(64) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = Px(110) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = Star() });
+            g.Children.Add(At(T(new TextBlock { Text = label }, 20, Muted, FontWeights.SemiBold, mono: true), 0, 0));
+            g.Children.Add(At(T(pct, 22, Cyan, FontWeights.Bold, mono: true), 0, 1));
+            if (db != null) g.Children.Add(At(T(db, 20, Muted, FontWeights.Normal, mono: true), 0, 2));
+            sp.Children.Add(g);
+            var bar = Bar(done, rest, fill, 7);
+            bar.Margin = new Thickness(0, 3, 0, 0);
+            sp.Children.Add(bar);
+            return sp;
+        }
+
+        public void Apply(JsonObject d)
+        {
+            var e = d["e2"] as JsonObject;
+            _num.Text = Str(d, "num");
+            _name.Text = Str(d, "name");
+            _prov.Text = Str(e, "provider");
+            _tp.Text = Str(e, "tpLine");
+            var now = d["now"] as JsonObject;
+            var next = d["next"] as JsonObject;
+            _nowStart.Text = Str(e, "nowStart");
+            _nowEnd.Text = Str(e, "nowEnd").Length > 0 ? "- " + Str(e, "nowEnd") : "";
+            _nowTitle.Text = now is null ? Str(d, "noEpg") : Str(now, "title");
+            _nowTitle.Foreground = now is null ? Muted : Cyan;
+            _nowTitle.FontSize = now is null ? 26 : 44;
+            _nowLeft.Text = Str(e, "nowLeft");
+            SetBar(_progDone, _progRest, Num(now, "pct"));
+            _nextLbl.Text = Str(d, "e2Next").Length > 0 ? Str(d, "e2Next") : "NEXT";
+            _nextStart.Text = Str(e, "nextStart");
+            _nextEnd.Text = Str(e, "nextEnd").Length > 0 ? "- " + Str(e, "nextEnd") : "";
+            _nextTitle.Text = next is null ? "" : Str(next, "title");
+            _nextDur.Text = Str(e, "nextDur");
+            _ids.Text = Str(e, "ids");
+            _audio.Text = Str(e, "audioLine");
+            _time.Text = Str(d, "time");
+            _date.Text = Str(d, "date");
+            bool locked = Bool(e, "lock");
+            _lock.Text = locked ? "LOCK" : "NO LOCK";
+            _lock.Foreground = locked ? Green : Frozen(0xFF, 0x54, 0x68);
+            if (e?["flags"] is JsonArray flags)
+                for (int i = 0; i < 8 && i < flags.Count; i++)
+                {
+                    bool on = Bool(flags[i], "on");
+                    _flags[i].Text = Str(flags[i], "t");
+                    bool wide = Bool(flags[i], "wide");
+                    _flags[i].Foreground = on ? (wide ? Cyan : Fg) : Dim;
+                    _flagBoxes[i].Background = wide ? Brushes.Transparent : on ? TileOn : Tile;
+                }
+            bool crypt = Bool(e, "crypt");
+            _crypt.Text = crypt ? "CRYPT" : "FTA";
+            _crypt.Foreground = crypt ? Brushes.White : Green;
+            _cryptBox.Background = crypt ? Red : Tile;
+            _ca.Children.Clear();
+            if (e?["ca"] is JsonArray ca)
+                foreach (var c in ca)
+                    _ca.Children.Add(T(new TextBlock { Text = Str(c, "t"), Margin = new Thickness(0, 0, 10, 0) }, 21, Bool(c, "on") ? Green : Dim, FontWeights.Bold, mono: true));
+            double? snr = Num(e, "snrPct"), agc = Num(e, "agcPct"), snrDb = Num(e, "snrDb"), rf = Num(e, "rfDbm");
+            _snrPct.Text = snr is null ? "—" : $"{snr:0}%";
+            _snrDb.Text = snrDb is null ? "" : $"{snrDb:0.0} dB";
+            SetBar(_snrDone, _snrRest, snr);
+            _agcPct.Text = agc is not null ? $"{agc:0}%" : rf is not null ? $"{rf:0} dBm" : "—";
+            SetBar(_agcDone, _agcRest, agc);
+            _tunLbl.Text = Str(d, "e2Tuners").Length > 0 ? Str(d, "e2Tuners") : "TUNERS";
+            _tuners.Children.Clear();
+            if (e?["tuners"] is JsonArray tuners)
+                foreach (var x in tuners)
+                    _tuners.Children.Add(T(new TextBlock { Text = Str(x, "t"), Margin = new Thickness(4, 0, 0, 0) }, 26, Bool(x, "on") ? Green : Dim, FontWeights.Bold, mono: true));
+            _res.Text = Str(e, "res");
+            SetLogo(d["picon"] as JsonObject);
+        }
+
+        private void SetLogo(JsonObject? p)
+        {
+            string src = Str(p, "src"), code = Str(p, "code");
+            string key = $"{src}|{code}";
+            if (key == _logoKey) return;
+            _logoKey = key;
+            _logo.Source = _o.LoadImage(src);
+            _logoCode.Text = code.Length > 0 ? code : "TV";
+            _logoCode.Visibility = _logo.Source is null ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+
     private sealed class SignalRow
     {
         private readonly Shapes.Path _icon;

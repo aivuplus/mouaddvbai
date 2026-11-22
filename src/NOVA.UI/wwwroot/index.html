@@ -625,6 +625,7 @@ table.tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size
 .pop { position: fixed; z-index: 60; min-width: 196px; max-width: min(320px, calc(100vw - 24px)); max-height: min(70vh, 460px); overflow-y: auto; padding: 6px; background: var(--surface-solid); border-radius: var(--r-ctl); box-shadow: 0 16px 44px rgba(0, 0, 0, .5), inset 0 0 0 1px var(--edge-a); animation: pop-in .13s ease-out; }
 @keyframes pop-in { from { opacity: 0; transform: translateY(4px) scale(.98); } }
 .pop h4 { margin: 6px 9px 3px; font-size: 11.5px; color: var(--fg-2); font-weight: 600; letter-spacing: .03em; }
+.pop .sep { height: 1px; margin: 4px 6px; background: var(--line); }
 .pop button.mi { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 33px; padding-inline: 9px; border-radius: 6px; text-align: start; font-size: 13.5px; }
 .pop button.mi .i { font-size: 17px; }
 .pop button.mi:hover { background: var(--surface-3); }
@@ -1069,134 +1070,78 @@ html.ip-theater .ip-player-head { color: #fff; }
 .ch .enc { display: inline-flex; align-items: center; flex: 0 0 auto; color: var(--accent-2); }
 .ch .enc .i { width: 15px; height: 15px; }
 tr.tp-skip td { opacity: .45; } tr.tp-skip td:last-child { opacity: 1; } tr.tp-skip td:first-child { text-decoration: line-through; }
-/* ============================================================================
-   MouadDVB "Ultimate v5.0" theme — a neon / glass layer over the existing UI.
-   Everything is scoped under [data-ui="ultimate"], so the classic theme is
-   never touched. It re-tints the palette, intensifies the glass + glow, and
-   styles the bottom dock. All data shown stays the real data the app already
-   renders (channels, signal quality/level/bitrate, EPG, CPU/RAM/disk).
-   ============================================================================ */
 
-:root[data-ui="ultimate"] {
-  --bg-0: #05030f;
-  --bg-1: #0a0820;
-  --bg-2: #120b2e;
-  --surface: rgba(20, 14, 52, .62);
-  --surface-2: rgba(32, 22, 74, .5);
-  --surface-3: rgba(52, 36, 110, .45);
-  --surface-solid: #140e34;
-  --line: rgba(150, 120, 255, .22);
-  --line-2: rgba(150, 120, 255, .4);
-  --accent: #8b5cf6;
-  --accent-deep: #6d28f0;
-  --accent-2: #22d3ee;
-  --accent-3: #e05cff;
-  --grad: linear-gradient(110deg, #6d28f0, #a855f7 55%, #22d3ee);
-  --grad-soft: linear-gradient(110deg, rgba(109, 40, 240, .4), rgba(34, 211, 238, .16));
-  --glow: 0 0 24px rgba(139, 92, 246, .45);
-  --glow-2: 0 0 18px rgba(34, 211, 238, .4);
-  --r-card: 18px;
-}
+/* ---------- Info bar: Enigma2 style (like a receiver skin) ---------- */
+.ib.s-enigma2 { display: grid; grid-template-columns: 14em minmax(0, 1fr) 30em; gap: 1.4em; padding: 1.2em 1.6em; border-radius: .8em;
+  background: linear-gradient(180deg, rgba(14, 22, 38, .96), rgba(6, 10, 20, .97)); box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 1em 3em rgba(0, 0, 0, .55); color: #e8edf6; font-family: var(--font-body), var(--font-ar); }
+.ib.s-enigma2 .e2-left { display: grid; grid-template-rows: 1fr auto; gap: .8em; }
+.ib.s-enigma2 .e2-logo { display: grid; place-items: center; background: rgba(255, 255, 255, .05); border-radius: .5em; min-height: 9em; overflow: hidden; }
+.ib.s-enigma2 .e2-logo img { max-width: 88%; max-height: 8em; object-fit: contain; }
+.ib.s-enigma2 .e2-logo .ib-mono { font-size: 2.6em; padding: .3em .6em; border-radius: .3em; }
+.ib.s-enigma2 .e2-num { text-align: center; padding: .7em 0; border-radius: .5em; background: rgba(255, 255, 255, .05); color: #2fdc9a; font: 700 2.2em var(--font-mono); letter-spacing: .1em; }
+.ib.s-enigma2 .e2-mid { display: grid; align-content: start; gap: .55em; min-width: 0; }
+.ib.s-enigma2 .e2-row1 { display: flex; align-items: baseline; gap: 1em; }
+.ib.s-enigma2 .e2-name { font: 600 3.4em var(--font-display), var(--font-ar); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ib.s-enigma2 .e2-prov { margin-inline-start: auto; font-size: 1.7em; color: #dfe6f3; white-space: nowrap; }
+.ib.s-enigma2 .e2-tp { font: 500 1.75em var(--font-mono); color: #a8b4c8; white-space: pre; }
+.ib.s-enigma2 .e2-now { display: flex; align-items: baseline; gap: .8em; font: 500 2em var(--font-mono); }
+.ib.s-enigma2 .e2-now .e2-dash { color: #a8b4c8; }
+.ib.s-enigma2 .e2-now b { font: 700 1.5em var(--font-display), var(--font-ar); color: #2ad4ff; margin-inline-start: .4em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ib.s-enigma2 .e2-left-min { margin-inline-start: auto; color: #ffc93c; font-weight: 700; white-space: nowrap; }
+.ib.s-enigma2 .e2-prog { height: .55em; background: rgba(255, 255, 255, .1); border-radius: .3em; overflow: hidden; }
+.ib.s-enigma2 .e2-prog i { display: block; height: 100%; background: #28d2ff; }
+.ib.s-enigma2 .e2-next { display: flex; align-items: baseline; gap: 1em; padding-top: .3em; font: 500 1.9em var(--font-mono); border-bottom: 1px solid rgba(255, 255, 255, .1); padding-bottom: .4em; }
+.ib.s-enigma2 .e2-lbl { font-size: .8em; color: #a8b4c8; letter-spacing: .08em; }
+.ib.s-enigma2 .e2-nt { color: #28d2ff; font-weight: 700; }
+.ib.s-enigma2 .e2-ntitle { font-family: var(--font-display), var(--font-ar); font-size: 1.15em; margin-inline-start: .6em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ib.s-enigma2 .e2-dur { margin-inline-start: auto; color: #a8b4c8; white-space: nowrap; }
+.ib.s-enigma2 .e2-foot { display: flex; gap: 1em; font: 500 1.6em var(--font-mono); color: #ffb648; }
+.ib.s-enigma2 .e2-aud { margin-inline-start: auto; color: #dfe6f3; }
+.ib.s-enigma2 .e2-right { display: grid; align-content: start; gap: .7em; border-inline-start: 1px solid rgba(255, 255, 255, .1); padding-inline-start: 1.4em; }
+.ib.s-enigma2 .e2-clock { display: grid; grid-template-columns: 1fr auto; align-items: end; }
+.ib.s-enigma2 .e2-clock b { grid-column: 1 / -1; justify-self: end; font: 500 3.6em var(--font-display); line-height: 1; }
+.ib.s-enigma2 .e2-clock span { font: 500 1.4em var(--font-mono); color: #a8b4c8; }
+.ib.s-enigma2 .e2-clock em { font: 700 1.4em var(--font-mono); font-style: normal; }
+.ib.s-enigma2 .e2-clock em.on { color: #2fdc9a; } .ib.s-enigma2 .e2-clock em.off { color: #ff5468; }
+.ib.s-enigma2 .e2-flags { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .4em; }
+.ib.s-enigma2 .e2-flag.res { grid-column: span 2; }
+.ib.s-enigma2 .e2-flag { padding: .35em .5em; border-radius: .3em; background: rgba(255, 255, 255, .06); color: rgba(255, 255, 255, .25); font: 700 1.3em var(--font-mono); text-align: center; white-space: nowrap; overflow: hidden; }
+.ib.s-enigma2 .e2-flag.on { color: #fff; background: rgba(255, 255, 255, .12); }
+.ib.s-enigma2 .e2-flag.wide { grid-column: span 2; color: #2ad4ff; background: none; }
+.ib.s-enigma2 .e2-flag.wide:not(.on) { color: rgba(255, 255, 255, .25); }
+.ib.s-enigma2 .e2-ca { display: flex; align-items: center; gap: .55em; font: 700 1.55em var(--font-mono); color: rgba(255, 255, 255, .85); }
+.ib.s-enigma2 .e2-ca > span:not(.e2-crypt) { color: rgba(255, 255, 255, .35); }
+.ib.s-enigma2 .e2-ca > span.on { color: #2fdc9a; }
+.ib.s-enigma2 .e2-crypt { padding: .15em .6em; border-radius: .25em; background: rgba(255, 255, 255, .08); color: #2fdc9a; margin-inline-end: .3em; }
+.ib.s-enigma2 .e2-crypt.on { background: #c3203a; color: #fff; }
+.ib.s-enigma2 .e2-sig { display: grid; gap: .5em; }
+.ib.s-enigma2 .e2-sig > div { display: grid; grid-template-columns: 3.2em 4.2em 1fr; align-items: center; column-gap: .6em; font: 600 1.45em var(--font-mono); }
+.ib.s-enigma2 .e2-sig b { color: #2ad4ff; }
+.ib.s-enigma2 .e2-db { color: #a8b4c8; }
+.ib.s-enigma2 .e2-k { color: #a8b4c8; font: 600 1em var(--font-mono); }
+.ib.s-enigma2 .e2-bar { grid-column: 1 / -1; height: .45em; background: rgba(255, 255, 255, .1); border-radius: .3em; overflow: hidden; }
+.ib.s-enigma2 .e2-bar i { display: block; height: 100%; background: #28d2ff; }
+.ib.s-enigma2 .e2-bar.agc i { background: #ffc93c; }
+.ib.s-enigma2 .e2-tun { display: grid; grid-template-columns: auto 1fr; justify-items: end; row-gap: .2em; font: 600 1.3em var(--font-mono); }
+.ib.s-enigma2 .e2-tun .e2-k { justify-self: start; }
+.ib.s-enigma2 .e2-tun i { font-style: normal; color: rgba(255, 255, 255, .3); margin-inline-start: .15em; font-size: 1.3em; }
+.ib.s-enigma2 .e2-tun i.on { color: #2fdc9a; }
+.ib.s-enigma2 .e2-tun small { grid-column: 1 / -1; color: #dfe6f3; font-size: 1.05em; }
 
-/* Animated neon backdrop */
-[data-ui="ultimate"] .backdrop {
-  background:
-    radial-gradient(60% 50% at 12% 0%, rgba(139, 92, 246, .28), transparent 70%),
-    radial-gradient(55% 45% at 100% 20%, rgba(34, 211, 238, .2), transparent 70%),
-    radial-gradient(60% 60% at 50% 120%, rgba(224, 92, 255, .18), transparent 70%),
-    var(--bg-0);
-}
-
-/* Glass cards with a glowing rim */
-[data-ui="ultimate"] .card {
-  background: linear-gradient(160deg, var(--surface-2), var(--surface));
-  border: 1px solid var(--line);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .05);
-  backdrop-filter: blur(16px) saturate(1.3);
-}
-[data-ui="ultimate"] .card:hover { border-color: var(--line-2); }
-
-/* Top bar: brand + glowing pill tabs */
-[data-ui="ultimate"] .top { background: linear-gradient(180deg, rgba(20, 14, 52, .8), rgba(10, 8, 32, .4)); border-bottom: 1px solid var(--line); }
-[data-ui="ultimate"] .nav button { border-radius: var(--r-pill); transition: all .18s; }
-[data-ui="ultimate"] .nav button[aria-current="page"] {
-  background: var(--grad); color: #fff; box-shadow: var(--glow);
-}
-[data-ui="ultimate"] .brand b { background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-
-/* Left sidebar: active item glows */
-[data-ui="ultimate"] .side { background: linear-gradient(180deg, var(--surface-2), rgba(10, 8, 32, .3)); }
-[data-ui="ultimate"] .side-nav button { border-radius: 14px; transition: all .18s; }
-[data-ui="ultimate"] .side-nav button[aria-current="page"] {
-  background: var(--grad-soft); border: 1px solid var(--line-2);
-  box-shadow: inset 0 0 0 1px rgba(139, 92, 246, .3), var(--glow);
-}
-[data-ui="ultimate"] .side-nav button[aria-current="page"] .i { color: var(--accent-2); }
-
-/* Channel list: the tuned row lights up */
-[data-ui="ultimate"] .ch.on, [data-ui="ultimate"] .ch[aria-current="true"] {
-  background: var(--grad-soft);
-  box-shadow: inset 0 0 0 1px var(--line-2), var(--glow);
-}
-[data-ui="ultimate"] .ch .badge { border-color: var(--line-2); }
-
-/* Player frame */
-[data-ui="ultimate"] .vid, [data-ui="ultimate"] .stage {
-  box-shadow: 0 0 0 1px var(--line-2), 0 18px 60px rgba(109, 40, 240, .3);
-}
-[data-ui="ultimate"] .tag.live { background: linear-gradient(90deg, #ff2d55, #ff6b8b); box-shadow: 0 0 16px rgba(255, 45, 85, .6); }
-
-/* Signal meters: neon fills */
-[data-ui="ultimate"] .meter .bar i { background: var(--grad); box-shadow: var(--glow-2); }
-[data-ui="ultimate"] .meters .triple b { color: var(--accent-2); }
-
-/* Status footer: neon meters + glass */
-[data-ui="ultimate"] .status { background: linear-gradient(180deg, rgba(10, 8, 32, .4), rgba(20, 14, 52, .75)); border-top: 1px solid var(--line); }
-[data-ui="ultimate"] .st-meter .bar i { background: var(--grad); }
-[data-ui="ultimate"] .st-meter.ram .bar i { background: linear-gradient(90deg, #e05cff, #22d3ee); }
-
-/* ---- Bottom dock (new in the ultimate theme) ---- */
-[data-ui="ultimate"] #app { grid-template-rows: auto 1fr auto auto; }  /* top / body / dock / status */
-.dock {
-  display: none;
-}
-[data-ui="ultimate"] .dock {
-  display: block;
-  padding: 10px 16px 6px;
-  background: linear-gradient(180deg, transparent, rgba(10, 8, 32, .55));
-}
-[data-ui="ultimate"] .dock-in {
-  display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
-  padding: 10px 14px;
-  border-radius: 22px;
-  background: linear-gradient(180deg, var(--surface-2), rgba(10, 8, 32, .5));
-  border: 1px solid var(--line);
-  box-shadow: 0 14px 50px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 40px rgba(139, 92, 246, .15);
-  backdrop-filter: blur(18px) saturate(1.3);
-  max-width: 980px; margin: 0 auto;
-}
-[data-ui="ultimate"] .dock-i {
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
-  min-width: 74px; padding: 10px 12px; border-radius: 16px;
-  color: var(--fg-2); background: transparent; border: 1px solid transparent;
-  cursor: pointer; transition: all .18s; font: inherit;
-}
-[data-ui="ultimate"] .dock-i .i { font-size: 22px; }
-[data-ui="ultimate"] .dock-i span { font-size: 11.5px; font-weight: 600; letter-spacing: .2px; }
-[data-ui="ultimate"] .dock-i:hover { background: var(--surface-3); color: var(--fg); transform: translateY(-3px); }
-[data-ui="ultimate"] .dock-i.on {
-  background: var(--grad); color: #fff; border-color: transparent;
-  box-shadow: var(--glow), 0 8px 24px rgba(109, 40, 240, .45); transform: translateY(-4px);
-}
-[data-ui="ultimate"] .dock-badge {
-  text-align: center; margin-top: 6px; font-size: 11px; letter-spacing: 1px;
-  color: var(--fg-3); text-transform: uppercase;
-}
-[data-ui="ultimate"] .dock-badge b { color: var(--accent-2); }
-
-/* A touch more presence for primary buttons and pills */
-[data-ui="ultimate"] .btn.primary { box-shadow: var(--glow); }
-[data-ui="ultimate"] .pill.now-p { background: var(--grad); color: #fff; }
+/* ---------- Enigma2 receivers ---------- */
+.e2-player .ip-stage { aspect-ratio: 16 / 9; min-height: 0; }
+.e2-ch.on { background: var(--grad-soft); box-shadow: inset 0 0 0 1px var(--edge-a); }
+.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin: 0; font-size: 13px; }
+.kv dt { color: var(--fg-3); } .kv dd { margin: 0; overflow-wrap: anywhere; }
+.e2-remote { width: min(100%, 440px); box-sizing: border-box; margin-inline: auto; padding: 18px; display: grid; gap: 10px; border-radius: 28px; }
+.e2-remote .btn { min-width: 0; padding-inline: 6px; }
+.e2-remote .e2-rrow { display: flex; gap: 8px; justify-content: center; }
+.e2-remote .e2-rrow .e2-k { flex: 1; }
+.e2-remote .e2-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.e2-remote .e2-dpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 220px; margin-inline: auto; }
+.e2-remote .e2-k { min-height: 40px; justify-content: center; font-weight: 700; letter-spacing: .02em; }
+.e2-remote .e2-red { background: #d9343c; } .e2-remote .e2-green { background: #26a65b; }
+.e2-remote .e2-yellow { background: #e6b422; } .e2-remote .e2-blue { background: #2f6fd6; }
 
 </style>
 <div class="backdrop" aria-hidden="true"></div>
@@ -1300,7 +1245,7 @@ function seedState() {
   channels.forEach((c, i) => { if (i % 6 !== 5) picons[c.id] = 'auto'; });
   const base = {
     v: 1, view: 'live', mode: 'live', lang: 'en',
-    theme: { id: 'dark', bg: 'aurora', cards: 'soft', icons: 'line', font: 100, density: 'normal', ui: 'classic' },
+    theme: { id: 'dark', bg: 'aurora', cards: 'soft', icons: 'line', font: 100, density: 'normal' },
     layout: { sidebar: true, video: true, list: true, now: true, signal: true, epg: true, tools: true, order: ['signal', 'epg', 'tools'] },
     player: { ch: 'ch1', playing: true, muted: true, vol: 37, aspect: 'Fill', audio: 0, sub: -1, hw: true },
     filter: { tab: 'all', q: '', hd: false, fta: false, sat: '', sort: 'lcn' },
@@ -1522,6 +1467,82 @@ Object.assign(AR, {
   'Use this card': 'استعمال هذه البطاقة',
   'What this card reports through StreamReader': 'ما تدعمه هذه البطاقة عبر StreamReader',
   'Your card through CrazyCat\'s StreamReader.dll: SNR in dB, blind scan (BLScan2) and RF spectrum. Copy the 32-bit StreamReader.dll beside MouadDVB.': 'بطاقتك عبر مكتبة StreamReader.dll من CrazyCat: SNR بالـdB، ومسح أعمى (BLScan2)، وطيف RF. انسخ نسخة 32-bit من StreamReader.dll بجانب MouadDVB.',
+  /* Theme maker, Enigma2 info bar, screenshot, filters, scan speed, Enigma2 receivers */
+  'Accent': 'لون التمييز',
+  'All providers': 'كل المزودين',
+  'BISS channels': 'قنوات BISS',
+  'Back to the theme colors': 'العودة إلى ألوان الثيم',
+  'Careful (weak signals, slow-locking cards)': 'دقيق (إشارة ضعيفة، بطاقات بطيئة القفل)',
+  'Enigma2 (like a receiver skin)': 'Enigma2 (مثل سكين الرسيفر)',
+  'Enigma2 receivers': 'أجهزة Enigma2',
+  'Fast (gives up dead transponders sooner)': 'سريع (يتجاوز الترددات الميتة أسرع)',
+  'Look inside T2-MI feeds (finds the channels carried in T2-MI)': 'البحث داخل T2-MI (يجد القنوات المحمولة داخله)',
+  'Multistream channels': 'قنوات متعددة البث (Multistream)',
+  'My theme': 'ثيمي',
+  'Panels': 'اللوحات',
+  'Pick five colors and the whole app follows. Save keeps the theme in the list; Export current makes a file for other PCs (Install theme).': 'اختر خمسة ألوان فيتبعها البرنامج كله. "حفظ" يضيف الثيم إلى القائمة، و"تصدير الحالي" ينشئ ملفاً لأجهزة أخرى (تثبيت ثيم).',
+  'Provider': 'المزوّد',
+  'SD only': 'SD فقط',
+  'Save as my theme': 'حفظ كثيم خاص بي',
+  'Scan speed': 'سرعة المسح',
+  'Scrambled only': 'المشفرة فقط',
+  'Screenshot': 'لقطة شاشة',
+  'Screenshot (S)': 'لقطة شاشة (S)',
+  'Screenshot saved': 'تم حفظ لقطة الشاشة',
+  'Second accent': 'لون التمييز الثاني',
+  'Show in folder': 'عرض في المجلد',
+  'Switching back to the satellite card…': 'جارٍ الرجوع إلى بطاقة الستلايت…',
+  'T2-MI channels': 'قنوات T2-MI',
+  'Text': 'النص',
+  'Theme deleted': 'تم حذف الثيم',
+  'Theme maker': 'صانع الثيمات',
+  'Theme saved': 'تم حفظ الثيم',
+  'Watch the channels of your Enigma2 receivers here, zap, and control the receiver with a full remote.': 'شاهد قنوات أجهزة Enigma2 هنا، وتنقّل بينها، وتحكّم في الجهاز بريموت كامل.',
+  'scanning its channels next': 'تُمسح قنواته الآن',
+  'Add receiver': 'إضافة جهاز',
+  'Add your receiver with its address on the network (for example 192.168.1.20).': 'أضف جهازك بعنوانه على الشبكة (مثلاً 192.168.1.20).',
+  'Bouquet': 'الباقة',
+  'Deep standby': 'إيقاف كامل (Deep standby)',
+  'Empty: Pictures\\MouadDVB. Press S or the camera button on the player bar.': 'فارغ: Pictures\\MouadDVB. اضغط S أو زر الكاميرا في شريط المشغل.',
+  'Enigma2 receivers work only in the Windows app.': 'أجهزة Enigma2 تعمل في تطبيق Windows فقط.',
+  'Leave user name and password empty if the receiver does not ask for a login. They stay on this PC.': 'اترك اسم المستخدم وكلمة المرور فارغين إذا لم يطلب الجهاز تسجيل دخول. تبقى على هذا الحاسوب.',
+  'Message on the TV': 'رسالة على التلفاز',
+  'Message sent': 'تم إرسال الرسالة',
+  'Mins': 'د',
+  'NEXT': 'التالي',
+  'No answer': 'لا رد',
+  'No channels in this bouquet.': 'لا توجد قنوات في هذه الباقة.',
+  'No picture to take a screenshot of.': 'لا توجد صورة لالتقاطها.',
+  'No receiver yet': 'لا يوجد جهاز بعد',
+  'On the receiver now': 'على الجهاز الآن',
+  'Pick a channel to watch it here.': 'اختر قناة لمشاهدتها هنا.',
+  'Power': 'الطاقة',
+  'Previous channel': 'القناة السابقة',
+  'Reboot': 'إعادة التشغيل',
+  'Receiver': 'الجهاز',
+  'Receiver screenshot': 'لقطة شاشة الجهاز',
+  'Reconnect': 'إعادة الاتصال',
+  'Refresh': 'تحديث',
+  'Restart the interface': 'إعادة تشغيل الواجهة',
+  'Screenshot folder': 'مجلد لقطات الشاشة',
+  'Screenshots work with the LibVLC engine (Settings, Playback).': 'لقطات الشاشة تعمل مع محرك LibVLC (الإعدادات، التشغيل).',
+  'Send': 'إرسال',
+  'Show this channel on the receiver too': 'عرض هذه القناة على الجهاز أيضاً',
+  'Shows what the receiver shows on its TV, picture and menus.': 'تعرض ما يظهر على تلفاز الجهاز، الصورة والقوائم.',
+  'Standby / wake': 'استعداد / تشغيل',
+  'TUNERS': 'المستقبلات',
+  'Take': 'التقاط',
+  'Taking the receiver screenshot…': 'جارٍ التقاط شاشة الجهاز…',
+  'Text shown on the receiver screen': 'نص يظهر على شاشة الجهاز',
+  'The keys act on the receiver itself, as its own remote does. Arrow keys, Enter and Escape on the keyboard work too while this tab is open.': 'الأزرار تتحكم في الجهاز نفسه كريموته. الأسهم وEnter وEscape في لوحة المفاتيح تعمل أيضاً ما دام هذا التبويب مفتوحاً.',
+  'The receiver asks for a login: enter its user name and password.': 'الجهاز يطلب تسجيل الدخول: أدخل اسم المستخدم وكلمة المرور.',
+  'The receiver did not answer. Check its address and that it is on.': 'الجهاز لم يرد. تحقق من عنوانه ومن أنه يعمل.',
+  'The receiver has no bouquets.': 'لا توجد باقات في الجهاز.',
+  'The receiver shows this channel now.': 'الجهاز يعرض هذه القناة الآن.',
+  'The receiver stops what it is doing. Continue?': 'سيتوقف الجهاز عما يفعله. متابعة؟',
+  'The screenshot could not be saved.': 'تعذّر حفظ لقطة الشاشة.',
+  'The web interface uses HTTPS': 'واجهة الويب تستعمل HTTPS',
+  'sent': 'أُرسل',
 });
 
 /* Arabic text for plugins and the smaller info bar. */
@@ -2686,19 +2707,7 @@ function renderChrome() {
   $('#side').innerHTML = `<nav class="side-nav" aria-label="${t('Sections')}">${SIDE.map(([v, i, l]) => `<button data-act="go" data-v="${v}" ${S.view === v ? 'aria-current="page"' : ''} data-tip="${t(l)}">${ic(i)}<span>${t(l)}</span>${ic('chev', 'chev')}</button>`).join('')}</nav>
     <div class="side-foot">${DISH}<b>MouadDVB</b><small>v1.3.0 &nbsp;•&nbsp; ${t('Professional Edition')}</small></div>`;
   renderStatus();
-  renderDock();
   tickClock();
-}
-/* The v5.0 "Ultimate" theme shows a bottom dock of quick launchers for real screens (no fake sources). */
-function renderDock(th) {
-  const ultimate = ((th || preview || S.theme).ui || 'classic') === 'ultimate';
-  let dock = document.getElementById('dock');
-  if (!ultimate) { dock?.remove(); return; }
-  if (!dock) { dock = document.createElement('div'); dock.id = 'dock'; dock.className = 'dock'; const app = $('#app'); app.insertBefore(dock, $('#status')); }
-  const items = [['live', 'sat', 'Live TV'], ['channels', 'tv', 'TV channels'], ['epg', 'cal', 'EPG'], ['scan', 'search', 'Scan'],
-    ['recordings', 'rec', 'Recordings'], ['biss', 'key', 'BISS'], ['picons', 'pic', 'Picons'], ['cam', 'card', 'Plugins'], ['preferences', 'gear', 'Settings']];
-  dock.innerHTML = `<div class="dock-in">${items.map(([v, i, l]) => `<button class="dock-i ${S.view === v ? 'on' : ''}" data-act="go" data-v="${v}" data-tip="${t(l)}">${ic(i)}<span>${t(l)}</span></button>`).join('')}</div>
-    <div class="dock-badge">MouadDVB v5.0 <b>Ultimate</b></div>`;
 }
 function tickClock() {
   const c = $('#clock'), d = $('#date');
@@ -2759,11 +2768,33 @@ function applyTheme(th) {
   r.setAttribute('data-cards', th.cards);
   r.setAttribute('data-icons', th.icons);
   r.setAttribute('data-density', th.density);
-  r.setAttribute('data-ui', th.ui || 'classic');     // 'ultimate' switches to the full v5.0 layout (CSS re-layout + dock)
+  r.removeAttribute('data-ui');
+  document.getElementById('dock')?.remove();
   r.style.setProperty('--ui', th.font / 100);
-  renderDock(th);                                      // the bottom dock exists only in the ultimate theme
-  if (th.accent) { r.style.setProperty('--accent', th.accent); r.style.setProperty('--grad', `linear-gradient(100deg, color-mix(in srgb, ${th.accent} 80%, black), ${th.accent})`); }
+  applyThemeColors(r, th.colors);                      // a theme made in Theme maker (or installed) carries its own colors
+  const acc = th.accent || (th.colors && HEX6.test(th.colors.accent || '') ? th.colors.accent : '');
+  if (acc) { r.style.setProperty('--accent', acc); r.style.setProperty('--grad', `linear-gradient(100deg, color-mix(in srgb, ${acc} 80%, black), ${acc})`); }
   else { r.style.removeProperty('--accent'); r.style.removeProperty('--grad'); }
+}
+
+/* Colors of a made or installed theme. Panels and fields are derived from the panel color, so a theme needs only
+   five colors. Without colors the built-in theme's own values apply. */
+const THEME_VARS = ['--bg-0', '--bg-1', '--bg-2', '--surface', '--surface-2', '--surface-3', '--surface-solid', '--field', '--fg', '--fg-2', '--fg-3', '--accent-deep', '--accent-2', '--accent-3', '--glow', '--glow-2', '--line', '--line-2', '--edge-a', '--edge-b'];
+const HEX6 = /^#[0-9a-f]{6}$/i;
+function applyThemeColors(r, c) {
+  for (const v of THEME_VARS) r.style.removeProperty(v);
+  if (!c || !HEX6.test(c.bg || '') || !HEX6.test(c.panel || '')) return;
+  const mix = (a, b, pct) => `color-mix(in srgb, ${a} ${pct}%, ${b})`;
+  const fg = HEX6.test(c.text || '') ? c.text : '#f3f5fa', a1 = HEX6.test(c.accent || '') ? c.accent : '#7868f0', a2 = HEX6.test(c.accent2 || '') ? c.accent2 : '#28b8ff';
+  const set = (k, v) => r.style.setProperty(k, v);
+  set('--bg-0', mix(c.bg, '#000', 80)); set('--bg-1', c.bg); set('--bg-2', mix(c.bg, c.panel, 60));
+  set('--surface', mix(c.panel, 'transparent', 78)); set('--surface-2', mix(c.panel, fg, 92)); set('--surface-3', mix(c.panel, fg, 85));
+  set('--surface-solid', c.panel); set('--field', mix(c.bg, 'transparent', 75));
+  set('--fg', fg); set('--fg-2', mix(fg, c.panel, 68)); set('--fg-3', mix(fg, c.panel, 50));
+  set('--line', mix(fg, 'transparent', 15)); set('--line-2', mix(fg, 'transparent', 28));
+  set('--accent-deep', mix(a1, '#000', 82)); set('--accent-2', a2); set('--accent-3', a2);
+  set('--glow', mix(a1, 'transparent', 50)); set('--glow-2', mix(a2, 'transparent', 30));
+  set('--edge-a', mix(a1, 'transparent', 55)); set('--edge-b', mix(a2, 'transparent', 30));
 }
 
 /* ---------- Live TV ---------- */
@@ -2828,6 +2859,7 @@ function renderPlayer() {
     <button class="icon-btn ipa-ctl ${typeof RA !== 'undefined' && RA.id ? 'on' : ''}" data-act="ipa-pick" data-tip="${t('IP Audio')}" aria-label="${t('IP Audio')}">${ic('radio')}</button>
     <button class="icon-btn" data-act="sig-pop" data-tip="${t('Signal & Tuner')}" aria-label="${t('Signal & Tuner')}">${ic('signal')}</button>
     <button class="icon-btn" data-act="infobar" ${off ? 'disabled' : ''} data-tip="${t('Info bar')} (I)" aria-label="${t('Info bar')}">${ic('info')}</button>
+    ${NATIVE ? `<button class="icon-btn" data-act="snapshot" ${off ? 'disabled' : ''} data-tip="${t('Screenshot (S)')}" aria-label="${t('Screenshot')}">${ic('camera')}</button>` : ''}
     ${NATIVE ? `<button class="icon-btn ${typeof Engine !== 'undefined' && (Engine.pips || []).length ? 'on' : ''}" data-act="pip-pop" ${off ? 'disabled' : ''} data-tip="${t('Picture in picture')}" aria-label="${t('Picture in picture')}">${ic('layers')}</button>` : ''}
     ${NATIVE ? `<button class="icon-btn ${typeof Engine !== 'undefined' && Engine.extActive ? 'on' : ''}" data-act="ext-open" ${off ? 'disabled' : ''} aria-pressed="${!!(typeof Engine !== 'undefined' && Engine.extActive)}" data-tip="${t(typeof Engine !== 'undefined' && Engine.extActive ? 'Watch here again' : 'Open in external player')}" aria-label="${t('Open in external player')}">${ic('film')}</button>` : ''}
     <button class="icon-btn" data-act="fullscreen" data-tip="${t('Fullscreen')}" aria-label="${t('Fullscreen')}">${ic('full')}</button>
@@ -2846,11 +2878,26 @@ function visibleChannels() {
   if (f.tab === 'radio') list = list.filter(c => c.type === 'radio');
   if (f.tab === 'fav') list = list.filter(c => c.fav.length);
   if (f.hd) list = list.filter(c => c.q === 'HD' || c.q === '4K');
+  if (f.sd) list = list.filter(c => c.q !== 'HD' && c.q !== '4K');
   if (f.fta) list = list.filter(c => c.fta);
+  if (f.ca) list = list.filter(c => !c.fta);
+  if (f.biss) list = list.filter(c => (c.caids || []).some(id => id >= 0x2600 && id <= 0x26FF) || S.biss?.some(b => b.target === c.id));
   if (f.sat) list = list.filter(c => c.sat === f.sat);
-  if (q) list = list.filter(c => c.name.toLowerCase().includes(q));
+  if (f.prov) list = list.filter(c => (c.provider || '') === f.prov);
+  /* transponder filters look the transponder up only when one of them is on */
+  if (f.pol || f.std || f.wrap) list = list.filter(c => {
+    const tp = tpOf(c); if (!tp) return false;
+    if (f.pol && tp.pol !== f.pol) return false;
+    if (f.std && tp.std !== f.std) return false;
+    if (f.wrap === 't2mi' && !tp.t2mi) return false;
+    if (f.wrap === 'mis' && !(tp.isi >= 0)) return false;
+    return true;
+  });
+  /* the search matches the name, the provider and the frequency (11222 or 11222 H) */
+  if (q) list = list.filter(c => c.name.toLowerCase().includes(q) || (c.provider || '').toLowerCase().includes(q) || (/^\d{4,5}/.test(q) && (() => { const tp = tpOf(c); return tp && `${tp.freq} ${tp.pol}`.toLowerCase().startsWith(q); })()));
   return sortChannels(list, f.sort);
 }
+const FLT_KEYS = ['hd', 'sd', 'fta', 'ca', 'biss', 'pol', 'std', 'wrap', 'prov'];
 /* Shared by the channel list and Channel Manager. */
 function sortChannels(list, sort) {
   const lon = c => { const s = satById(c.sat); return s ? lonOf(s) : 999; };
@@ -2866,7 +2913,7 @@ function renderList(keepSearch) {
   const el = $('#p-list'); if (!el) return;
   const f = S.filter, list = hasDevice() ? visibleChannels() : [], cur = S.player.ch;
   if (f.sat && !satById(f.sat)) f.sat = '';
-  const filtered = f.hd || f.fta;
+  const filtered = FLT_KEYS.some(k => f[k]);
   if (!keepSearch) el.innerHTML = `<div class="list-pad">
       <div class="card-head">${ic('cal')}<h2>${t('Channel List')} <span class="sub" id="ch-count"></span></h2><span class="sp"></span>
         <button class="icon-btn" data-act="list-filter" aria-label="${t('Filter channels')}" data-tip="${t('Filter channels')}" style="${filtered ? 'color:var(--accent-2)' : ''}">${ic('filter')}</button>
@@ -3033,12 +3080,29 @@ CHG['ch-search'] = el => {
   clearTimeout(chSearchT); chSearchT = setTimeout(() => renderList(true), 80);
   clearTimeout(chSearchSaveT); chSearchSaveT = setTimeout(save, 600);
 };
-A['clear-filter'] = () => { Object.assign(S.filter, { q: '', hd: false, fta: false, sat: '', tab: 'all' }); save(); renderList(); };
+A['clear-filter'] = () => { Object.assign(S.filter, { q: '', sat: '', tab: 'all' }); for (const k of FLT_KEYS) S.filter[k] = k === 'pol' || k === 'std' || k === 'wrap' || k === 'prov' ? '' : false; save(); closePop(); renderList(); };
+/* Light filters: the menu is built when it opens; the list re-filters once per choice. Opposites switch each other off. */
 A['list-filter'] = el => {
   const f = S.filter;
-  openPop(el, `<h4>${t('Filter channels')}</h4>${mi('flt', 'HD and 4K only', { v: 'hd', checked: f.hd })}${mi('flt', 'Free-to-air only', { v: 'fta', checked: f.fta })}`);
+  const provs = [...new Set(S.channels.map(c => c.provider).filter(Boolean))].sort((a, b) => a.localeCompare(b)).slice(0, 60);
+  const any = FLT_KEYS.some(k => f[k]);
+  openPop(el, `<h4>${t('Filter channels')}</h4>
+    ${mi('flt', 'Free-to-air only', { v: 'fta', checked: f.fta })}${mi('flt', 'Scrambled only', { v: 'ca', checked: f.ca })}${mi('flt', 'BISS channels', { v: 'biss', checked: f.biss })}
+    <div class="sep"></div>${mi('flt', 'HD and 4K only', { v: 'hd', checked: f.hd })}${mi('flt', 'SD only', { v: 'sd', checked: f.sd })}
+    <div class="sep"></div>${mi('flt', 'Horizontal', { v: 'pol|H', checked: f.pol === 'H' })}${mi('flt', 'Vertical', { v: 'pol|V', checked: f.pol === 'V' })}
+    ${mi('flt', 'DVB-S', { v: 'std|DVB-S', checked: f.std === 'DVB-S' })}${mi('flt', 'DVB-S2', { v: 'std|DVB-S2', checked: f.std === 'DVB-S2' })}
+    <div class="sep"></div>${mi('flt', 'T2-MI channels', { v: 'wrap|t2mi', checked: f.wrap === 't2mi' })}${mi('flt', 'Multistream channels', { v: 'wrap|mis', checked: f.wrap === 'mis' })}
+    ${provs.length ? `<div class="sep"></div><label class="field" style="padding:4px 9px"><span>${t('Provider')}</span><select data-chg="flt-prov"><option value="">${t('All providers')}</option>${provs.map(p => `<option ${f.prov === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></label>` : ''}
+    ${any ? `<div class="sep"></div>${mi('clear-filter', 'Clear filters', { icon: 'x' })}` : ''}`);
 };
-A.flt = el => { const k = el.dataset.v; S.filter[k] = !S.filter[k]; save(); closePop(); renderList(); };
+const FLT_OPP = { fta: 'ca', ca: 'fta', hd: 'sd', sd: 'hd' };
+A.flt = el => {
+  const [k, v] = el.dataset.v.split('|');
+  if (v !== undefined) S.filter[k] = S.filter[k] === v ? '' : v;
+  else { S.filter[k] = !S.filter[k]; if (S.filter[k] && FLT_OPP[k]) S.filter[FLT_OPP[k]] = false; }
+  save(); closePop(); renderList();
+};
+CHG['flt-prov'] = el => { S.filter.prov = el.value; save(); closePop(); renderList(); };
 A['list-menu'] = el => openPop(el, `<h4>${t('Manage')}</h4>${mi('go', 'Channel Manager', { v: 'channels', icon: 'list' })}${mi('customize', 'Customize layout', { icon: 'layout' })}`);
 A['toggle-fav'] = el => {
   const c = chById(el.dataset.v);
@@ -3125,6 +3189,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); A['ch-step']({ dataset: { v: e.key === 'ArrowDown' ? 1 : -1 } }); }
   else if (e.key.toLowerCase() === 'm') A['toggle-mute']();
   else if (e.key.toLowerCase() === 'f') A.fullscreen();
+  else if (e.key.toLowerCase() === 's' && NATIVE) A.snapshot();
   else if (e.key === ' ') { e.preventDefault(); A['toggle-play'](); }
 });
 
@@ -3438,6 +3503,8 @@ SCREENS.scan = () => {
         <label class="check"><input id="scan-radio" type="checkbox" data-chg="scan-opt" data-k="radio" ${scan.radio ? 'checked' : ''}>${t('Radio channels')}</label>
         <label class="check"><input id="scan-fta" type="checkbox" data-chg="scan-opt" data-k="fta" ${scan.fta ? 'checked' : ''}>${t('Free-to-air only')}</label>
         ${scan.mode === 'manual' ? '' : `<label class="check"><input id="scan-net" type="checkbox" data-chg="scan-opt" data-k="net" ${scan.net ? 'checked' : ''}>${t('Read network table (NIT) for new transponders')}</label>`}
+        ${NATIVE ? `<label class="check"><input id="scan-t2auto" type="checkbox" data-chg="scan-opt" data-k="t2auto" ${S.settings.scanT2auto ? 'checked' : ''}>${t('Look inside T2-MI feeds (finds the channels carried in T2-MI)')}</label>
+        ${selectF('Scan speed', 'scanspeed', [['fast', 'Fast (gives up dead transponders sooner)'], ['careful', 'Careful (weak signals, slow-locking cards)']], S.settings.scanSpeed || 'fast', 'data-chg="scan-opt" data-k="scanspeed"')}` : ''}
         </fieldset>${devNote}</section>
       <section class="card pane"><div class="card-head">${ic('signal')}<h2>${t('Progress')}</h2><span class="sp"></span><span class="sub ltr">${scan.tps.length ? Math.min(scan.i, scan.tps.length) + ' / ' + scan.tps.length : ''}</span></div>
         <div class="scan-ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--surface-3)" stroke-width="9"/><circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--accent-2)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - scan.pct / 100)}"/></svg><b>${Math.round(scan.pct)}%</b></div>
@@ -3468,7 +3535,12 @@ function scanNewTest() {
   }
   return f => f.sid != null && f.tp && !(bySid.get(Number(f.sid)) || []).some(tp => tp.pol === f.tp.pol && Math.abs(Number(tp.freq) - Number(f.tp.freq)) <= 3);
 }
-CHG['scan-opt'] = el => { const k = el.dataset.k; scan[k] = el.type === 'checkbox' ? el.checked : el.value; if (k === 'mode' || k === 'sat') refresh(); };
+CHG['scan-opt'] = el => {
+  const k = el.dataset.k; scan[k] = el.type === 'checkbox' ? el.checked : el.value;
+  if (k === 't2auto') { S.settings.scanT2auto = el.checked; save(); }          /* remembered for the next scans */
+  if (k === 'scanspeed') { S.settings.scanSpeed = el.value; save(); }
+  if (k === 'mode' || k === 'sat') refresh();
+};
 function scanStep() {
   if (scan.status !== 'running') return;
   if (scan.i >= scan.tps.length) { scan.status = 'done'; scan.pct = 100; scan.log.unshift(`Done: ${scan.found.length} services`); if (S.view === 'scan') refresh(); toast(`${t('Scan finished')}: ${scan.found.length}`, 'good'); return; }
@@ -4100,31 +4172,67 @@ SCREENS.skins = () => {
     <div class="panes" style="grid-template-columns:minmax(0,1fr) 330px">
       <section class="card pane"><div class="scroll"><div class="skin-grid">${allThemes().map(([id, name, a, b, c, e, desc]) => `<button class="skin ${cur === id ? 'on' : ''}" data-act="skin-pick" data-v="${id}" aria-pressed="${cur === id}">
         <span class="mini" style="background:${a}"><i class="t" style="background:${b}"></i><i style="background:${b}"></i><i style="background:linear-gradient(120deg,${c},${e})"></i><i style="background:${b}"></i><i class="b" style="background:${b};box-shadow:inset 0 0 0 1px ${c}55"></i></span>
-        <span class="lbl2"><b>${esc(name)}</b>${S.theme.id === id && !preview ? `<span class="state good">${t('In use')}</span>` : ''}</span><span class="hint" style="padding-inline:4px">${t(desc)}</span></button>`).join('')}</div></div></section>
+        <span class="lbl2"><b>${esc(name)}</b>${(S.theme.sid || S.theme.id) === id && !preview ? `<span class="state good">${t('In use')}</span>` : ''}${String(id).startsWith('th') && (S.customThemes || []).some(c => c.sid === id) ? `<span class="icon-btn" role="button" tabindex="0" data-act="skin-del" data-v="${id}" aria-label="${t('Delete')}" data-tip="${t('Delete')}" style="margin-inline-start:auto">${ic('trash')}</span>` : ''}</span><span class="hint" style="padding-inline:4px">${t(desc)}</span></button>`).join('')}</div></div></section>
       <section class="card pane scroll"><div class="card-head">${ic('sliders')}<h2>${t('Customize')}</h2></div>
-        <div class="lbl">${t('Interface layout')}</div><div class="seg">${opt('ui', 'classic', 'Classic')}${opt('ui', 'ultimate', 'Ultimate v5.0')}</div>
         <div class="lbl">${t('Accent color')}</div><div class="swatch-row">${ACCENTS.map(c => `<button class="swatch ${(d.accent || '') === c ? 'on' : ''}" data-act="skin-accent" data-v="${c}" aria-label="${c || t('Theme default')}" data-tip="${c || t('Theme default')}" style="background:${c || 'var(--grad)'}"></button>`).join('')}</div>
         <div class="lbl">${t('Background')}</div><div class="seg">${opt('bg', 'aurora', 'Aurora')}${opt('bg', 'plain', 'Plain')}${opt('bg', 'grid', 'Grid')}</div>
         <div class="lbl">${t('Card shape')}</div><div class="seg">${opt('cards', 'sharp', 'Sharp')}${opt('cards', 'soft', 'Soft')}${opt('cards', 'round', 'Round')}</div>
         <div class="lbl">${t('Icon weight')}</div><div class="seg">${opt('icons', 'fine', 'Fine')}${opt('icons', 'line', 'Regular')}${opt('icons', 'bold', 'Bold')}</div>
         <div class="lbl">${t('Density')}</div><div class="seg">${opt('density', 'compact', 'Compact')}${opt('density', 'normal', 'Normal')}${opt('density', 'comfy', 'Comfortable')}</div>
         <label class="field"><span>${t('Text size')}: ${d.font}%</span><input id="skin-font" type="range" min="90" max="150" step="5" value="${d.font}" data-chg="skin-font" style="--val:${(d.font - 90) / 60 * 100}%;padding:0;border:0;background:none" aria-label="${t('Text size')}"></label>
+        ${themeMaker(d)}
       </section></div></div>`;
 };
-A['skin-pick'] = el => { const v = el.dataset.v, c = (S.customThemes || []).find(x => x.sid === v); setPreview(c ? { id: c.base, sid: c.sid, accent: c.accent || '' } : { id: v, sid: undefined, accent: '' }); };
+/* Theme maker: five colors make a whole theme (panels, fields, lines and glows are derived from them).
+   Save keeps it in the theme list; Export current writes it to a file the client installs with Install theme. */
+const MAKER = [['bg', 'Background'], ['panel', 'Panels'], ['text', 'Text'], ['accent', 'Accent'], ['accent2', 'Second accent']];
+function makerColors(d) {
+  const base = THEMES.find(x => x[0] === d.id) || THEMES[0], c = d.colors || {};
+  const def = { bg: base[2], panel: base[3], text: d.id === 'light' ? '#1b2033' : '#f3f5fa', accent: d.accent || base[4], accent2: base[5] };
+  const out = {};
+  for (const [k] of MAKER) out[k] = HEX6.test(c[k] || '') ? c[k] : def[k];
+  return out;
+}
+function themeMaker(d) {
+  const c = makerColors(d);
+  return `<div class="lbl">${t('Theme maker')}</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">${MAKER.map(([k, l]) => `<label class="field" style="gap:3px;text-align:center"><span style="font-size:11px">${t(l)}</span><input type="color" value="${c[k]}" data-chg="skin-color" data-k="${k}" aria-label="${t(l)}" style="height:34px;padding:2px"></label>`).join('')}</div>
+    <div class="row" style="flex-wrap:wrap">${d.colors ? `<button class="btn sm" data-act="skin-colors-off">${ic('undo')}${t('Back to the theme colors')}</button>` : ''}<button class="btn sm primary" data-act="skin-save-mine">${ic('check')}${t('Save as my theme')}</button></div>
+    <p class="hint">${t('Pick five colors and the whole app follows. Save keeps the theme in the list; Export current makes a file for other PCs (Install theme).')}</p>`;
+}
+CHG['skin-color'] = el => { const d = draft(); setPreview({ colors: { ...makerColors(d), [el.dataset.k]: el.value }, accent: el.dataset.k === 'accent' ? el.value : d.accent }); };
+A['skin-del'] = (el, ev) => {
+  ev?.stopPropagation?.();
+  const id = el.dataset.v;
+  S.customThemes = (S.customThemes || []).filter(c => c.sid !== id);
+  if (S.theme.sid === id) S.theme = { ...S.theme, sid: undefined, colors: undefined, accent: '' };
+  if (preview && preview.sid === id) preview = null;
+  save(); renderSkinBar(); renderAll(); toast(t('Theme deleted'), 'good');
+};
+A['skin-colors-off'] = () => setPreview({ colors: undefined });
+A['skin-save-mine'] = () => {
+  const d = draft(), c = makerColors(d);
+  const name = `${t('My theme')} ${(S.customThemes || []).length + 1}`;
+  const th = { sid: uid('th'), name, base: d.id, accent: c.accent, colors: c, c1: c.bg, c2: c.panel, c3: c.accent2 };
+  S.customThemes = [...(S.customThemes || []), th];
+  S.theme = { ...d, sid: th.sid, colors: c, accent: c.accent }; preview = null;
+  save(); renderSkinBar(); renderAll(); toast(`${t('Theme saved')}: ${name}`, 'good');
+};
+A['skin-pick'] = el => { const v = el.dataset.v, c = (S.customThemes || []).find(x => x.sid === v); setPreview(c ? { id: c.base, sid: c.sid, accent: c.accent || '', colors: c.colors } : { id: v, sid: undefined, accent: '', colors: undefined }); };
 A['skin-opt'] = el => { const [k, v] = el.dataset.v.split('|'); setPreview({ [k]: v }); };
 A['skin-accent'] = el => setPreview({ accent: el.dataset.v });
 CHG['skin-font'] = el => { preview = { ...draft(), font: Number(el.value) }; applyTheme(preview); renderSkinBar(); el.style.setProperty('--val', (el.value - 90) / 60 * 100 + '%'); el.closest('.field').querySelector('span').textContent = `${t('Text size')}: ${el.value}%`; };
 A['skin-apply'] = () => { S.theme = preview; preview = null; save(); renderSkinBar(); renderAll(); toast(t('Theme applied'), 'good'); };
 A['skin-cancel'] = () => { preview = null; renderSkinBar(); renderAll(); };
-A['skin-export'] = () => { const d = draft(); saveFile('nova-theme.json', JSON.stringify({ app: 'MouadDVB', kind: 'theme', name: 'My MouadDVB theme', base: d.id, accent: d.accent || '', bg: d.bg, cards: d.cards, icons: d.icons, density: d.density, font: d.font }, null, 2)); };
+A['skin-export'] = () => { const d = draft(), name = allThemes().find(x => x[0] === (d.sid || d.id))?.[1] || 'My MouadDVB theme'; saveFile('mouaddvb-theme.json', JSON.stringify({ app: 'MouadDVB', kind: 'theme', name, base: d.id, accent: d.accent || '', colors: d.colors || undefined, bg: d.bg, cards: d.cards, icons: d.icons, density: d.density, font: d.font }, null, 2)); };
 A['skin-install'] = async () => {
   const [f] = await pickFiles('.json,application/json'); if (!f) return;
   try {
     const d = JSON.parse(await readText(f));
-    if (d.kind !== 'theme' || !THEMES.some(x => x[0] === d.base)) throw new Error('shape');
-    const b = THEMES.find(x => x[0] === d.base);
-    S.customThemes = [...(S.customThemes || []), { sid: uid('th'), name: String(d.name || 'Custom theme').slice(0, 40), base: d.base, accent: /^#[0-9a-f]{6}$/i.test(d.accent) ? d.accent : '', c1: b[2], c2: b[3], c3: b[5] }];
+    const okColors = d.colors && typeof d.colors === 'object' && HEX6.test(d.colors.bg || '') && HEX6.test(d.colors.panel || '');
+    if (d.kind !== 'theme' || !(THEMES.some(x => x[0] === d.base) || okColors)) throw new Error('shape');
+    const b = THEMES.find(x => x[0] === d.base) || THEMES[0];
+    const colors = okColors ? Object.fromEntries(MAKER.map(([k]) => [k, HEX6.test(d.colors[k] || '') ? d.colors[k] : undefined]).filter(([, v]) => v)) : undefined;
+    S.customThemes = [...(S.customThemes || []), { sid: uid('th'), name: String(d.name || 'Custom theme').slice(0, 40), base: b[0], accent: HEX6.test(d.accent || '') ? d.accent : (colors?.accent || ''), colors, c1: colors?.bg || b[2], c2: colors?.panel || b[3], c3: colors?.accent2 || b[5] }];
     save(); refresh(); toast(t('Theme installed'), 'good');
   } catch (e) { toast(t('That file is not a MouadDVB theme.'), 'bad'); }
 };
@@ -4195,10 +4303,10 @@ const CAT_BODY = {
   satellite: () => sSel('lnbType', 'LNB type', ['Universal', 'Single', 'C-Band', 'Custom'], 'Choosing a type fills in its oscillator values. Polarization voltage and the 22 kHz tone follow the transponder and the switch frequency.') + sTxt('lof1', 'Low oscillator (MHz)', '', 'inputmode="numeric"') + sTxt('lof2', 'High oscillator (MHz)', '', 'inputmode="numeric"') + sTxt('lofSw', 'Switch frequency (MHz)', 'Use 0 for an LNB with one oscillator.', 'inputmode="numeric"'),
   diseqc: () => `${sSel('diseqc', 'DiSEqC mode', ['None', '1.0', '1.1', '1.2'], 'Ports and motor positions are set per satellite in Satellite Manager.')}
     <div class="set-h">${t('Move dish')}</div><div class="row">${[['West', 'Move west'], ['Stop', 'Stop motor'], ['East', 'Move east'], ['Reference', 'Go to reference'], ['Store', 'Store position']].map(([k, l]) => `<button class="btn sm" data-act="motor" data-v="${l}" ${hasDevice() ? '' : 'disabled'}>${t(l)}</button>`).join('')}</div>${hasDevice() ? '' : `<p class="hint">${t('Motor commands need a connected tuner.')}</p>`}`,
-  playback: () => (NATIVE ? engineSettings() : '') + sSw('hwAccel', 'Hardware decoding when available', 'Applies from the next channel change.') + sTxt('buffer', 'Stream buffer (ms)', 'From 100 to 5000. Higher is steadier, lower changes channel faster. Applies from the next channel change.', 'inputmode="numeric"') + sSw('reconnect', 'Reconnect after signal loss') + sTxt('reconnectSec', 'Retry every (seconds)', '', 'inputmode="numeric"') + (NATIVE ? sSw('streamWatch', 'Restart the tuner when data stops', 'Some drivers stay locked but stop sending the stream. After 10 seconds without data the transponder is tuned again, at most 3 times in 10 minutes.') : '') + (NATIVE ? extPlayerSettings() : ''),
+  playback: () => (NATIVE ? engineSettings() + sTxt('snapFolder', 'Screenshot folder', 'Empty: Pictures\\MouadDVB. Press S or the camera button on the player bar.', 'dir="ltr" placeholder="Pictures\\MouadDVB"') : '') + sSw('hwAccel', 'Hardware decoding when available', 'Applies from the next channel change.') + sTxt('buffer', 'Stream buffer (ms)', 'From 100 to 5000. Higher is steadier, lower changes channel faster. Applies from the next channel change.', 'inputmode="numeric"') + sSw('reconnect', 'Reconnect after signal loss') + sTxt('reconnectSec', 'Retry every (seconds)', '', 'inputmode="numeric"') + (NATIVE ? sSw('streamWatch', 'Restart the tuner when data stops', 'Some drivers stay locked but stop sending the stream. After 10 seconds without data the transponder is tuned again, at most 3 times in 10 minutes.') : '') + (NATIVE ? extPlayerSettings() : ''),
   osd: () => sTxt('copyTpl', 'Channel info pattern', 'Used by Copy channel info in Stream information. Fields: {name} {provider} {sat} {freq} {pol} {sr} {std} {mod} {fec} {sid} {vpid} {apid} {tsid} {onid} {crypt} {lcn}', `dir="ltr" placeholder="${esc(COPY_TPL_DEFAULT)}"`) + `<div class="ib-sample">${ic('info')}<span>${t('The info bar appears over the picture when you change channel. Press I to show or hide it.')}</span></div>`
     + sSw('osdZap', 'Show on channel change') + sSel('osdSec', 'Show for', [['3', '3 seconds'], ['5', '5 seconds'], ['8', '8 seconds'], ['12', '12 seconds'], ['0', 'Until I hide it']])
-    + sSel('osdStyle', 'Design', [['nova', 'Neon (purple glow)'], ['glass', 'Glass (see-through)'], ['classic', 'Gold (black and gold)'], ['light', 'Light (white and blue)'], ['minimal', 'Slim (one line)']], 'Applies to the info bar over the picture at once.')
+    + sSel('osdStyle', 'Design', [['nova', 'Neon (purple glow)'], ['glass', 'Glass (see-through)'], ['classic', 'Gold (black and gold)'], ['light', 'Light (white and blue)'], ['minimal', 'Slim (one line)'], ['enigma2', 'Enigma2 (like a receiver skin)']], 'Applies to the info bar over the picture at once.')
     + sSel('osdSize', 'Size', [['compact', 'Small'], ['normal', 'Medium'], ['large', 'Large']], 'The bar always goes from edge to edge of the picture; the size sets how tall it is.') + sSw('osdMouse', 'Show when the mouse moves over the picture')
     + `<div class="row"><button class="btn sm" data-act="osd-test" ${hasDevice() && S.channels.length ? '' : 'disabled'}>${ic('eye')}${t('Show it now')}</button></div>`,
   audio: () => (NATIVE ? sSel('stereo', 'Audio channels', [['stereo', 'Stereo'], ['left', 'Left channel only'], ['right', 'Right channel only'], ['reverse', 'Left and right swapped']], 'Some feeds carry a different language or commentary on each side. Applies at once.') : '') + sSel('audioLang', 'Preferred audio language', [['Default', 'As the channel sends it'], 'Arabic', 'English', 'French'], 'LibVLC picks this language when the channel has it. Applies from the next channel change.') + `<p class="hint">${t('Audio delay is set per channel from the player (Audio and subtitles button) and saved with the channel.')}</p>`,
@@ -5176,6 +5284,13 @@ if (NATIVE) (() => {
     const ch = chById(id);
     if (!ch) return;
     if (ch.locked && !unlocked.has(id)) { askPin(ch); return; }
+    /* the engine was reading an Enigma2 receiver (Enigma2 screen): reopen the satellite card, then tune */
+    if (typeof E2 !== 'undefined' && E2.borrowed && Engine.caps?.sourceKind === 'enigma2') {
+      E2.borrowed = false; E2.playing = null; Engine.resumeTune = id; Engine.opening = true; Engine.lastTune = null;
+      engine('open', TS().kind === 'streamreader' ? { source: 'streamreader', index: Number(TSsr().index) || 0 } : { index: Number(S.settings.device) || 0 });
+      toast(t('Switching back to the satellite card…'));
+      return;
+    }
     if (!Engine.opened) { toast(t('No satellite tuner found'), 'warn'); return; }
     const sat = satById(ch.sat), tp = tpOf(ch);
     if (!sat || !tp) { toast(t('This channel has no transponder. Scan it again.'), 'bad'); return; }
@@ -5271,6 +5386,13 @@ if (NATIVE) (() => {
       + `<p class="hint">${t('Same transponder only: no second tuner is needed. Each window decodes its own picture, so a weak PC may manage only one or two. Double-click a window to watch it here.')}</p>`;
   }
   A['pip-pop'] = el => openPop(el, pipPopHTML());
+  /* Screenshot of the picture (LibVLC), saved as PNG; the toast offers to show it in its folder */
+  Object.assign(ICONS, { camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle>' });
+  A.snapshot = () => {
+    const c = curCh(), name = S.view === 'iptv' && typeof IP !== 'undefined' && IP.cur ? IP.cur.name : c?.name;
+    post({ cmd: 'snapshot', name: name || 'MouadDVB', folder: String(S.settings.snapFolder || '').trim() });
+  };
+  A['snapshot-show'] = () => post({ cmd: 'showSnapshot' });
   /* the list is open: show the new state (the player bar may have been redrawn, so find its button again) */
   const pipRefresh = () => { const a = $('[data-act="pip-pop"]'); if (a && popEl && popEl.querySelector('[data-act="pip-close-all"]')) openPop(a, pipPopHTML()); };
   A['pip-one'] = el => { const c = chById(el.dataset.v); if (!c) return; if ((Engine.pips || []).includes(c.sid)) post({ cmd: 'pipClose', sid: c.sid }); else pipOpen(c); };
@@ -5285,6 +5407,7 @@ if (NATIVE) (() => {
   A.fullscreen = () => {
     /* In the IPTV section, double-click / F / Enter enlarge the IPTV picture (its own full screen), not Live TV's. */
     if (S.view === 'iptv' && typeof IP !== 'undefined' && IP.playing && typeof ipTheater === 'function') { ipTheater(!IP.theater); return; }
+    if (S.view === 'enigma2' && typeof E2 !== 'undefined' && E2.playing && typeof e2Theater === 'function') { e2Theater(!E2.theater); return; }
     const on = document.documentElement.classList.toggle('fs');
     post({ cmd: 'fullscreen', on });
     if (on) toast(t('Press Esc or double-click the picture to leave full screen'));
@@ -5402,7 +5525,12 @@ if (NATIVE) (() => {
     /* Faster per-transponder dwell (early-out when PAT+SDT are in). The NIT lists the whole network, so it is read
        once and then not waited for on every remaining transponder. */
     const wantNit = !!scan.net && !scan.gotNit;
-    engine('scan', { id: scan.i, timeoutMs: 8000, lockMs: 2500, psiSettleMs: 3500, nit: wantNit, tune: scanTune(satById(scan.sat), scan.tps[scan.i]) });
+    /* Fast (default): poll every 60 ms, give up a dead transponder after 1.8 s (1 s when the card reports no carrier
+       and no quality at all), stop waiting for a missing PMT 1.5 s after the PAT and names. Careful: the old timings. */
+    const fast = (S.settings.scanSpeed || 'fast') !== 'careful';
+    const timing = fast ? { timeoutMs: 7000, lockMs: 1800, psiSettleMs: 1500, pollMs: 60, noCarrierMs: 1000 } : { timeoutMs: 9000, lockMs: 3000, psiSettleMs: 3500, pollMs: 150, noCarrierMs: 0 };
+    const tp = scan.tps[scan.i];
+    engine('scan', { id: scan.i, ...timing, nit: wantNit, detectT2mi: !!S.settings.scanT2auto && !tp.t2mi, tune: scanTune(satById(scan.sat), tp) });
   }
   function onScanResult(m) {
     const p = scan.tps[scan.i];
@@ -5416,6 +5544,18 @@ if (NATIVE) (() => {
       scan.found.push({ name: sv.name || `Service ${sv.sid}`, provider: sv.provider, type: radio ? 'radio' : 'tv', fta: sv.freeToAir, caids: Array.isArray(sv.caSystems) ? sv.caSystems : [], tp: p, sid: sv.sid, tsid: sv.tsid, onid: sv.onid || m.onid || 0, svcType: sv.serviceType, video, audio, subs: sv.streams.filter(x => x.kind === 'subtitle'), txt: sv.streams.some(x => x.kind === 'teletext') });
       added++;
     });
+    /* T2-MI found inside this transponder (Look inside T2-MI feeds): its inner channels are scanned next,
+       as a transponder of their own (same frequency, T2-MI PID and PLP), so Save adds them like any other. */
+    for (const f of m.t2miFound || []) {
+      const plps = Array.isArray(f.plps) && f.plps.length > 1 ? f.plps : [f.plps?.[0] ?? -1];
+      plps.forEach((plp, k) => {
+        const exists = scan.tps.some(x => x.t2mi && x.pol === p.pol && Math.abs(x.freq - p.freq) <= 3 && Number(x.t2miPid) === f.pid && (plp < 0 || Number(x.plp) === plp));
+        if (exists) return;
+        const inner = { ...p, id: uid('tp'), t2mi: true, t2miPid: f.pid, ...(plp >= 0 && plps.length > 1 ? { plp } : {}) };
+        scan.tps.splice(scan.i + 1 + k, 0, inner);
+        scan.log.unshift(`<b>T2-MI</b> ${p.freq} ${p.pol}: PID ${f.pid}${plp >= 0 && plps.length > 1 ? ` PLP ${plp}` : ''} — ${t('scanning its channels next')}`);
+      });
+    }
     /* complete = PAT, SDT and every PMT read: only then may the old results of this transponder be replaced */
     (scan.done ||= []).push({ tp: p, ok: !!(m.locked && m.complete && (m.services || []).length), sids: (m.services || []).map(sv => sv.sid) });
     const sl = typeof streamLabel === 'function' ? streamLabel(p) : '';
@@ -6101,7 +6241,12 @@ if (NATIVE) (() => {
       }
       case 'ready': engine('list'); engine('pluginStatus'); break;
       case 'devices': onDevices(m); break;
-      case 'opened': Engine.srOpening = false; epgConfig(); Engine.opening = false; Engine.opened = true; Engine.name = m.name; Engine.caps = m.capabilities; Engine.index = Number(S.settings.device) || 0; Engine.lastTune = null; setMode('ready'); renderStatus(); if (S.view === 'preferences') refresh(); toast(`${t('Tuner ready')}: ${m.name}`, 'good'); if (S.settings.startup === 'last' && S.channels.length && chById(S.player.ch)) tune(S.player.ch); break;
+      case 'opened': Engine.srOpening = false; epgConfig(); Engine.opening = false; Engine.opened = true; Engine.name = m.name; Engine.caps = m.capabilities; Engine.index = Number(S.settings.device) || 0; Engine.lastTune = null; setMode('ready'); renderStatus(); if (S.view === 'preferences') refresh();
+        /* a channel of an Enigma2 receiver (Enigma2 screen): play it, no "tuner ready" on every zap */
+        if (m.capabilities?.sourceKind === 'enigma2' && typeof e2OnOpened === 'function' && e2OnOpened()) break;
+        toast(`${t('Tuner ready')}: ${m.name}`, 'good');
+        if (Engine.resumeTune && chById(Engine.resumeTune)) { const id = Engine.resumeTune; Engine.resumeTune = ''; tune(id); break; }
+        if (S.settings.startup === 'last' && S.channels.length && chById(S.player.ch)) tune(S.player.ch); break;
       case 'closed': Engine.opened = false; setMode('nodevice'); if (S.view === 'preferences') refresh(); break;
       case 'satipServers': Engine.satipServers = m.servers || []; Engine.satipScanning = false; if (m.error) toast(`${t('SAT>IP search failed')}: ${m.error}`, 'warn'); if (S.view === 'preferences' && setCat === 'tunersource') refresh(); break;
       case 'enigma2Services': Engine.enigma2Services = m.services || []; Engine.enigma2Loading = false; if (m.error) toast(`${t('Could not load channels')}: ${m.error}`, 'warn'); else if (m.name) toast(`${m.name}: ${(m.services || []).length} ${t('channels')}`, 'good'); if (S.view === 'preferences' && setCat === 'tunersource') refresh(); break;
@@ -6131,6 +6276,14 @@ if (NATIVE) (() => {
       case 'lav':
         if (m.state === 'missing') toast(t('LAV Filters were not found, so LibVLC plays the channel. Install LAV Filters or put them in the LAV folder beside MouadDVB.'), 'warn');
         else if (m.state === 'error') toast(`${t('LAV could not play this channel, so LibVLC plays it.')}${m.error ? ` (${m.error})` : ''}`, 'warn');
+        break;
+      case 'snapshot':
+        if (m.ok) {
+          toast(`${t('Screenshot saved')}: ${String(m.path).split(/[\\/]/).pop()}`, 'good');
+          const el = $('#toasts')?.lastElementChild;
+          if (el) { const b = document.createElement('button'); b.className = 'btn sm'; b.dataset.act = 'snapshot-show'; b.textContent = t('Show in folder'); el.append(b); }
+        }
+        else toast(t(m.error === 'lav' ? 'Screenshots work with the LibVLC engine (Settings, Playback).' : m.error === 'noPicture' ? 'No picture to take a screenshot of.' : 'The screenshot could not be saved.'), 'warn');
         break;
       case 'pip':
         Engine.pips = Array.isArray(m.list) ? m.list : [];
@@ -6195,9 +6348,12 @@ if (NATIVE) (() => {
   let lastRect = '';
   function reportVideo() {
     /* the IPTV screen has its own picture area */
-    const ipStage = typeof iptvStage === 'function' ? iptvStage() : null;
+    const ipOwn = typeof iptvStage === 'function' ? iptvStage() : null;
+    const e2Own = !ipOwn && typeof e2Stage === 'function' ? e2Stage() : null;      /* the Enigma2 screen has its own picture area too */
+    const ipStage = ipOwn || e2Own;
     const stage = ipStage || $('#stage'), overlay = ipStage ? 0 : $('#stage-over')?.children.length;
-    const show = ipStage ? !modals.length && !popEl && !document.hidden && !document.getElementById('lic-gate') && iptvStageVisible(ipStage)
+    const show = e2Own ? !modals.length && !popEl && !document.hidden && !document.getElementById('lic-gate')
+      : ipStage ? !modals.length && !popEl && !document.hidden && !document.getElementById('lic-gate') && iptvStageVisible(ipStage)
       : !!stage && S.view === 'live' && S.layout.video && !overlay && !modals.length && !popEl && S.player.playing && S.mode === 'live' && !document.hidden && !document.getElementById('lic-gate');
     const r = stage?.getBoundingClientRect(), bar = ipStage ? 0 : $('#controls')?.getBoundingClientRect().height || 0;
     const msg = { cmd: 'videoRect', x: r?.left || 0, y: r?.top || 0, w: r?.width || 0, h: Math.max(0, (r?.height || 0) - bar), dpr: window.devicePixelRatio, show };
@@ -6867,6 +7023,293 @@ A['ip-refresh'] = async () => {
 NAV.splice(NAV.findIndex(x => x[0] === 'recordings') + 1, 0, ['iptv', 'globe', 'IPTV']);
 VIEWS.push('iptv');
 
+/* ============================================================================
+   Enigma2 receivers (OpenWebif): several boxes, their bouquets and channels watched in MouadDVB (with zapping),
+   a full remote control, and the receiver itself (info, signal, power, message to the TV, its screenshot).
+   Requests go through the Windows app (e2Api), which allows only OpenWebif paths and sends the login when set.
+   The channel stream comes from the receiver's stream port (8001); the receiver tunes on its own tuner.
+   ============================================================================ */
+Object.assign(ICONS, {
+  power: '<path d="M12 2v10"></path><path d="M18.4 6.6a9 9 0 1 1-12.77.04"></path>',
+  chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>',
+});
+const e2Post = o => window.chrome?.webview?.postMessage(o);
+const e2Engine = (cmd, data = {}) => e2Post({ to: 'engine', cmd, ...data });
+const E2 = { info: null, infoFor: '', bouquets: [], services: [], loading: '', err: '', playing: null, pending: null, borrowed: false, current: null, signal: null, grab: '', tab: 'channels', q: '' };
+const E2S = () => (S.e2 ||= { boxes: [], cur: '', bouquet: '' });
+
+/* the boxes; an address set in the old Tuner source panel becomes the first box */
+function e2Boxes() {
+  const s = E2S();
+  if (!s.boxes.length) {
+    const old = S.settings?.tunerSource?.enigma2 || (typeof TS === 'function' ? TS().enigma2 : null);
+    if (old && String(old.host || '').trim()) s.boxes.push({ id: uid('e2'), name: 'Enigma2', host: String(old.host).trim(), port: Number(old.webPort) || 80, stream: Number(old.streamPort) || 8001, https: false, user: '', pass: '' });
+  }
+  if (s.boxes.length && !s.boxes.some(b => b.id === s.cur)) s.cur = s.boxes[0].id;
+  return s.boxes;
+}
+const e2Box = () => e2Boxes().find(b => b.id === E2S().cur) || null;
+
+/* ---------- pure helpers (tested) ---------- */
+/* the service ID is the 4th field of a DVB service reference (hex): 1:0:19:3EC:50DC:16E:A00000:0:0:0: -> 1004 */
+function e2Sid(ref) { const p = String(ref || '').split(':'); const v = parseInt(p[3], 16); return Number.isFinite(v) ? v : 0; }
+/* IPTV services in a bouquet (4097, 5001, 5002, 8193...) carry their own URL in the 11th field */
+function e2StreamOf(ref) {
+  const p = String(ref || '').split(':');
+  if (p.length < 11 || p[0] === '1') return '';
+  try { const u = decodeURIComponent(p[10]); return /^(https?|rtsp|rtmp|udp|rtp):\/\//i.test(u) ? u : ''; } catch (e) { return ''; }
+}
+const e2IsMarker = ref => /^1:64:/.test(String(ref || '')) || /^1:832:/.test(String(ref || ''));
+/* stream address on the receiver; a login goes in the address and the app sends it as Basic authentication */
+function e2StreamUrl(b, ref) {
+  const auth = b.user ? `${encodeURIComponent(b.user)}:${encodeURIComponent(b.pass || '')}@` : '';
+  return `http://${auth}${b.host}:${Number(b.stream) || 8001}/${String(ref).trim()}`;
+}
+function e2ParseBouquets(text) {
+  try { const j = JSON.parse(text); return (j.bouquets || []).filter(x => Array.isArray(x) && x[0]).map(x => ({ ref: x[0], name: x[1] || x[0] })); } catch (e) { return []; }
+}
+function e2ParseServices(text) {
+  try {
+    const j = JSON.parse(text);
+    return (j.services || []).filter(s => s && s.servicereference && !e2IsMarker(s.servicereference))
+      .map(s => ({ ref: s.servicereference, name: s.servicename || s.servicereference, iptv: !!e2StreamOf(s.servicereference) }));
+  } catch (e) { return []; }
+}
+/* Enigma2 key codes (KEY_* of the Linux input layer, what OpenWebif's remote control expects) */
+const E2_KEYS = {
+  power: 116, mute: 113, 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 7: 8, 8: 9, 9: 10, 0: 11, prev: 412, help: 138,
+  volup: 115, voldown: 114, chup: 402, chdown: 403, menu: 139, exit: 174, info: 358, epg: 365,
+  up: 103, down: 108, left: 105, right: 106, ok: 352, red: 398, green: 399, yellow: 400, blue: 401,
+  tv: 377, radio: 385, audio: 392, subtitle: 370, text: 388, rewind: 168, play: 207, pause: 119, stop: 128, ff: 208, rec: 167, list: 393,
+};
+
+/* ---------- requests ---------- */
+function e2Api(path, b = e2Box(), ms = 15000) {
+  if (!NATIVE || !b) return Promise.resolve({ ok: false, error: NATIVE ? 'nobox' : 'native' });
+  return hostAsk({ cmd: 'e2Api', host: b.host, port: Number(b.port) || 80, https: !!b.https, user: b.user || '', pass: b.pass || '', path }, ms);
+}
+const e2Err = r => (r.status === 401 ? t('The receiver asks for a login: enter its user name and password.') : r.error === 'timeout' ? t('The receiver did not answer. Check its address and that it is on.') : r.error || (r.status ? `HTTP ${r.status}` : t('No answer')));
+async function e2Connect() {
+  const b = e2Box(); if (!b) return;
+  E2.loading = 'connect'; E2.err = ''; E2.bouquets = []; E2.services = []; E2.info = null; e2Render();
+  const r = await e2Api('/api/about');
+  if (!r.ok) { E2.loading = ''; E2.err = e2Err(r); e2Render(); return; }
+  try { E2.info = JSON.parse(r.text).info || null; } catch (e) { E2.info = null; }
+  E2.infoFor = b.id;
+  const rb = await e2Api('/api/bouquets');
+  E2.bouquets = rb.ok ? e2ParseBouquets(rb.text) : [];
+  E2.loading = '';
+  if (!E2.bouquets.length) E2.err = rb.ok ? t('The receiver has no bouquets.') : e2Err(rb);
+  const s = E2S();
+  if (!E2.bouquets.some(x => x.ref === s.bouquet)) s.bouquet = E2.bouquets[0]?.ref || '';
+  save();
+  if (s.bouquet) await e2LoadBouquet(s.bouquet); else e2Render();
+  e2Status();
+}
+async function e2LoadBouquet(ref) {
+  E2S().bouquet = ref; save();
+  E2.loading = 'services'; E2.services = []; e2Render();
+  const r = await e2Api(`/api/getservices?sRef=${encodeURIComponent(ref)}`);
+  E2.loading = '';
+  E2.services = r.ok ? e2ParseServices(r.text) : [];
+  if (!r.ok) E2.err = e2Err(r);
+  e2Render();
+}
+/* what the receiver itself shows now, and its signal */
+async function e2Status() {
+  const [c, s] = await Promise.all([e2Api('/api/getcurrent', undefined, 8000), e2Api('/api/signal', undefined, 8000)]);
+  try { E2.current = c.ok ? JSON.parse(c.text) : null; } catch (e) { E2.current = null; }
+  try { E2.signal = s.ok ? JSON.parse(s.text) : null; } catch (e) { E2.signal = null; }
+  if (S.view === 'enigma2' && E2.tab === 'box') e2Render();
+}
+function e2Key(name) {
+  const code = E2_KEYS[name]; if (!code) return;
+  e2Api(`/api/remotecontrol?command=${code}`, undefined, 6000).then(r => { if (!r.ok) toast(e2Err(r), 'warn'); });
+}
+
+/* ---------- watching a receiver channel in MouadDVB ---------- */
+function e2Watch(svc) {
+  const b = e2Box(); if (!b || !svc) return;
+  const url = e2StreamOf(svc.ref);
+  E2.playing = { ref: svc.ref, name: svc.name, iptv: !!url };
+  if (url) {                                                 /* an IPTV service of the bouquet: the player opens its URL */
+    e2Post({ cmd: 'playStream', url, opts: playOpts(null) });
+  } else {
+    E2.pending = { sid: e2Sid(svc.ref), name: svc.name };
+    E2.borrowed = true;                                      /* the engine reads the receiver now; a satellite channel reopens the card */
+    Engine.lastTune = null;
+    e2Engine('open', { source: 'enigma2', url: e2StreamUrl(b, svc.ref) });
+  }
+  e2Render();
+}
+function e2Zap(step) {
+  const list = E2.services.filter(s => !e2IsMarker(s.ref));
+  if (!list.length) return;
+  const i = list.findIndex(s => s.ref === E2.playing?.ref);
+  e2Watch(list[(i + step + list.length) % list.length]);
+}
+/* the engine opened the receiver stream: play the channel (its SID from the service reference) */
+function e2OnOpened() {
+  const p = E2.pending; if (!p) return false;
+  E2.pending = null;
+  e2Post({ cmd: 'play', sid: p.sid, name: p.name, provider: '', freqMHz: 0, pol: 'H', symbolRate: 0, satPosition: 0, number: 0, serviceType: 0, diseqcPort: 0, opts: playOpts(null) });
+  return true;
+}
+const e2Stage = () => (S.view === 'enigma2' && E2.playing ? document.getElementById('e2-stage') : null);
+function e2Theater(on) {
+  E2.theater = on;
+  document.documentElement.classList.toggle('ip-theater', on);
+  if (NATIVE) e2Post({ cmd: 'fullscreen', on });
+}
+
+/* ---------- screen ---------- */
+function e2Render() { if (S.view === 'enigma2') refresh(); }
+SCREENS.enigma2 = () => {
+  const boxes = e2Boxes(), b = e2Box();
+  const head = pageHead('tv', 'Enigma2 receivers', 'Watch the channels of your Enigma2 receivers here, zap, and control the receiver with a full remote.',
+    `<button class="btn primary" data-act="e2-add">${ic('plus')}${t('Add receiver')}</button>`);
+  if (!NATIVE) return `<div class="page">${head}<div class="note">${ic('alert')}<div>${t('Enigma2 receivers work only in the Windows app.')}</div></div></div>`;
+  if (!boxes.length) return `<div class="page">${head}<div class="empty">${ic('tv')}<b>${t('No receiver yet')}</b><span>${t('Add your receiver with its address on the network (for example 192.168.1.20).')}</span><button class="btn primary" data-act="e2-add">${ic('plus')}${t('Add receiver')}</button></div></div>`;
+  if (E2.infoFor !== b.id && !E2.loading && !E2.err) setTimeout(e2Connect, 0);
+  const tabs = [['channels', 'list', 'Channels'], ['remote', 'tune', 'Remote control'], ['box', 'info', 'Receiver']];
+  const boxBar = `<div class="row" style="flex-wrap:wrap;gap:6px">${boxes.map(x => `<button class="btn sm ${x.id === b.id ? 'primary' : ''}" data-act="e2-pick-box" data-v="${x.id}">${ic('tv')}${esc(x.name || x.host)}</button>`).join('')}
+    <span class="sp"></span><button class="btn sm" data-act="e2-edit" data-v="${b.id}">${ic('edit')}${t('Edit')}</button><button class="btn sm" data-act="e2-connect">${ic('refresh')}${t('Reconnect')}</button></div>`;
+  const tabBar = `<div class="seg" role="tablist">${tabs.map(([k, i, l]) => `<button data-act="e2-tab" data-v="${k}" aria-pressed="${E2.tab === k}">${ic(i)}${t(l)}</button>`).join('')}</div>`;
+  const body = E2.tab === 'remote' ? e2RemoteHTML() : E2.tab === 'box' ? e2BoxHTML(b) : e2ChannelsHTML();
+  return `<div class="page">${head}<section class="card" style="padding:10px 12px;display:grid;gap:8px">${boxBar}
+      ${E2.err ? `<div class="note bad">${ic('alert')}<div>${esc(E2.err)}</div></div>` : ''}${tabBar}</section>${body}</div>`;
+};
+function e2ChannelsHTML() {
+  const s = E2S(), q = E2.q.trim().toLowerCase();
+  const list = E2.services.filter(x => !q || x.name.toLowerCase().includes(q));
+  const stage = `<section class="card e2-player"><div id="e2-stage" class="ip-stage" data-act="e2-stage">${E2.playing ? '' : `<div class="empty">${ic('tv')}<span>${t('Pick a channel to watch it here.')}</span></div>`}</div>
+    <div class="row" style="padding:6px 8px;gap:6px"><b dir="auto" class="sp" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(E2.playing?.name || '')}</b>
+      <button class="icon-btn" data-act="e2-zap" data-v="-1" ${E2.playing ? '' : 'disabled'} data-tip="${t('Previous channel')}" aria-label="${t('Previous channel')}">${ic('up')}</button>
+      <button class="icon-btn" data-act="e2-zap" data-v="1" ${E2.playing ? '' : 'disabled'} data-tip="${t('Next channel')}" aria-label="${t('Next channel')}">${ic('down')}</button>
+      <button class="icon-btn" data-act="e2-zap-box" ${E2.playing && !E2.playing.iptv ? '' : 'disabled'} data-tip="${t('Show this channel on the receiver too')}" aria-label="${t('Show this channel on the receiver too')}">${ic('tv')}</button>
+      <button class="icon-btn" data-act="e2-full" ${E2.playing ? '' : 'disabled'} data-tip="${t('Full screen')}" aria-label="${t('Full screen')}">${ic('expand')}</button></div></section>`;
+  const rows = E2.loading === 'services' || E2.loading === 'connect'
+    ? `<div class="empty"><div class="radar"></div><span>${t(E2.loading === 'connect' ? 'Connecting to the receiver…' : 'Loading channels…')}</span></div>`
+    : list.length ? `<div class="scroll" style="display:grid;gap:2px;max-height:62vh">${list.slice(0, 3000).map(x => `<button type="button" class="row nw e2-ch ${E2.playing?.ref === x.ref ? 'on' : ''}" data-act="e2-watch" data-v="${esc(x.ref)}" style="min-height:34px;text-align:start">${ic(x.iptv ? 'globe' : 'tv')}<span class="sp" dir="auto" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</span>${x.iptv ? `<span class="badge">IPTV</span>` : ''}</button>`).join('')}</div>`
+      : `<div class="empty">${ic('list')}<span>${t('No channels in this bouquet.')}</span></div>`;
+  return `<div class="panes" style="grid-template-columns:minmax(0,1fr) 360px;align-items:start">${stage}
+    <section class="card pane" style="padding:10px;display:grid;gap:8px">
+      ${E2.bouquets.length ? `<label class="field"><span>${t('Bouquet')}</span><select data-chg="e2-bouquet">${E2.bouquets.map(x => `<option value="${esc(x.ref)}" ${x.ref === s.bouquet ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : ''}
+      <label class="field"><span>${t('Search')}</span><input id="e2-q" value="${esc(E2.q)}" data-chg="e2-q" autocomplete="off"></label>${rows}</section></div>`;
+}
+function e2RemoteHTML() {
+  const k = (name, label, cls = '') => `<button class="btn e2-k ${cls}" data-act="e2-key" data-v="${name}" aria-label="${esc(label)}" data-tip="${esc(label)}">${label}</button>`;
+  return `<section class="card e2-remote">
+    <div class="e2-rrow">${k('power', '⏻', 'danger')}<span class="sp"></span>${k('mute', '🔇')}</div>
+    <div class="e2-grid3">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => k(String(n), String(n))).join('')}${k('prev', '↺')}${k('0', '0')}${k('help', '?')}</div>
+    <div class="e2-rrow">${k('volup', 'VOL +')}${k('chup', 'CH +')}</div><div class="e2-rrow">${k('voldown', 'VOL −')}${k('chdown', 'CH −')}</div>
+    <div class="e2-rrow">${k('menu', 'MENU')}${k('info', 'INFO')}${k('epg', 'EPG')}${k('exit', 'EXIT')}</div>
+    <div class="e2-dpad"><span></span>${k('up', '▲')}<span></span>${k('left', '◀')}${k('ok', 'OK', 'primary')}${k('right', '▶')}<span></span>${k('down', '▼')}<span></span></div>
+    <div class="e2-rrow">${k('red', '', 'e2-red')}${k('green', '', 'e2-green')}${k('yellow', '', 'e2-yellow')}${k('blue', '', 'e2-blue')}</div>
+    <div class="e2-rrow">${k('tv', 'TV')}${k('radio', 'RADIO')}${k('audio', 'AUDIO')}${k('subtitle', 'SUB')}${k('text', 'TXT')}${k('list', 'LIST')}</div>
+    <div class="e2-rrow">${k('rewind', '⏪')}${k('play', '▶')}${k('pause', '⏸')}${k('stop', '⏹')}${k('ff', '⏩')}${k('rec', '⏺', 'danger')}</div>
+    <p class="hint">${t('The keys act on the receiver itself, as its own remote does. Arrow keys, Enter and Escape on the keyboard work too while this tab is open.')}</p></section>`;
+}
+function e2BoxHTML(b) {
+  const i = E2.info || {}, sg = E2.signal || {}, cur = E2.current?.info || {}, now = E2.current?.now || {};
+  const tuners = Array.isArray(i.tuners) ? i.tuners.map(x => `${x.name || ''} ${x.type || ''}`.trim()).join(', ') : '';
+  const hdd = Array.isArray(i.hdd) ? i.hdd.map(x => `${x.model || ''} ${x.free || ''}/${x.capacity || ''}`.trim()).join(', ') : '';
+  const row = (l, v) => v ? `<dt>${t(l)}</dt><dd dir="auto">${esc(String(v))}</dd>` : '';
+  return `<div class="panes" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start">
+    <section class="card pane" style="padding:12px;display:grid;gap:10px"><div class="card-head">${ic('info')}<h2>${t('Receiver')}</h2></div>
+      <dl class="kv">${row('Name', i.friendlyname || b.name)}${row('Model', [i.brand, i.model].filter(Boolean).join(' '))}${row('Image', [i.imagedistro, i.imagever].filter(Boolean).join(' '))}
+        ${row('Enigma2', i.enigmaver)}${row('Tuners', tuners)}${row('Hard disk', hdd)}${row('Address', `${b.host}:${b.port}`)}</dl>
+      <div class="card-head">${ic('signal')}<h2>${t('On the receiver now')}</h2><span class="sp"></span><button class="btn sm" data-act="e2-status">${ic('refresh')}${t('Refresh')}</button></div>
+      <dl class="kv">${row('Channel', cur.name)}${row('Programme', now.title)}${row('SNR', sg.snr_db || (sg.snr != null ? `${sg.snr}%` : ''))}${row('AGC', sg.agc != null ? `${sg.agc}%` : '')}${row('BER', sg.ber)}</dl></section>
+    <section class="card pane" style="padding:12px;display:grid;gap:10px"><div class="card-head">${ic('power')}<h2>${t('Power')}</h2></div>
+      <div class="row" style="flex-wrap:wrap;gap:6px">
+        <button class="btn sm" data-act="e2-power" data-v="0">${t('Standby / wake')}</button><button class="btn sm" data-act="e2-power" data-v="3">${t('Restart the interface')}</button>
+        <button class="btn sm" data-act="e2-power" data-v="2">${t('Reboot')}</button><button class="btn sm danger" data-act="e2-power" data-v="1">${t('Deep standby')}</button></div>
+      <div class="card-head">${ic('chat')}<h2>${t('Message on the TV')}</h2></div>
+      <div class="row" style="gap:6px"><label class="field sp" style="margin:0"><input id="e2-msg" dir="auto" maxlength="200" placeholder="${t('Text shown on the receiver screen')}" aria-label="${t('Message on the TV')}"></label><button class="btn sm primary" data-act="e2-msg">${t('Send')}</button></div>
+      <div class="card-head">${ic('camera')}<h2>${t('Receiver screenshot')}</h2><span class="sp"></span><button class="btn sm" data-act="e2-grab">${ic('refresh')}${t('Take')}</button></div>
+      ${E2.grab ? `<img src="${E2.grab}" alt="${t('Receiver screenshot')}" style="width:100%;border-radius:8px">` : `<p class="hint">${t('Shows what the receiver shows on its TV, picture and menus.')}</p>`}</section></div>`;
+}
+
+/* ---------- actions ---------- */
+function e2Form(b) {
+  return `<div class="grid2">${field('Name', 'e2name', b.name || '')}${field('Address', 'e2host', b.host || '', 'dir="ltr" placeholder="192.168.1.20"')}</div>
+    <div class="grid2">${field('Web port', 'e2port', b.port || 80, 'dir="ltr" inputmode="numeric"')}${field('Stream port', 'e2stream', b.stream || 8001, 'dir="ltr" inputmode="numeric"')}</div>
+    <div class="grid2">${field('User name', 'e2user', b.user || '', 'dir="ltr" placeholder="root"')}<label class="field"><span>${t('Password')}</span><input id="f-e2pass" type="password" value="${esc(b.pass || '')}" dir="ltr" autocomplete="off"></label></div>
+    <label class="check"><input id="f-e2https" type="checkbox" ${b.https ? 'checked' : ''}>${t('The web interface uses HTTPS')}</label>
+    <p class="hint">${t('Leave user name and password empty if the receiver does not ask for a login. They stay on this PC.')}</p>`;
+}
+function e2Save(id) {
+  const v = n => document.getElementById('f-' + n)?.value?.trim() || '';
+  const host = v('e2host').replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
+  if (!host) { toast(t('Enter the receiver address.'), 'warn'); return; }
+  const s = E2S(), b = s.boxes.find(x => x.id === id) || { id: uid('e2') };
+  Object.assign(b, { name: v('e2name') || host, host, port: Math.round(Number(v('e2port'))) || 80, stream: Math.round(Number(v('e2stream'))) || 8001, user: v('e2user'), pass: document.getElementById('f-e2pass')?.value || '', https: !!document.getElementById('f-e2https')?.checked });
+  if (!s.boxes.includes(b)) s.boxes.push(b);
+  s.cur = b.id; save(); closeModal();
+  E2.infoFor = ''; E2.err = ''; e2Render();
+}
+A['e2-add'] = () => openModal({ title: t('Add receiver'), body: e2Form({}), foot: `<button class="btn" data-act="modal-close">${t('Cancel')}</button><button class="btn primary" data-act="e2-save" data-v="">${t('Save')}</button>` });
+A['e2-edit'] = el => {
+  const b = E2S().boxes.find(x => x.id === el.dataset.v); if (!b) return;
+  openModal({ title: b.name || b.host, body: e2Form(b), foot: `<button class="btn danger" data-act="e2-del" data-v="${b.id}">${t('Delete')}</button><span class="sp"></span><button class="btn" data-act="modal-close">${t('Cancel')}</button><button class="btn primary" data-act="e2-save" data-v="${b.id}">${t('Save')}</button>` });
+};
+A['e2-save'] = el => e2Save(el.dataset.v);
+A['e2-del'] = el => { const s = E2S(); s.boxes = s.boxes.filter(x => x.id !== el.dataset.v); s.cur = s.boxes[0]?.id || ''; save(); closeModal(); E2.infoFor = ''; E2.err = ''; e2Render(); };
+A['e2-pick-box'] = el => { E2S().cur = el.dataset.v; save(); E2.infoFor = ''; E2.err = ''; E2.grab = ''; e2Render(); };
+A['e2-connect'] = () => { E2.err = ''; e2Connect(); };
+A['e2-tab'] = el => { E2.tab = el.dataset.v; if (E2.tab === 'box') e2Status(); e2Render(); };
+A['e2-watch'] = el => e2Watch(E2.services.find(s => s.ref === el.dataset.v));
+A['e2-zap'] = el => e2Zap(Number(el.dataset.v) || 1);
+A['e2-zap-box'] = () => { if (E2.playing) e2Api(`/api/zap?sRef=${encodeURIComponent(E2.playing.ref)}`).then(r => toast(r.ok ? t('The receiver shows this channel now.') : e2Err(r), r.ok ? 'good' : 'warn')); };
+A['e2-full'] = () => e2Theater(!E2.theater);
+A['e2-stage'] = () => {};
+A['e2-key'] = el => e2Key(el.dataset.v);
+A['e2-status'] = () => e2Status();
+A['e2-power'] = el => {
+  const v = el.dataset.v, label = { 0: 'Standby / wake', 1: 'Deep standby', 2: 'Reboot', 3: 'Restart the interface' }[v];
+  const go2 = () => e2Api(`/api/powerstate?newstate=${v}`).then(r => toast(r.ok ? `${t(label)}: ${t('sent')}` : e2Err(r), r.ok ? 'good' : 'warn'));
+  if (v === '0') go2(); else confirmBox({ title: t(label), msg: t('The receiver stops what it is doing. Continue?'), yes: t(label), onYes: go2 });
+};
+A['e2-msg'] = () => {
+  const text = document.getElementById('e2-msg')?.value?.trim(); if (!text) return;
+  e2Api(`/api/message?text=${encodeURIComponent(text)}&type=1&timeout=10`).then(r => toast(r.ok ? t('Message sent') : e2Err(r), r.ok ? 'good' : 'warn'));
+};
+A['e2-grab'] = async () => {
+  toast(t('Taking the receiver screenshot…'));
+  const r = await e2Api('/grab?format=jpg&r=1280', undefined, 25000);
+  if (r.ok && r.dataUrl) { E2.grab = r.dataUrl; e2Render(); } else toast(e2Err(r), 'warn');
+};
+CHG['e2-bouquet'] = el => e2LoadBouquet(el.value);
+let e2qT = 0;
+CHG['e2-q'] = el => { E2.q = el.value; clearTimeout(e2qT); e2qT = setTimeout(() => { e2Render(); const i = document.getElementById('e2-q'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 150); };
+
+/* keyboard: zapping while watching, and the remote's arrows/OK/EXIT in the Remote tab */
+document.addEventListener('keydown', e => {
+  if (S.view !== 'enigma2' || modals.length || e.target.matches?.('input,select,textarea')) return;
+  if (e.key === 'Escape' && E2.theater) { e2Theater(false); return; }
+  if (E2.tab === 'remote') {
+    const map = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'ok', Escape: 'exit', Backspace: 'exit', PageUp: 'chup', PageDown: 'chdown' };
+    const k = map[e.key] || (/^[0-9]$/.test(e.key) ? e.key : '');
+    if (k) { e.preventDefault(); e2Key(k); }
+    return;
+  }
+  if (E2.playing && (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'PageUp' || e.key === 'PageDown')) { e.preventDefault(); e2Zap(e.key === 'ArrowUp' || e.key === 'PageUp' ? -1 : 1); }
+  if (E2.playing && (e.key === 'f' || e.key === 'F')) e2Theater(!E2.theater);
+});
+document.addEventListener('dblclick', e => { if (S.view === 'enigma2' && e.target.closest?.('#e2-stage') && E2.playing) e2Theater(!E2.theater); });
+
+if (NATIVE) window.chrome.webview.addEventListener('message', e => {
+  const m = e.data;
+  if (m?.evt === 'e2Reply' && m.id && HostReq.has(m.id)) { HostReq.get(m.id)(m); HostReq.delete(m.id); }
+  if (m?.evt === 'streamError' && E2.playing?.iptv) toast(t('The player could not open this stream.'), 'bad');
+});
+
+SIDE.splice(SIDE.findIndex(x => x[0] === 'recordings'), 0, ['enigma2', 'tv', 'Enigma2 receivers']);
+VIEWS.push('enigma2');
+
+if (typeof module !== 'undefined') module.exports = { e2Sid, e2StreamOf, e2StreamUrl, e2ParseBouquets, e2ParseServices, e2IsMarker, E2_KEYS };
+
 /* Weather for a city the user chooses (Settings > Weather). Forecast from MET Norway, city search from
    OpenStreetMap Nominatim; both are asked by the Windows app (WeatherService), which keeps the last forecast so
    it can still be shown offline, marked as old. Nothing is shown before a real answer arrives. */
@@ -7164,7 +7607,61 @@ function infobarData(ch = curCh()) {
     ch: `${t('CH')} ${pad3(ch.lcn)}`, q: q || '', codec: [ch.vcodec, w && h ? aspectOf(w, h) : '', w && h ? `${w}\u00d7${h}` : ''].filter(Boolean).join(' · '),
     rate: ibRate(ch), satLine: [sat ? `${sat.name} ${sat.pos.toFixed(1)}°${sat.dir}` : '', tp ? [tp.freq, tp.pol, tp.sr, tp.fec, tp.std, tp.mod].filter(v => v != null && v !== '' && v !== 'Auto').join(' ') : ''].filter(Boolean).join('  ·  '),
     sLabel: 'S', qLabel: 'Q', btns: ibButtons(ch),
+    e2: e2Data(ch, sat, tp, n, x, q, w, h, sg, audioLang, now),
+    e2Next: t('NEXT'), e2Tuners: t('TUNERS'),
   };
+}
+/* The Enigma2-style bar (like the receiver skins): transponder line, now/next with minutes left and duration,
+   flag boxes, the conditional-access letters of the channel, SNR and AGC with bars, tuner letters. */
+const E2_CA = [['S', 0x0100, 0x01FF], ['V', 0x0500, 0x05FF], ['I', 0x0600, 0x06FF], ['Nd', 0x0900, 0x09FF], ['Co', 0x0B00, 0x0BFF], ['Cw', 0x0D00, 0x0DFF], ['B', 0x2600, 0x26FF], ['N', 0x1800, 0x18FF]];
+function e2Data(ch, sat, tp, n, x, q, w, h, sg, audioLang, now) {
+  const ids = (ch.caids || []).map(Number);
+  const vc = String(ch.vcodec || '');
+  const codec = /265|hevc/i.test(vc) ? 'MPEG-H H.265' : /264|avc/i.test(vc) ? 'MPEG4 H.264' : /mpeg-?2|mp2v/i.test(vc) ? 'MPEG2' : vc;
+  const ac = String(ch.acodec || '').toUpperCase();
+  const dolby = /AC-?3|E-?AC|DOLBY|DD/.test(ac);
+  const mins = ms => `${Math.max(0, Math.round(ms / 6e4))} ${t('Mins')}`;
+  const locked = NATIVE ? !!Engine.signal?.locked : S.mode === 'live';
+  return {
+    tpLine: [tp?.std, tp?.freq, tp?.pol, tp?.sr, tp && tp.fec !== 'Auto' ? tp.fec : '', tp?.mod, sat ? `${sat.pos.toFixed(1)}°${sat.dir}` : ''].filter(v => v != null && v !== '').join('   '),
+    provider: ch.provider || sat?.name || '',
+    nowLeft: n ? `+${Math.max(0, Math.ceil((n.end - now) / 6e4))} ${t('Mins')}` : '', nextDur: x ? mins(x.end - x.start) : '',
+    nowStart: n ? fmtTime(n.start) : '', nowEnd: n ? fmtTime(n.end) : '', nextStart: x ? fmtTime(x.start) : '', nextEnd: x ? fmtTime(x.end) : '',
+    flags: [
+      { t: q || 'SD', on: !!q }, { t: w && h ? `${w}x${h}` : '—', on: !!(w && h), res: true }, { t: codec || '—', on: !!codec, wide: true },
+      { t: 'DOLBY', on: dolby }, { t: w && h && aspectOf(w, h) ? aspectOf(w, h) : '16:9', on: !!(w && h) }, { t: 'TXT', on: !!ch.txt }, { t: 'SUB', on: !!ch.subs?.length }, { t: 'HBBTV', on: false },
+    ],
+    crypt: !ch.fta, ca: E2_CA.map(([l, a, b]) => ({ t: l, on: ids.some(id => id >= a && id <= b) })),
+    snrPct: sg.snr, snrDb: sg.db, agcPct: sg.agc, rfDbm: sg.rf, lock: locked,
+    tuners: [{ t: 'A', on: true }],
+    ids: [`SID ${ch.sid ?? '—'}`, ch.vpid ? `VPID ${ch.vpid}` : '', ch.apid ? `APID ${ch.apid}` : ''].filter(Boolean).join('  ·  '),
+    audioLine: [audioLang ? String(audioLang).toUpperCase().slice(0, 3) : '', ac || ''].filter(Boolean).join(' · '),
+    res: w && h ? `${w}x${h}` : '',
+  };
+}
+function enigma2HTML(d) {
+  const e = d.e2, p = d.picon;
+  const logo = p.src ? `<img src="${esc(p.src)}" alt="">` : `<span class="ib-mono" style="background:linear-gradient(130deg,${esc(p.c1 || '#3a4678')},${esc(p.c2 || '#1d2547')})">${esc(p.code || 'TV')}</span>`;
+  const bar = (pct, cls) => `<span class="e2-bar ${cls || ''}"><i style="width:${pct == null ? 0 : clamp(pct, 0, 100)}%"></i></span>`;
+  return `<div class="e2-left"><div class="e2-logo">${logo}</div><div class="e2-num ltr">${esc(d.num)}</div></div>
+    <div class="e2-mid">
+      <div class="e2-row1"><b class="e2-name" dir="auto">${esc(d.name)}</b><span class="e2-prov" dir="auto">${esc(e.provider)}</span></div>
+      <div class="e2-tp ltr">${esc(e.tpLine)}</div>
+      ${d.now ? `<div class="e2-now"><span class="ltr">${esc(e.nowStart)}</span><span class="e2-dash ltr">- ${esc(e.nowEnd)}</span><b dir="auto">${esc(d.now.title)}</b><span class="e2-left-min ltr">${esc(e.nowLeft)}</span></div>
+        <div class="e2-prog"><i style="width:${d.now.pct}%"></i></div>` : `<div class="e2-now"><b>${esc(d.noEpg)}</b></div><div class="e2-prog"></div>`}
+      <div class="e2-next"><span class="e2-lbl">${t('NEXT')}</span><span class="ltr e2-nt">${esc(e.nextStart)}</span><span class="ltr e2-nt">${e.nextEnd ? '- ' + esc(e.nextEnd) : ''}</span><span dir="auto" class="e2-ntitle">${esc(d.next?.title || '')}</span><span class="ltr e2-dur">${esc(e.nextDur)}</span></div>
+      <div class="e2-foot ltr"><span class="e2-ids">${esc(e.ids)}</span><span class="e2-aud">${esc(e.audioLine)}</span></div>
+    </div>
+    <div class="e2-right">
+      <div class="e2-clock"><b class="ltr">${esc(d.time)}</b><span class="ltr">${esc(d.date)}</span><em class="${e.lock ? 'on' : 'off'}">${e.lock ? 'LOCK' : 'NO LOCK'}</em></div>
+      <div class="e2-flags">${e.flags.map(f => `<span class="e2-flag ${f.on ? 'on' : ''} ${f.wide ? 'wide' : ''} ${f.res ? 'res' : ''} ltr">${esc(f.t)}</span>`).join('')}</div>
+      <div class="e2-ca"><span class="e2-crypt ${e.crypt ? 'on' : ''}">${e.crypt ? 'CRYPT' : 'FTA'}</span>${e.ca.map(c => `<span class="${c.on ? 'on' : ''}">${c.t}</span>`).join('')}</div>
+      <div class="e2-sig">
+        <div><span class="e2-k">SNR</span><b class="ltr">${e.snrPct == null ? '—' : e.snrPct + '%'}</b><span class="ltr e2-db">${e.snrDb != null ? e.snrDb + ' dB' : ''}</span>${bar(e.snrPct)}</div>
+        <div><span class="e2-k">AGC</span><b class="ltr">${e.agcPct == null ? (e.rfDbm != null ? e.rfDbm + ' dBm' : '—') : e.agcPct + '%'}</b><span></span>${bar(e.agcPct, 'agc')}</div>
+      </div>
+      <div class="e2-tun"><span class="e2-k">${t('TUNERS')}</span><span class="ltr">${e.tuners.map(x => `<i class="${x.on ? 'on' : ''}">${x.t}</i>`).join('')}</span><small class="ltr">${esc(e.res)}</small></div>
+    </div>`;
 }
 /* Bit rate of this channel as measured by the app (packets of its PIDs), or N/A. Never a fixed number. */
 function ibRate(ch) {
@@ -7262,7 +7759,7 @@ function ibRender() {
   el.classList.toggle('show', !!d);
   el.dataset.size = S.settings.osdSize || 'compact';
   el.dataset.style = S.settings.osdStyle || 'nova';
-  if (d) el.innerHTML = `<div class="ib s-${esc(d.style)}" dir="ltr">${infobarHTML(d)}</div>`;
+  if (d) el.innerHTML = `<div class="ib s-${esc(d.style)}" dir="ltr">${d.style === 'enigma2' ? enigma2HTML(d) : infobarHTML(d)}</div>`;
 }
 /* Shows the bar for the chosen time (Settings, Info bar). Showing it again only ever makes the time longer,
    and it stays while the mouse is over it; it hides when the time is up and the mouse has left. */

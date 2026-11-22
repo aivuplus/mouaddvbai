@@ -38,6 +38,7 @@ public partial class MainWindow : Window
     private volatile PipWindow[] _pips = [];   // picture-in-picture windows (channels of the tuned transponder); replaced, never changed in place
     private const int MaxPips = 4;
     private LavPlayer? _lav;                  // DirectShow + LAV engine (Settings, Playback); null until first used
+    private volatile string? _lastSnapshot;   // the last screenshot written (Show in folder opens only this file)
     private TsStreamer? _lavStreamer;         // loopback /live.ts that LAV Splitter reads
     private JsonObject? _lavFallback;         // the play message, replayed in LibVLC if LAV fails     // MPEG-TS over UDP (udp://@127.0.0.1:1234 by default) for VLC, a restreamer or a recorder     // loopback-only /live.ts for an external player (MPC-HC, MPC-BE, PotPlayer, VLC)
     private LanServer? _remote;
@@ -518,6 +519,22 @@ public partial class MainWindow : Window
             case "fullscreen":
                 SetFullscreen((bool)m["on"]!);
                 break;
+            case "e2Api":
+                _ = E2ApiAsync(m);
+                break;
+            case "playStream":
+            {
+                // a direct network stream (an IPTV service inside an Enigma2 bouquet): http(s), rtsp, rtmp, udp only
+                string url = ((string?)m["url"] ?? "").Trim();
+                bool okScheme = Uri.TryCreate(url, UriKind.Absolute, out var su) && su.Scheme is "http" or "https" or "rtsp" or "rtmp" or "udp" or "rtp";
+                if (!okScheme || _player is null) { Post(new JsonObject { ["evt"] = "streamError", ["error"] = okScheme ? "player" : "address" }.ToJsonString()); break; }
+                _engine.Send("{\"cmd\":\"programStop\"}");
+                _lav?.Stop();
+                _player.PlayUrl(url, ReadPlayOptions(m["opts"] as JsonObject), $"stream {NOVA.Core.Iptv.Redact(url)}");
+                _player.SetVolume(_volume);
+                _player.SetMute(_muted);
+                break;
+            }
             case "fetchText":
                 _ = FetchAsync((string)m["url"]!, (string?)m["id"], (string?)m["cache"], (bool?)m["preferCache"] ?? false);
                 break;
@@ -592,6 +609,12 @@ public partial class MainWindow : Window
                 break;
             case "openUrl":
                 OpenUrl((string?)m["url"]);
+                break;
+            case "snapshot":
+                TakeSnapshot(m);
+                break;
+            case "showSnapshot":
+                if (_lastSnapshot is { } snap && File.Exists(snap)) Process.Start("explorer.exe", $"/select,\"{snap}\"");
                 break;
             case "openFolder":
                 if (m["path"] != null) { OpenDataFolder((string?)m["path"]); break; }   // MD-API plugins and Csa folders
@@ -1449,6 +1472,82 @@ public partial class MainWindow : Window
         var a = new JsonArray();
         foreach (var w in _pips) a.Add(w.Sid);
         return a;
+    }
+
+    /// <summary>
+    /// Screenshot of the picture on screen (LibVLC), as PNG in the chosen folder or Pictures\MouadDVB, named after
+    /// the channel and the time. LibVLC writes the file a moment after the call; the reply follows once it exists.
+    /// </summary>
+    private void TakeSnapshot(JsonObject m)
+    {
+        var reply = new JsonObject { ["evt"] = "snapshot", ["ok"] = false };
+        try
+        {
+            string folder = ((string?)m["folder"] ?? "").Trim();
+            if (folder.Length == 0) folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "MouadDVB");
+            Directory.CreateDirectory(folder);
+            string name = (string?)m["name"] ?? "MouadDVB";
+            foreach (char c in Path.GetInvalidFileNameChars()) name = name.Replace(c, '_');
+            name = name.Trim().Length == 0 ? "MouadDVB" : name.Trim();
+            string path = Path.Combine(folder, $"{name}_{DateTime.Now:yyyyMMdd_HHmmss}.png");
+            if (_lav?.IsPlaying == true) { reply["error"] = "lav"; Post(reply.ToJsonString()); return; }
+            if (_player is null || !_player.Snapshot(path)) { reply["error"] = "noPicture"; Post(reply.ToJsonString()); return; }
+            _ = Task.Run(async () =>
+            {
+                for (int i = 0; i < 30 && !File.Exists(path); i++) await Task.Delay(100);
+                bool ok = File.Exists(path);
+                if (ok) { Log.Info($"Snapshot: {path}"); _lastSnapshot = path; }
+                Dispatcher.BeginInvoke(() => Post(new JsonObject { ["evt"] = "snapshot", ["ok"] = ok, ["path"] = path, ["folder"] = folder, ["error"] = ok ? null : "notWritten" }.ToJsonString()));
+            });
+        }
+        catch (Exception ex)
+        {
+            reply["error"] = ex.Message;
+            Post(reply.ToJsonString());
+        }
+    }
+
+    // ---- Enigma2 receivers (OpenWebif): channels, zapping, remote control, power, messages, screenshot
+
+    private static readonly HttpClient E2Http = new() { Timeout = TimeSpan.FromSeconds(12) };
+
+    /// <summary>
+    /// One OpenWebif request to a receiver on the network, with Basic authentication when a user is given. Only the
+    /// OpenWebif paths are allowed (/api/, /web/, /grab), so this cannot be used to reach anything else. /grab
+    /// (the receiver's screenshot) comes back as a data URL; everything else as text (JSON or XML).
+    /// </summary>
+    private async Task E2ApiAsync(JsonObject m)
+    {
+        var reply = new JsonObject { ["evt"] = "e2Reply", ["id"] = m["id"]?.DeepClone(), ["ok"] = false };
+        try
+        {
+            string host = ((string?)m["host"] ?? "").Trim(), path = ((string?)m["path"] ?? "").Trim();
+            int port = (int?)m["port"] ?? 80;
+            bool https = (bool?)m["https"] ?? false;
+            if (host.Length == 0 || host.Contains('/') || host.Contains('@') || port is < 1 or > 65535) throw new ArgumentException("bad receiver address");
+            if (!(path.StartsWith("/api/", StringComparison.Ordinal) || path.StartsWith("/web/", StringComparison.Ordinal) || path.StartsWith("/grab", StringComparison.Ordinal)))
+                throw new ArgumentException("not an OpenWebif path");
+            var uri = new Uri($"{(https ? "https" : "http")}://{host}:{port}{path}");
+            using var req = new HttpRequestMessage(HttpMethod.Get, uri);
+            string user = (string?)m["user"] ?? "", pass = (string?)m["pass"] ?? "";
+            if (user.Length > 0)
+                req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes($"{user}:{pass}")));
+            using var resp = await E2Http.SendAsync(req);
+            reply["status"] = (int)resp.StatusCode;
+            if (path.StartsWith("/grab", StringComparison.Ordinal) && resp.IsSuccessStatusCode)
+            {
+                var bytes = await resp.Content.ReadAsByteArrayAsync();
+                string type = resp.Content.Headers.ContentType?.MediaType ?? "image/jpeg";
+                reply["dataUrl"] = $"data:{type};base64,{Convert.ToBase64String(bytes)}";
+            }
+            else reply["text"] = await resp.Content.ReadAsStringAsync();
+            reply["ok"] = resp.IsSuccessStatusCode;
+        }
+        catch (Exception ex)
+        {
+            reply["error"] = ex is TaskCanceledException ? "timeout" : ex.Message;
+        }
+        Post(reply.ToJsonString());
     }
 
     private static int FreeTcpPort()

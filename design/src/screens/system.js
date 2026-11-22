@@ -29,31 +29,67 @@ SCREENS.skins = () => {
     <div class="panes" style="grid-template-columns:minmax(0,1fr) 330px">
       <section class="card pane"><div class="scroll"><div class="skin-grid">${allThemes().map(([id, name, a, b, c, e, desc]) => `<button class="skin ${cur === id ? 'on' : ''}" data-act="skin-pick" data-v="${id}" aria-pressed="${cur === id}">
         <span class="mini" style="background:${a}"><i class="t" style="background:${b}"></i><i style="background:${b}"></i><i style="background:linear-gradient(120deg,${c},${e})"></i><i style="background:${b}"></i><i class="b" style="background:${b};box-shadow:inset 0 0 0 1px ${c}55"></i></span>
-        <span class="lbl2"><b>${esc(name)}</b>${S.theme.id === id && !preview ? `<span class="state good">${t('In use')}</span>` : ''}</span><span class="hint" style="padding-inline:4px">${t(desc)}</span></button>`).join('')}</div></div></section>
+        <span class="lbl2"><b>${esc(name)}</b>${(S.theme.sid || S.theme.id) === id && !preview ? `<span class="state good">${t('In use')}</span>` : ''}${String(id).startsWith('th') && (S.customThemes || []).some(c => c.sid === id) ? `<span class="icon-btn" role="button" tabindex="0" data-act="skin-del" data-v="${id}" aria-label="${t('Delete')}" data-tip="${t('Delete')}" style="margin-inline-start:auto">${ic('trash')}</span>` : ''}</span><span class="hint" style="padding-inline:4px">${t(desc)}</span></button>`).join('')}</div></div></section>
       <section class="card pane scroll"><div class="card-head">${ic('sliders')}<h2>${t('Customize')}</h2></div>
-        <div class="lbl">${t('Interface layout')}</div><div class="seg">${opt('ui', 'classic', 'Classic')}${opt('ui', 'ultimate', 'Ultimate v5.0')}</div>
         <div class="lbl">${t('Accent color')}</div><div class="swatch-row">${ACCENTS.map(c => `<button class="swatch ${(d.accent || '') === c ? 'on' : ''}" data-act="skin-accent" data-v="${c}" aria-label="${c || t('Theme default')}" data-tip="${c || t('Theme default')}" style="background:${c || 'var(--grad)'}"></button>`).join('')}</div>
         <div class="lbl">${t('Background')}</div><div class="seg">${opt('bg', 'aurora', 'Aurora')}${opt('bg', 'plain', 'Plain')}${opt('bg', 'grid', 'Grid')}</div>
         <div class="lbl">${t('Card shape')}</div><div class="seg">${opt('cards', 'sharp', 'Sharp')}${opt('cards', 'soft', 'Soft')}${opt('cards', 'round', 'Round')}</div>
         <div class="lbl">${t('Icon weight')}</div><div class="seg">${opt('icons', 'fine', 'Fine')}${opt('icons', 'line', 'Regular')}${opt('icons', 'bold', 'Bold')}</div>
         <div class="lbl">${t('Density')}</div><div class="seg">${opt('density', 'compact', 'Compact')}${opt('density', 'normal', 'Normal')}${opt('density', 'comfy', 'Comfortable')}</div>
         <label class="field"><span>${t('Text size')}: ${d.font}%</span><input id="skin-font" type="range" min="90" max="150" step="5" value="${d.font}" data-chg="skin-font" style="--val:${(d.font - 90) / 60 * 100}%;padding:0;border:0;background:none" aria-label="${t('Text size')}"></label>
+        ${themeMaker(d)}
       </section></div></div>`;
 };
-A['skin-pick'] = el => { const v = el.dataset.v, c = (S.customThemes || []).find(x => x.sid === v); setPreview(c ? { id: c.base, sid: c.sid, accent: c.accent || '' } : { id: v, sid: undefined, accent: '' }); };
+/* Theme maker: five colors make a whole theme (panels, fields, lines and glows are derived from them).
+   Save keeps it in the theme list; Export current writes it to a file the client installs with Install theme. */
+const MAKER = [['bg', 'Background'], ['panel', 'Panels'], ['text', 'Text'], ['accent', 'Accent'], ['accent2', 'Second accent']];
+function makerColors(d) {
+  const base = THEMES.find(x => x[0] === d.id) || THEMES[0], c = d.colors || {};
+  const def = { bg: base[2], panel: base[3], text: d.id === 'light' ? '#1b2033' : '#f3f5fa', accent: d.accent || base[4], accent2: base[5] };
+  const out = {};
+  for (const [k] of MAKER) out[k] = HEX6.test(c[k] || '') ? c[k] : def[k];
+  return out;
+}
+function themeMaker(d) {
+  const c = makerColors(d);
+  return `<div class="lbl">${t('Theme maker')}</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">${MAKER.map(([k, l]) => `<label class="field" style="gap:3px;text-align:center"><span style="font-size:11px">${t(l)}</span><input type="color" value="${c[k]}" data-chg="skin-color" data-k="${k}" aria-label="${t(l)}" style="height:34px;padding:2px"></label>`).join('')}</div>
+    <div class="row" style="flex-wrap:wrap">${d.colors ? `<button class="btn sm" data-act="skin-colors-off">${ic('undo')}${t('Back to the theme colors')}</button>` : ''}<button class="btn sm primary" data-act="skin-save-mine">${ic('check')}${t('Save as my theme')}</button></div>
+    <p class="hint">${t('Pick five colors and the whole app follows. Save keeps the theme in the list; Export current makes a file for other PCs (Install theme).')}</p>`;
+}
+CHG['skin-color'] = el => { const d = draft(); setPreview({ colors: { ...makerColors(d), [el.dataset.k]: el.value }, accent: el.dataset.k === 'accent' ? el.value : d.accent }); };
+A['skin-del'] = (el, ev) => {
+  ev?.stopPropagation?.();
+  const id = el.dataset.v;
+  S.customThemes = (S.customThemes || []).filter(c => c.sid !== id);
+  if (S.theme.sid === id) S.theme = { ...S.theme, sid: undefined, colors: undefined, accent: '' };
+  if (preview && preview.sid === id) preview = null;
+  save(); renderSkinBar(); renderAll(); toast(t('Theme deleted'), 'good');
+};
+A['skin-colors-off'] = () => setPreview({ colors: undefined });
+A['skin-save-mine'] = () => {
+  const d = draft(), c = makerColors(d);
+  const name = `${t('My theme')} ${(S.customThemes || []).length + 1}`;
+  const th = { sid: uid('th'), name, base: d.id, accent: c.accent, colors: c, c1: c.bg, c2: c.panel, c3: c.accent2 };
+  S.customThemes = [...(S.customThemes || []), th];
+  S.theme = { ...d, sid: th.sid, colors: c, accent: c.accent }; preview = null;
+  save(); renderSkinBar(); renderAll(); toast(`${t('Theme saved')}: ${name}`, 'good');
+};
+A['skin-pick'] = el => { const v = el.dataset.v, c = (S.customThemes || []).find(x => x.sid === v); setPreview(c ? { id: c.base, sid: c.sid, accent: c.accent || '', colors: c.colors } : { id: v, sid: undefined, accent: '', colors: undefined }); };
 A['skin-opt'] = el => { const [k, v] = el.dataset.v.split('|'); setPreview({ [k]: v }); };
 A['skin-accent'] = el => setPreview({ accent: el.dataset.v });
 CHG['skin-font'] = el => { preview = { ...draft(), font: Number(el.value) }; applyTheme(preview); renderSkinBar(); el.style.setProperty('--val', (el.value - 90) / 60 * 100 + '%'); el.closest('.field').querySelector('span').textContent = `${t('Text size')}: ${el.value}%`; };
 A['skin-apply'] = () => { S.theme = preview; preview = null; save(); renderSkinBar(); renderAll(); toast(t('Theme applied'), 'good'); };
 A['skin-cancel'] = () => { preview = null; renderSkinBar(); renderAll(); };
-A['skin-export'] = () => { const d = draft(); saveFile('nova-theme.json', JSON.stringify({ app: 'MouadDVB', kind: 'theme', name: 'My MouadDVB theme', base: d.id, accent: d.accent || '', bg: d.bg, cards: d.cards, icons: d.icons, density: d.density, font: d.font }, null, 2)); };
+A['skin-export'] = () => { const d = draft(), name = allThemes().find(x => x[0] === (d.sid || d.id))?.[1] || 'My MouadDVB theme'; saveFile('mouaddvb-theme.json', JSON.stringify({ app: 'MouadDVB', kind: 'theme', name, base: d.id, accent: d.accent || '', colors: d.colors || undefined, bg: d.bg, cards: d.cards, icons: d.icons, density: d.density, font: d.font }, null, 2)); };
 A['skin-install'] = async () => {
   const [f] = await pickFiles('.json,application/json'); if (!f) return;
   try {
     const d = JSON.parse(await readText(f));
-    if (d.kind !== 'theme' || !THEMES.some(x => x[0] === d.base)) throw new Error('shape');
-    const b = THEMES.find(x => x[0] === d.base);
-    S.customThemes = [...(S.customThemes || []), { sid: uid('th'), name: String(d.name || 'Custom theme').slice(0, 40), base: d.base, accent: /^#[0-9a-f]{6}$/i.test(d.accent) ? d.accent : '', c1: b[2], c2: b[3], c3: b[5] }];
+    const okColors = d.colors && typeof d.colors === 'object' && HEX6.test(d.colors.bg || '') && HEX6.test(d.colors.panel || '');
+    if (d.kind !== 'theme' || !(THEMES.some(x => x[0] === d.base) || okColors)) throw new Error('shape');
+    const b = THEMES.find(x => x[0] === d.base) || THEMES[0];
+    const colors = okColors ? Object.fromEntries(MAKER.map(([k]) => [k, HEX6.test(d.colors[k] || '') ? d.colors[k] : undefined]).filter(([, v]) => v)) : undefined;
+    S.customThemes = [...(S.customThemes || []), { sid: uid('th'), name: String(d.name || 'Custom theme').slice(0, 40), base: b[0], accent: HEX6.test(d.accent || '') ? d.accent : (colors?.accent || ''), colors, c1: colors?.bg || b[2], c2: colors?.panel || b[3], c3: colors?.accent2 || b[5] }];
     save(); refresh(); toast(t('Theme installed'), 'good');
   } catch (e) { toast(t('That file is not a MouadDVB theme.'), 'bad'); }
 };
@@ -124,10 +160,10 @@ const CAT_BODY = {
   satellite: () => sSel('lnbType', 'LNB type', ['Universal', 'Single', 'C-Band', 'Custom'], 'Choosing a type fills in its oscillator values. Polarization voltage and the 22 kHz tone follow the transponder and the switch frequency.') + sTxt('lof1', 'Low oscillator (MHz)', '', 'inputmode="numeric"') + sTxt('lof2', 'High oscillator (MHz)', '', 'inputmode="numeric"') + sTxt('lofSw', 'Switch frequency (MHz)', 'Use 0 for an LNB with one oscillator.', 'inputmode="numeric"'),
   diseqc: () => `${sSel('diseqc', 'DiSEqC mode', ['None', '1.0', '1.1', '1.2'], 'Ports and motor positions are set per satellite in Satellite Manager.')}
     <div class="set-h">${t('Move dish')}</div><div class="row">${[['West', 'Move west'], ['Stop', 'Stop motor'], ['East', 'Move east'], ['Reference', 'Go to reference'], ['Store', 'Store position']].map(([k, l]) => `<button class="btn sm" data-act="motor" data-v="${l}" ${hasDevice() ? '' : 'disabled'}>${t(l)}</button>`).join('')}</div>${hasDevice() ? '' : `<p class="hint">${t('Motor commands need a connected tuner.')}</p>`}`,
-  playback: () => (NATIVE ? engineSettings() : '') + sSw('hwAccel', 'Hardware decoding when available', 'Applies from the next channel change.') + sTxt('buffer', 'Stream buffer (ms)', 'From 100 to 5000. Higher is steadier, lower changes channel faster. Applies from the next channel change.', 'inputmode="numeric"') + sSw('reconnect', 'Reconnect after signal loss') + sTxt('reconnectSec', 'Retry every (seconds)', '', 'inputmode="numeric"') + (NATIVE ? sSw('streamWatch', 'Restart the tuner when data stops', 'Some drivers stay locked but stop sending the stream. After 10 seconds without data the transponder is tuned again, at most 3 times in 10 minutes.') : '') + (NATIVE ? extPlayerSettings() : ''),
+  playback: () => (NATIVE ? engineSettings() + sTxt('snapFolder', 'Screenshot folder', 'Empty: Pictures\\MouadDVB. Press S or the camera button on the player bar.', 'dir="ltr" placeholder="Pictures\\MouadDVB"') : '') + sSw('hwAccel', 'Hardware decoding when available', 'Applies from the next channel change.') + sTxt('buffer', 'Stream buffer (ms)', 'From 100 to 5000. Higher is steadier, lower changes channel faster. Applies from the next channel change.', 'inputmode="numeric"') + sSw('reconnect', 'Reconnect after signal loss') + sTxt('reconnectSec', 'Retry every (seconds)', '', 'inputmode="numeric"') + (NATIVE ? sSw('streamWatch', 'Restart the tuner when data stops', 'Some drivers stay locked but stop sending the stream. After 10 seconds without data the transponder is tuned again, at most 3 times in 10 minutes.') : '') + (NATIVE ? extPlayerSettings() : ''),
   osd: () => sTxt('copyTpl', 'Channel info pattern', 'Used by Copy channel info in Stream information. Fields: {name} {provider} {sat} {freq} {pol} {sr} {std} {mod} {fec} {sid} {vpid} {apid} {tsid} {onid} {crypt} {lcn}', `dir="ltr" placeholder="${esc(COPY_TPL_DEFAULT)}"`) + `<div class="ib-sample">${ic('info')}<span>${t('The info bar appears over the picture when you change channel. Press I to show or hide it.')}</span></div>`
     + sSw('osdZap', 'Show on channel change') + sSel('osdSec', 'Show for', [['3', '3 seconds'], ['5', '5 seconds'], ['8', '8 seconds'], ['12', '12 seconds'], ['0', 'Until I hide it']])
-    + sSel('osdStyle', 'Design', [['nova', 'Neon (purple glow)'], ['glass', 'Glass (see-through)'], ['classic', 'Gold (black and gold)'], ['light', 'Light (white and blue)'], ['minimal', 'Slim (one line)']], 'Applies to the info bar over the picture at once.')
+    + sSel('osdStyle', 'Design', [['nova', 'Neon (purple glow)'], ['glass', 'Glass (see-through)'], ['classic', 'Gold (black and gold)'], ['light', 'Light (white and blue)'], ['minimal', 'Slim (one line)'], ['enigma2', 'Enigma2 (like a receiver skin)']], 'Applies to the info bar over the picture at once.')
     + sSel('osdSize', 'Size', [['compact', 'Small'], ['normal', 'Medium'], ['large', 'Large']], 'The bar always goes from edge to edge of the picture; the size sets how tall it is.') + sSw('osdMouse', 'Show when the mouse moves over the picture')
     + `<div class="row"><button class="btn sm" data-act="osd-test" ${hasDevice() && S.channels.length ? '' : 'disabled'}>${ic('eye')}${t('Show it now')}</button></div>`,
   audio: () => (NATIVE ? sSel('stereo', 'Audio channels', [['stereo', 'Stereo'], ['left', 'Left channel only'], ['right', 'Right channel only'], ['reverse', 'Left and right swapped']], 'Some feeds carry a different language or commentary on each side. Applies at once.') : '') + sSel('audioLang', 'Preferred audio language', [['Default', 'As the channel sends it'], 'Arabic', 'English', 'French'], 'LibVLC picks this language when the channel has it. Applies from the next channel change.') + `<p class="hint">${t('Audio delay is set per channel from the player (Audio and subtitles button) and saved with the channel.')}</p>`,

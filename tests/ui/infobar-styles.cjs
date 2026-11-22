@@ -14,7 +14,7 @@ const ok = (c, n) => { if (c) pass++; else { fail.push(n); console.log('FAIL', n
   await p.goto(URL_); await p.waitForTimeout(300);
   await p.evaluate(() => { go('preferences'); setCat = 'osd'; refresh(); });
   const opts = await p.$$eval('#set-osdStyle option', o => o.map(x => x.value));
-  ok(JSON.stringify(opts) === JSON.stringify(['nova', 'glass', 'classic', 'light', 'minimal']), 'five designs in Settings > Info bar');
+  ok(JSON.stringify(opts) === JSON.stringify(['nova', 'glass', 'classic', 'light', 'minimal', 'enigma2']), 'six designs in Settings > Info bar (Enigma2 included)');
   for (const st of ['glass', 'classic', 'light', 'minimal', 'nova']) {
     await p.selectOption('#set-osdStyle', st);
     await p.evaluate(() => { go('live'); ibShow(0); });

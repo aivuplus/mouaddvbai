@@ -292,6 +292,8 @@ SCREENS.scan = () => {
         <label class="check"><input id="scan-radio" type="checkbox" data-chg="scan-opt" data-k="radio" ${scan.radio ? 'checked' : ''}>${t('Radio channels')}</label>
         <label class="check"><input id="scan-fta" type="checkbox" data-chg="scan-opt" data-k="fta" ${scan.fta ? 'checked' : ''}>${t('Free-to-air only')}</label>
         ${scan.mode === 'manual' ? '' : `<label class="check"><input id="scan-net" type="checkbox" data-chg="scan-opt" data-k="net" ${scan.net ? 'checked' : ''}>${t('Read network table (NIT) for new transponders')}</label>`}
+        ${NATIVE ? `<label class="check"><input id="scan-t2auto" type="checkbox" data-chg="scan-opt" data-k="t2auto" ${S.settings.scanT2auto ? 'checked' : ''}>${t('Look inside T2-MI feeds (finds the channels carried in T2-MI)')}</label>
+        ${selectF('Scan speed', 'scanspeed', [['fast', 'Fast (gives up dead transponders sooner)'], ['careful', 'Careful (weak signals, slow-locking cards)']], S.settings.scanSpeed || 'fast', 'data-chg="scan-opt" data-k="scanspeed"')}` : ''}
         </fieldset>${devNote}</section>
       <section class="card pane"><div class="card-head">${ic('signal')}<h2>${t('Progress')}</h2><span class="sp"></span><span class="sub ltr">${scan.tps.length ? Math.min(scan.i, scan.tps.length) + ' / ' + scan.tps.length : ''}</span></div>
         <div class="scan-ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--surface-3)" stroke-width="9"/><circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--accent-2)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - scan.pct / 100)}"/></svg><b>${Math.round(scan.pct)}%</b></div>
@@ -322,7 +324,12 @@ function scanNewTest() {
   }
   return f => f.sid != null && f.tp && !(bySid.get(Number(f.sid)) || []).some(tp => tp.pol === f.tp.pol && Math.abs(Number(tp.freq) - Number(f.tp.freq)) <= 3);
 }
-CHG['scan-opt'] = el => { const k = el.dataset.k; scan[k] = el.type === 'checkbox' ? el.checked : el.value; if (k === 'mode' || k === 'sat') refresh(); };
+CHG['scan-opt'] = el => {
+  const k = el.dataset.k; scan[k] = el.type === 'checkbox' ? el.checked : el.value;
+  if (k === 't2auto') { S.settings.scanT2auto = el.checked; save(); }          /* remembered for the next scans */
+  if (k === 'scanspeed') { S.settings.scanSpeed = el.value; save(); }
+  if (k === 'mode' || k === 'sat') refresh();
+};
 function scanStep() {
   if (scan.status !== 'running') return;
   if (scan.i >= scan.tps.length) { scan.status = 'done'; scan.pct = 100; scan.log.unshift(`Done: ${scan.found.length} services`); if (S.view === 'scan') refresh(); toast(`${t('Scan finished')}: ${scan.found.length}`, 'good'); return; }

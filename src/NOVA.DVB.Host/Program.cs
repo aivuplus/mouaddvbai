@@ -388,6 +388,12 @@ internal static class Program
         _scanner = scanner;
         var sreq = c["tune"].Deserialize<TuneRequest>(Wire.Json)!;
         SetT2mi(sreq);
+        // Optional T2-MI detection: the analyzer watches the same packets while the transponder is scanned, so a
+        // T2-MI feed is found without a second tuning. Off unless the scan asks for it; never on a T2-MI scan itself.
+        bool detectT2mi = ((bool?)c["detectT2mi"] ?? false) && !sreq.T2mi;
+        var probe = detectT2mi ? new StreamAnalyzer() : null;
+        if (probe != null) _analyzer = probe;
+        long scanStart = Environment.TickCount64;
         tuner.Tune(sreq);
         Guide.Retuned();
 
@@ -399,14 +405,24 @@ internal static class Program
         int lockMs = (int?)c["lockMs"] ?? 2500;
         int psiSettleMs = (int?)c["psiSettleMs"] ?? 3500;
         int nitGraceMs = (int?)c["nitMs"] ?? 1500;
+        int pollMs = Math.Clamp((int?)c["pollMs"] ?? 150, 40, 300);
+        // noCarrierMs: the tuner reports no carrier at all (signal not present) - give up sooner than lockMs.
+        // Only used when the driver reports presence; a driver that does not keeps the full lockMs.
+        int noCarrierMs = (int?)c["noCarrierMs"] ?? 0;
         long deadline = Environment.TickCount64 + timeout, lockDeadline = Environment.TickCount64 + lockMs, completeAt = 0, patAt = 0;
-        bool locked = false;
+        bool locked = false, present = false, reportsPresence = false, anyQuality = false;
         while (Environment.TickCount64 < deadline)
         {
-            Thread.Sleep(150);
-            locked |= tuner.ReadSignal().Locked;
+            Thread.Sleep(pollMs);
+            var sig = tuner.ReadSignal();
+            locked |= sig.Locked;
+            present |= sig.Present;
+            reportsPresence |= sig.Available;
+            anyQuality |= sig.Quality > 0;
             long now = Environment.TickCount64;
             if (!locked && !scanner.HasPat && now > lockDeadline) break;      // nothing is broadcasting here
+            if (noCarrierMs > 0 && reportsPresence && !present && !anyQuality && !locked && !scanner.HasPat && now > scanStart + noCarrierMs) break;
+            if (probe != null && now < scanStart + 1200 && scanner.IsComplete) continue;   // a moment for the T2-MI probe
             if (scanner.HasPat && patAt == 0) patAt = now;
             if (!scanner.IsComplete)
             {
@@ -419,6 +435,14 @@ internal static class Program
             if (!wantNit || scanner.HasNit || now > completeAt + nitGraceMs) break;
         }
         _scanner = null;
+        if (probe != null) _analyzer = null;
+        var t2Found = new JsonArray();
+        if (probe != null)
+            foreach (var f in probe.T2mi().Where(f => f.InnerPackets > 0))
+            {
+                t2Found.Add(new JsonObject { ["pid"] = f.Pid, ["plp"] = f.Plp, ["plps"] = new JsonArray(f.Plps.Select(x => (JsonNode)x).ToArray()), ["innerPackets"] = f.InnerPackets });
+                Log.Info($"Scan: T2-MI found on PID {f.Pid}, PLPs [{string.Join(",", f.Plps)}], {f.InnerPackets} inner TS packets");
+            }
         var services = scanner.Services.Where(s => s.Name.Length > 0 || s.Streams.Count > 0).ToList();
         if (_t2mi is { } t2s)
             Log.Info($"Scan T2-MI PID {t2s.Pid}: {(t2s.DirectDecap ? "TS-in-TS (no T2-MI), " : "")}{t2s.T2miPackets} T2-MI packets (CRC ok), {t2s.CrcErrors} CRC errors, PLPs [{string.Join(",", t2s.Plps)}], " +
@@ -433,6 +457,7 @@ internal static class Program
             ["transponders"] = JsonSerializer.SerializeToNode(scanner.Transponders.ToList(), Wire.Json),
             ["stream"] = tuner.StreamStatus,
             ["t2mi"] = _t2mi is { } t2 ? T2miState(t2) : null,
+            ["t2miFound"] = t2Found,
         });
     }
 

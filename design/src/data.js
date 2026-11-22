@@ -84,7 +84,7 @@ function seedState() {
   channels.forEach((c, i) => { if (i % 6 !== 5) picons[c.id] = 'auto'; });
   const base = {
     v: 1, view: 'live', mode: 'live', lang: 'en',
-    theme: { id: 'dark', bg: 'aurora', cards: 'soft', icons: 'line', font: 100, density: 'normal', ui: 'classic' },
+    theme: { id: 'dark', bg: 'aurora', cards: 'soft', icons: 'line', font: 100, density: 'normal' },
     layout: { sidebar: true, video: true, list: true, now: true, signal: true, epg: true, tools: true, order: ['signal', 'epg', 'tools'] },
     player: { ch: 'ch1', playing: true, muted: true, vol: 37, aspect: 'Fill', audio: 0, sub: -1, hw: true },
     filter: { tab: 'all', q: '', hd: false, fta: false, sat: '', sort: 'lcn' },

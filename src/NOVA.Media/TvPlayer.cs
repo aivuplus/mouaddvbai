@@ -418,6 +418,13 @@ public sealed class TvPlayer : IDisposable
         catch (Exception ex) { Log.Warn($"Audio channel: {ex.Message}"); }
     }
 
+    /// <summary>Saves the frame on screen as PNG at its own size. LibVLC writes the file a moment later; false when no picture is playing.</summary>
+    public bool Snapshot(string path)
+    {
+        try { return _player.IsPlaying && _player.TakeSnapshot(0, path, 0, 0); }
+        catch (Exception ex) { Log.Warn($"Snapshot: {ex.Message}"); return false; }
+    }
+
     public void SetAudioTrack(int id) => _player.SetAudioTrack(id);
     public void SetSubtitle(int id) => _player.SetSpu(id);
 

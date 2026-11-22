@@ -156,7 +156,7 @@ public sealed class NetworkTsTuner : ITunerDevice
             firstTry = false;
             try
             {
-                using var resp = await _http.GetAsync(_httpUri, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+                using var resp = await _http.SendAsync(StreamRequest(_httpUri!), HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
                 resp.EnsureSuccessStatusCode();
                 await using var stream = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
                 int n;
@@ -167,6 +167,20 @@ public sealed class NetworkTsTuner : ITunerDevice
             catch (Exception ex) { Interlocked.Increment(ref _errors); Log.Warn($"HTTP stream error: {ex.Message}"); }
             if (!await Delay(1000, ct).ConfigureAwait(false)) break;        // reconnect backoff; false => cancelled
         }
+    }
+
+    /// <summary>
+    /// GET for the stream. A user name and password in the address (http://user:pass@host:8001/...) are sent as Basic
+    /// authentication, as an Enigma2 receiver with stream authentication expects; the address itself goes without them.
+    /// </summary>
+    public static HttpRequestMessage StreamRequest(Uri uri)
+    {
+        if (string.IsNullOrEmpty(uri.UserInfo)) return new HttpRequestMessage(HttpMethod.Get, uri);
+        var clean = new UriBuilder(uri) { UserName = "", Password = "" }.Uri;
+        var req = new HttpRequestMessage(HttpMethod.Get, clean);
+        string info = Uri.UnescapeDataString(uri.UserInfo);
+        req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(info)));
+        return req;
     }
 
     private static async Task<bool> Delay(int ms, CancellationToken ct)
