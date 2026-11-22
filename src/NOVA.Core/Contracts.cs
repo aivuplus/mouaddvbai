@@ -144,6 +144,9 @@ public sealed class ServiceInfo
     public int PmtPid { get; set; }
     public int PcrPid { get; set; }
     public List<StreamInfo> Streams { get; set; } = [];
+    /// <summary>Real picture size read from the video stream's own header during the scan (0 when scrambled or not seen).</summary>
+    public int VideoWidth { get; set; }
+    public int VideoHeight { get; set; }
     public bool IsRadio => ServiceType is 0x02 or 0x0A;
     public bool IsTv => ServiceType is 0x01 or 0x11 or 0x16 or 0x19 or 0x1F or 0x20;
 }

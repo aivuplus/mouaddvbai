@@ -10,7 +10,16 @@ Object.assign(ICONS, {
 });
 const e2Post = o => window.chrome?.webview?.postMessage(o);
 const e2Engine = (cmd, data = {}) => e2Post({ to: 'engine', cmd, ...data });
-const E2 = { info: null, infoFor: '', bouquets: [], services: [], loading: '', err: '', playing: null, pending: null, borrowed: false, current: null, signal: null, grab: '', tab: 'channels', q: '' };
+const E2 = { info: null, infoFor: '', bouquets: [], services: [], loading: '', err: '', playing: null, pending: null, borrowed: false, current: null, signal: null, grab: '', tab: 'channels', q: '',
+  src: 'fav', stype: 'tv', stack: [], epg: {}, settings: null, setQ: '', timers: null, movies: null };
+/* The receiver's own lists, as its channel list shows them: favourites (bouquets), all channels, by satellite, by provider */
+const E2_FILTER = { tv: '(type == 1) || (type == 17) || (type == 22) || (type == 25) || (type == 31) || (type == 134) || (type == 195)', radio: '(type == 2) || (type == 10)' };
+function e2RootRef(src, stype) {
+  const f = E2_FILTER[stype] || E2_FILTER.tv, head = `1:7:${stype === 'radio' ? 2 : 1}:0:0:0:0:0:0:0:`;
+  return src === 'sat' ? `${head}${f} FROM SATELLITES ORDER BY satellitePosition` : src === 'prov' ? `${head}${f} FROM PROVIDERS ORDER BY name` : `${head}${f} ORDER BY name`;
+}
+/* a list entry that opens another list (a satellite, a provider): flag "is directory" in the 2nd field */
+function e2IsDir(ref) { const p = String(ref || '').split(':'); return p.length > 2 && p[0] === '1' && (parseInt(p[1], 10) & 1) === 1; }
 const E2S = () => (S.e2 ||= { boxes: [], cur: '', bouquet: '' });
 
 /* the boxes; an address set in the old Tuner source panel becomes the first box */
@@ -47,7 +56,7 @@ function e2ParseServices(text) {
   try {
     const j = JSON.parse(text);
     return (j.services || []).filter(s => s && s.servicereference && !e2IsMarker(s.servicereference))
-      .map(s => ({ ref: s.servicereference, name: s.servicename || s.servicereference, iptv: !!e2StreamOf(s.servicereference) }));
+      .map(s => ({ ref: s.servicereference, name: s.servicename || s.servicereference, iptv: !!e2StreamOf(s.servicereference), dir: e2IsDir(s.servicereference) }));
   } catch (e) { return []; }
 }
 /* Enigma2 key codes (KEY_* of the Linux input layer, what OpenWebif's remote control expects) */
@@ -71,24 +80,85 @@ async function e2Connect() {
   if (!r.ok) { E2.loading = ''; E2.err = e2Err(r); e2Render(); return; }
   try { E2.info = JSON.parse(r.text).info || null; } catch (e) { E2.info = null; }
   E2.infoFor = b.id;
-  const rb = await e2Api('/api/bouquets');
+  E2.settings = null; E2.timers = null; E2.movies = null;
+  E2.loading = '';
+  await e2LoadList();
+  e2Status();
+}
+/* the list chosen above the channels: favourites (bouquets), all channels, satellites or providers, TV or radio */
+async function e2LoadList() {
+  E2.stack = []; E2.err = '';
+  if (E2.src !== 'fav') { await e2LoadServices(e2RootRef(E2.src, E2.stype)); return; }
+  E2.loading = 'services'; E2.services = []; e2Render();
+  const rb = await e2Api(`/api/bouquets?stype=${E2.stype}`);
   E2.bouquets = rb.ok ? e2ParseBouquets(rb.text) : [];
   E2.loading = '';
-  if (!E2.bouquets.length) E2.err = rb.ok ? t('The receiver has no bouquets.') : e2Err(rb);
+  if (!E2.bouquets.length) { E2.err = rb.ok ? t('The receiver has no bouquets.') : e2Err(rb); e2Render(); return; }
   const s = E2S();
   if (!E2.bouquets.some(x => x.ref === s.bouquet)) s.bouquet = E2.bouquets[0]?.ref || '';
   save();
   if (s.bouquet) await e2LoadBouquet(s.bouquet); else e2Render();
-  e2Status();
 }
-async function e2LoadBouquet(ref) {
-  E2S().bouquet = ref; save();
-  E2.loading = 'services'; E2.services = []; e2Render();
-  const r = await e2Api(`/api/getservices?sRef=${encodeURIComponent(ref)}`);
+async function e2LoadServices(ref) {
+  E2.loading = 'services'; E2.services = []; E2.epg = {}; e2Render();
+  const r = await e2Api(`/api/getservices?sRef=${encodeURIComponent(ref)}`, undefined, 30000);
   E2.loading = '';
   E2.services = r.ok ? e2ParseServices(r.text) : [];
   if (!r.ok) E2.err = e2Err(r);
   e2Render();
+  if (r.ok && E2.services.some(x => !x.dir)) e2LoadEpgNow(ref);
+}
+/* what is on now on every channel of the list (one request for the whole bouquet) */
+async function e2LoadEpgNow(ref) {
+  const r = await e2Api(`/api/epgnow?bRef=${encodeURIComponent(ref)}`, undefined, 20000);
+  if (!r.ok) return;
+  try {
+    const map = {};
+    for (const ev of JSON.parse(r.text).events || []) if (ev && ev.sref && ev.title) map[ev.sref] = ev.title;
+    E2.epg = map;
+    if (S.view === 'enigma2' && E2.tab === 'channels') e2Render();
+  } catch (e) { /* the receiver has no guide for this list */ }
+}
+function e2OpenDir(svc) { E2.stack.push({ ref: svc.ref, name: svc.name }); e2LoadServices(svc.ref); }
+function e2Back() {
+  E2.stack.pop();
+  const top = E2.stack[E2.stack.length - 1];
+  if (top) e2LoadServices(top.ref); else if (E2.src === 'fav') e2LoadBouquet(E2S().bouquet); else e2LoadServices(e2RootRef(E2.src, E2.stype));
+}
+async function e2LoadBouquet(ref) {
+  E2S().bouquet = ref; save();
+  E2.stack = [];
+  await e2LoadServices(ref);
+}
+/* the receiver's settings (read from it as they are), its timers and its recordings */
+async function e2LoadSettings() {
+  E2.settings = 'loading'; e2Render();
+  const r = await e2Api('/api/settings', undefined, 20000);
+  let list = [];
+  try { const j = JSON.parse(r.text || '{}'); list = (j.settings || []).filter(x => Array.isArray(x) && x[0]).map(x => [String(x[0]), String(x[1] ?? '')]); } catch (e) { list = []; }
+  E2.settings = r.ok ? list : { error: e2Err(r) };
+  e2Render();
+}
+async function e2LoadTimers() {
+  E2.timers = 'loading'; e2Render();
+  const r = await e2Api('/api/timerlist', undefined, 20000);
+  let list = [];
+  try { list = JSON.parse(r.text || '{}').timers || []; } catch (e) { list = []; }
+  E2.timers = r.ok ? list : { error: e2Err(r) };
+  e2Render();
+}
+async function e2LoadMovies() {
+  E2.movies = 'loading'; e2Render();
+  const r = await e2Api('/api/movielist', undefined, 30000);
+  let list = [];
+  try { list = JSON.parse(r.text || '{}').movies || []; } catch (e) { list = []; }
+  E2.movies = r.ok ? list : { error: e2Err(r) };
+  e2Render();
+}
+/* a recording on the receiver's disk, played over its web interface */
+function e2MovieUrl(b, file) {
+  const auth = b.user ? `${encodeURIComponent(b.user)}:${encodeURIComponent(b.pass || '')}@` : '';
+  return `${b.https ? 'https' : 'http'}://${auth}${b.host}:${Number(b.port) || 80}/file?file=${encodeURIComponent(file)}`;
 }
 /* what the receiver itself shows now, and its signal */
 async function e2Status() {
@@ -146,11 +216,11 @@ SCREENS.enigma2 = () => {
   if (!NATIVE) return `<div class="page">${head}<div class="note">${ic('alert')}<div>${t('Enigma2 receivers work only in the Windows app.')}</div></div></div>`;
   if (!boxes.length) return `<div class="page">${head}<div class="empty">${ic('tv')}<b>${t('No receiver yet')}</b><span>${t('Add your receiver with its address on the network (for example 192.168.1.20).')}</span><button class="btn primary" data-act="e2-add">${ic('plus')}${t('Add receiver')}</button></div></div>`;
   if (E2.infoFor !== b.id && !E2.loading && !E2.err) setTimeout(e2Connect, 0);
-  const tabs = [['channels', 'list', 'Channels'], ['remote', 'tune', 'Remote control'], ['box', 'info', 'Receiver']];
+  const tabs = [['channels', 'list', 'Channels'], ['remote', 'tune', 'Remote control'], ['box', 'info', 'Receiver'], ['settings', 'gear', 'Settings'], ['timers', 'clock', 'Timers'], ['movies', 'film', 'Recordings']];
   const boxBar = `<div class="row" style="flex-wrap:wrap;gap:6px">${boxes.map(x => `<button class="btn sm ${x.id === b.id ? 'primary' : ''}" data-act="e2-pick-box" data-v="${x.id}">${ic('tv')}${esc(x.name || x.host)}</button>`).join('')}
     <span class="sp"></span><button class="btn sm" data-act="e2-edit" data-v="${b.id}">${ic('edit')}${t('Edit')}</button><button class="btn sm" data-act="e2-connect">${ic('refresh')}${t('Reconnect')}</button></div>`;
   const tabBar = `<div class="seg" role="tablist">${tabs.map(([k, i, l]) => `<button data-act="e2-tab" data-v="${k}" aria-pressed="${E2.tab === k}">${ic(i)}${t(l)}</button>`).join('')}</div>`;
-  const body = E2.tab === 'remote' ? e2RemoteHTML() : E2.tab === 'box' ? e2BoxHTML(b) : e2ChannelsHTML();
+  const body = E2.tab === 'remote' ? e2RemoteHTML() : E2.tab === 'box' ? e2BoxHTML(b) : E2.tab === 'settings' ? e2SettingsHTML() : E2.tab === 'timers' ? e2TimersHTML() : E2.tab === 'movies' ? e2MoviesHTML() : e2ChannelsHTML();
   return `<div class="page">${head}<section class="card" style="padding:10px 12px;display:grid;gap:8px">${boxBar}
       ${E2.err ? `<div class="note bad">${ic('alert')}<div>${esc(E2.err)}</div></div>` : ''}${tabBar}</section>${body}</div>`;
 };
@@ -163,13 +233,22 @@ function e2ChannelsHTML() {
       <button class="icon-btn" data-act="e2-zap" data-v="1" ${E2.playing ? '' : 'disabled'} data-tip="${t('Next channel')}" aria-label="${t('Next channel')}">${ic('down')}</button>
       <button class="icon-btn" data-act="e2-zap-box" ${E2.playing && !E2.playing.iptv ? '' : 'disabled'} data-tip="${t('Show this channel on the receiver too')}" aria-label="${t('Show this channel on the receiver too')}">${ic('tv')}</button>
       <button class="icon-btn" data-act="e2-full" ${E2.playing ? '' : 'disabled'} data-tip="${t('Full screen')}" aria-label="${t('Full screen')}">${ic('expand')}</button></div></section>`;
+  const nowOf = x => E2.epg[x.ref] || E2.epg[x.ref.replace(/:$/, '')] || '';
   const rows = E2.loading === 'services' || E2.loading === 'connect'
     ? `<div class="empty"><div class="radar"></div><span>${t(E2.loading === 'connect' ? 'Connecting to the receiver…' : 'Loading channels…')}</span></div>`
-    : list.length ? `<div class="scroll" style="display:grid;gap:2px;max-height:62vh">${list.slice(0, 3000).map(x => `<button type="button" class="row nw e2-ch ${E2.playing?.ref === x.ref ? 'on' : ''}" data-act="e2-watch" data-v="${esc(x.ref)}" style="min-height:34px;text-align:start">${ic(x.iptv ? 'globe' : 'tv')}<span class="sp" dir="auto" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</span>${x.iptv ? `<span class="badge">IPTV</span>` : ''}</button>`).join('')}</div>`
-      : `<div class="empty">${ic('list')}<span>${t('No channels in this bouquet.')}</span></div>`;
+    : list.length ? `<div class="scroll" style="display:grid;gap:2px;max-height:58vh">${list.slice(0, 6000).map(x => x.dir
+        ? `<button type="button" class="row nw e2-ch" data-act="e2-open" data-v="${esc(x.ref)}" style="min-height:34px;text-align:start">${ic(E2.src === 'sat' ? 'sat' : 'folder')}<span class="sp" dir="auto" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</span>${ic('chev')}</button>`
+        : `<button type="button" class="row nw e2-ch ${E2.playing?.ref === x.ref ? 'on' : ''}" data-act="e2-watch" data-v="${esc(x.ref)}" style="min-height:34px;text-align:start">${ic(x.iptv ? 'globe' : E2.stype === 'radio' ? 'radio' : 'tv')}<span class="sp" style="min-width:0;display:grid"><span dir="auto" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</span>${nowOf(x) ? `<small class="muted" dir="auto" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nowOf(x))}</small>` : ''}</span>${x.iptv ? `<span class="badge">IPTV</span>` : ''}</button>`).join('')}</div>`
+      : `<div class="empty">${ic('list')}<span>${t('No channels in this list.')}</span></div>`;
+  const srcs = [['fav', 'star', 'Favourites'], ['all', 'list', 'All channels'], ['sat', 'sat', 'Satellites'], ['prov', 'tag', 'Providers']];
+  const srcBar = `<div class="seg" style="flex-wrap:wrap">${srcs.map(([k, i, l]) => `<button data-act="e2-src" data-v="${k}" aria-pressed="${E2.src === k}">${ic(i)}${t(l)}</button>`).join('')}</div>
+    <div class="row" style="gap:6px"><div class="seg">${[['tv', 'tv', 'TV'], ['radio', 'radio', 'Radio']].map(([k, i, l]) => `<button data-act="e2-stype" data-v="${k}" aria-pressed="${E2.stype === k}">${ic(i)}${t(l)}</button>`).join('')}</div>
+      <span class="sp"></span>${E2.stack.length ? `<button class="btn sm" data-act="e2-back">${ic('undo')}${t('Back')}</button>` : ''}</div>
+    ${E2.stack.length ? `<div class="hint" dir="auto">${E2.stack.map(x => esc(x.name)).join(' › ')}</div>` : ''}`;
   return `<div class="panes" style="grid-template-columns:minmax(0,1fr) 360px;align-items:start">${stage}
     <section class="card pane" style="padding:10px;display:grid;gap:8px">
-      ${E2.bouquets.length ? `<label class="field"><span>${t('Bouquet')}</span><select data-chg="e2-bouquet">${E2.bouquets.map(x => `<option value="${esc(x.ref)}" ${x.ref === s.bouquet ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : ''}
+      ${srcBar}
+      ${E2.src === 'fav' && E2.bouquets.length && !E2.stack.length ? `<label class="field"><span>${t('Bouquet')}</span><select data-chg="e2-bouquet">${E2.bouquets.map(x => `<option value="${esc(x.ref)}" ${x.ref === s.bouquet ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : ''}
       <label class="field"><span>${t('Search')}</span><input id="e2-q" value="${esc(E2.q)}" data-chg="e2-q" autocomplete="off"></label>${rows}</section></div>`;
 }
 function e2RemoteHTML() {
@@ -190,10 +269,16 @@ function e2BoxHTML(b) {
   const tuners = Array.isArray(i.tuners) ? i.tuners.map(x => `${x.name || ''} ${x.type || ''}`.trim()).join(', ') : '';
   const hdd = Array.isArray(i.hdd) ? i.hdd.map(x => `${x.model || ''} ${x.free || ''}/${x.capacity || ''}`.trim()).join(', ') : '';
   const row = (l, v) => v ? `<dt>${t(l)}</dt><dd dir="auto">${esc(String(v))}</dd>` : '';
+  const ifaces = Array.isArray(i.ifaces) ? i.ifaces.map(x => [x.name, x.ip, x.mac].filter(Boolean).join(' ')).join(', ') : '';
+  /* every other plain value the receiver reports, so nothing it tells is hidden */
+  const shown = new Set(['friendlyname', 'brand', 'model', 'imagedistro', 'imagever', 'enigmaver', 'kernelver', 'chipset', 'mem1', 'mem2', 'uptime', 'webifver', 'driverdate', 'tuners', 'hdd', 'ifaces']);
+  const extra = Object.entries(i).filter(([k, v]) => !shown.has(k) && v != null && v !== '' && (typeof v !== 'object')).map(([k, v]) => [k, String(v)]);
   return `<div class="panes" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start">
     <section class="card pane" style="padding:12px;display:grid;gap:10px"><div class="card-head">${ic('info')}<h2>${t('Receiver')}</h2></div>
       <dl class="kv">${row('Name', i.friendlyname || b.name)}${row('Model', [i.brand, i.model].filter(Boolean).join(' '))}${row('Image', [i.imagedistro, i.imagever].filter(Boolean).join(' '))}
-        ${row('Enigma2', i.enigmaver)}${row('Tuners', tuners)}${row('Hard disk', hdd)}${row('Address', `${b.host}:${b.port}`)}</dl>
+        ${row('Enigma2', i.enigmaver)}${row('Kernel', i.kernelver)}${row('Chipset', i.chipset)}${row('Memory', [i.mem1, i.mem2].filter(Boolean).join(' / '))}${row('Uptime', i.uptime)}
+        ${row('Web interface', i.webifver)}${row('Driver date', i.driverdate)}${row('Tuners', tuners)}${row('Hard disk', hdd)}${row('Network', ifaces)}${row('Address', `${b.host}:${b.port}`)}</dl>
+      ${extra.length ? `<details><summary>${t('All details')} (${extra.length})</summary><dl class="kv">${extra.map(([k, v]) => `<dt class="ltr">${esc(k)}</dt><dd dir="auto">${esc(v)}</dd>`).join('')}</dl></details>` : ''}
       <div class="card-head">${ic('signal')}<h2>${t('On the receiver now')}</h2><span class="sp"></span><button class="btn sm" data-act="e2-status">${ic('refresh')}${t('Refresh')}</button></div>
       <dl class="kv">${row('Channel', cur.name)}${row('Programme', now.title)}${row('SNR', sg.snr_db || (sg.snr != null ? `${sg.snr}%` : ''))}${row('AGC', sg.agc != null ? `${sg.agc}%` : '')}${row('BER', sg.ber)}</dl></section>
     <section class="card pane" style="padding:12px;display:grid;gap:10px"><div class="card-head">${ic('power')}<h2>${t('Power')}</h2></div>
@@ -204,6 +289,47 @@ function e2BoxHTML(b) {
       <div class="row" style="gap:6px"><label class="field sp" style="margin:0"><input id="e2-msg" dir="auto" maxlength="200" placeholder="${t('Text shown on the receiver screen')}" aria-label="${t('Message on the TV')}"></label><button class="btn sm primary" data-act="e2-msg">${t('Send')}</button></div>
       <div class="card-head">${ic('camera')}<h2>${t('Receiver screenshot')}</h2><span class="sp"></span><button class="btn sm" data-act="e2-grab">${ic('refresh')}${t('Take')}</button></div>
       ${E2.grab ? `<img src="${E2.grab}" alt="${t('Receiver screenshot')}" style="width:100%;border-radius:8px">` : `<p class="hint">${t('Shows what the receiver shows on its TV, picture and menus.')}</p>`}</section></div>`;
+}
+
+function e2Waiting(v, load, emptyText) {
+  if (v == null) { setTimeout(load, 0); return `<section class="card"><div class="empty"><div class="radar"></div><span>${t('Loading…')}</span></div></section>`; }
+  if (v === 'loading') return `<section class="card"><div class="empty"><div class="radar"></div><span>${t('Loading…')}</span></div></section>`;
+  if (v.error) return `<section class="card"><div class="note bad">${ic('alert')}<div>${esc(v.error)}</div></div></section>`;
+  if (!v.length) return `<section class="card"><div class="empty">${ic('list')}<span>${t(emptyText)}</span></div></section>`;
+  return '';
+}
+function e2SettingsHTML() {
+  const w = e2Waiting(E2.settings, e2LoadSettings, 'The receiver reported no settings.');
+  if (w) return w;
+  const q = E2.setQ.trim().toLowerCase();
+  const list = E2.settings.filter(([k, v]) => !q || k.toLowerCase().includes(q) || v.toLowerCase().includes(q));
+  return `<section class="card" style="padding:12px;display:grid;gap:10px">
+    <div class="row" style="gap:8px"><label class="search sp">${ic('search')}<input id="e2-setq" type="search" value="${esc(E2.setQ)}" data-chg="e2-setq" placeholder="${t('Search settings...')}" aria-label="${t('Search settings...')}"></label>
+      <span class="muted">${list.length} / ${E2.settings.length}</span><button class="btn sm" data-act="e2-settings-reload">${ic('refresh')}${t('Refresh')}</button></div>
+    <p class="hint">${t('All settings of the receiver, as it reports them. Change them on the receiver with the Remote control tab (MENU).')}</p>
+    <div class="scroll" style="max-height:62vh"><table class="tbl"><tbody>${list.slice(0, 4000).map(([k, v]) => `<tr><td class="ltr mono" style="word-break:break-all">${esc(k)}</td><td dir="auto" style="word-break:break-word">${esc(v)}</td></tr>`).join('')}</tbody></table></div></section>`;
+}
+const e2Time = sec => { const n = Number(sec); return n ? new Date(n * 1000).toLocaleString(locale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; };
+function e2TimersHTML() {
+  const w = e2Waiting(E2.timers, e2LoadTimers, 'No timers on the receiver.');
+  if (w) return w;
+  return `<section class="card" style="padding:12px;display:grid;gap:8px">
+    <div class="row"><b class="sp">${t('Timers')} (${E2.timers.length})</b><button class="btn sm" data-act="e2-timers-reload">${ic('refresh')}${t('Refresh')}</button></div>
+    <div class="scroll" style="display:grid;gap:4px;max-height:64vh">${E2.timers.map((x, i) => `<div class="row nw" style="gap:8px;padding:6px 8px;border-radius:8px;background:var(--surface-2)">
+      ${ic(x.disabled ? 'eyeoff' : 'clock')}<span class="sp" style="min-width:0;display:grid"><b dir="auto" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name || '')}</b>
+      <small class="muted" dir="auto">${esc(x.servicename || '')} · ${esc(e2Time(x.begin))} – ${esc(e2Time(x.end).split(' ').pop())}</small></span>
+      <button class="icon-btn" data-act="e2-timer-del" data-v="${i}" data-tip="${t('Delete')}" aria-label="${t('Delete')}">${ic('trash')}</button></div>`).join('')}</div></section>`;
+}
+function e2MoviesHTML() {
+  const w = e2Waiting(E2.movies, e2LoadMovies, 'No recordings on the receiver.');
+  if (w) return w;
+  return `<section class="card" style="padding:12px;display:grid;gap:8px">
+    <div class="row"><b class="sp">${t('Recordings')} (${E2.movies.length})</b><button class="btn sm" data-act="e2-movies-reload">${ic('refresh')}${t('Refresh')}</button></div>
+    <div class="scroll" style="display:grid;gap:4px;max-height:64vh">${E2.movies.map((x, i) => `<div class="row nw" style="gap:8px;padding:6px 8px;border-radius:8px;background:var(--surface-2)">
+      ${ic('film')}<span class="sp" style="min-width:0;display:grid"><b dir="auto" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.eventname || x.filename || '')}</b>
+      <small class="muted" dir="auto">${esc([x.servicename, x.begintime || e2Time(x.recordingtime), x.length, x.filesize_readable].filter(Boolean).join(' · '))}</small></span>
+      <button class="icon-btn" data-act="e2-movie-play" data-v="${i}" data-tip="${t('Watch')}" aria-label="${t('Watch')}">${ic('play')}</button>
+      <button class="icon-btn" data-act="e2-movie-del" data-v="${i}" data-tip="${t('Delete')}" aria-label="${t('Delete')}">${ic('trash')}</button></div>`).join('')}</div></section>`;
 }
 
 /* ---------- actions ---------- */
@@ -231,10 +357,33 @@ A['e2-edit'] = el => {
 };
 A['e2-save'] = el => e2Save(el.dataset.v);
 A['e2-del'] = el => { const s = E2S(); s.boxes = s.boxes.filter(x => x.id !== el.dataset.v); s.cur = s.boxes[0]?.id || ''; save(); closeModal(); E2.infoFor = ''; E2.err = ''; e2Render(); };
-A['e2-pick-box'] = el => { E2S().cur = el.dataset.v; save(); E2.infoFor = ''; E2.err = ''; E2.grab = ''; e2Render(); };
+A['e2-pick-box'] = el => { E2S().cur = el.dataset.v; save(); E2.infoFor = ''; E2.err = ''; E2.grab = ''; E2.settings = null; E2.timers = null; E2.movies = null; e2Render(); };
 A['e2-connect'] = () => { E2.err = ''; e2Connect(); };
 A['e2-tab'] = el => { E2.tab = el.dataset.v; if (E2.tab === 'box') e2Status(); e2Render(); };
 A['e2-watch'] = el => e2Watch(E2.services.find(s => s.ref === el.dataset.v));
+A['e2-open'] = el => { const d = E2.services.find(s => s.ref === el.dataset.v); if (d) e2OpenDir(d); };
+A['e2-back'] = () => e2Back();
+A['e2-src'] = el => { E2.src = el.dataset.v; E2.q = ''; e2LoadList(); };
+A['e2-stype'] = el => { E2.stype = el.dataset.v; E2.q = ''; e2LoadList(); };
+A['e2-settings-reload'] = () => e2LoadSettings();
+A['e2-timers-reload'] = () => e2LoadTimers();
+A['e2-movies-reload'] = () => e2LoadMovies();
+A['e2-timer-del'] = el => {
+  const x = Array.isArray(E2.timers) ? E2.timers[Number(el.dataset.v)] : null; if (!x) return;
+  confirmBox({ title: t('Delete timer'), msg: `${x.name || ''} (${x.servicename || ''})`, yes: t('Delete'), onYes: () => e2Api(`/api/timerdelete?sRef=${encodeURIComponent(x.serviceref)}&begin=${x.begin}&end=${x.end}`).then(r => { toast(r.ok ? t('Timer deleted') : e2Err(r), r.ok ? 'good' : 'warn'); e2LoadTimers(); }) });
+};
+A['e2-movie-play'] = el => {
+  const x = Array.isArray(E2.movies) ? E2.movies[Number(el.dataset.v)] : null, b = e2Box(); if (!x || !b) return;
+  E2.playing = { ref: x.serviceref || x.filename, name: x.eventname || x.filename, iptv: true };
+  E2.tab = 'channels'; e2Render();
+  e2Post({ cmd: 'playStream', url: e2MovieUrl(b, x.filename), opts: playOpts(null) });
+};
+A['e2-movie-del'] = el => {
+  const x = Array.isArray(E2.movies) ? E2.movies[Number(el.dataset.v)] : null; if (!x) return;
+  confirmBox({ title: t('Delete recording'), msg: x.eventname || x.filename, yes: t('Delete'), onYes: () => e2Api(`/api/moviedelete?sRef=${encodeURIComponent(x.serviceref)}`).then(r => { toast(r.ok ? t('Recording deleted') : e2Err(r), r.ok ? 'good' : 'warn'); e2LoadMovies(); }) });
+};
+let e2sT = 0;
+CHG['e2-setq'] = el => { E2.setQ = el.value; clearTimeout(e2sT); e2sT = setTimeout(() => { e2Render(); const i = document.getElementById('e2-setq'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 200); };
 A['e2-zap'] = el => e2Zap(Number(el.dataset.v) || 1);
 A['e2-zap-box'] = () => { if (E2.playing) e2Api(`/api/zap?sRef=${encodeURIComponent(E2.playing.ref)}`).then(r => toast(r.ok ? t('The receiver shows this channel now.') : e2Err(r), r.ok ? 'good' : 'warn')); };
 A['e2-full'] = () => e2Theater(!E2.theater);
@@ -283,4 +432,4 @@ if (NATIVE) window.chrome.webview.addEventListener('message', e => {
 SIDE.splice(SIDE.findIndex(x => x[0] === 'recordings'), 0, ['enigma2', 'tv', 'Enigma2 receivers']);
 VIEWS.push('enigma2');
 
-if (typeof module !== 'undefined') module.exports = { e2Sid, e2StreamOf, e2StreamUrl, e2ParseBouquets, e2ParseServices, e2IsMarker, E2_KEYS };
+if (typeof module !== 'undefined') module.exports = { e2Sid, e2StreamOf, e2StreamUrl, e2ParseBouquets, e2ParseServices, e2IsMarker, e2IsDir, e2RootRef, e2MovieUrl, E2_KEYS };

@@ -341,9 +341,11 @@ if (NATIVE) (() => {
     /* Fast (default): poll every 60 ms, give up a dead transponder after 1.8 s (1 s when the card reports no carrier
        and no quality at all), stop waiting for a missing PMT 1.5 s after the PAT and names. Careful: the old timings. */
     const fast = (S.settings.scanSpeed || 'fast') !== 'careful';
-    const timing = fast ? { timeoutMs: 7000, lockMs: 1800, psiSettleMs: 1500, pollMs: 60, noCarrierMs: 1000 } : { timeoutMs: 9000, lockMs: 3000, psiSettleMs: 3500, pollMs: 150, noCarrierMs: 0 };
+    /* videoMs: a short moment more for clear video headers, so HD/SD comes from the real picture size */
+    const timing = fast ? { timeoutMs: 7000, lockMs: 1800, psiSettleMs: 1500, pollMs: 60, noCarrierMs: 1000, videoMs: 700 } : { timeoutMs: 9000, lockMs: 3000, psiSettleMs: 3500, pollMs: 150, noCarrierMs: 0, videoMs: 1600 };
     const tp = scan.tps[scan.i];
-    engine('scan', { id: scan.i, ...timing, nit: wantNit, detectT2mi: !!S.settings.scanT2auto && !tp.t2mi, tune: scanTune(satById(scan.sat), tp) });
+    /* T2-MI detection is on unless switched off in the scan options (it also finds BISS-scrambled T2-MI like Abertis) */
+    engine('scan', { id: scan.i, ...timing, nit: wantNit, detectT2mi: S.settings.scanT2auto !== false && !tp.t2mi, tune: scanTune(satById(scan.sat), tp) });
   }
   function onScanResult(m) {
     const p = scan.tps[scan.i];
@@ -354,7 +356,7 @@ if (NATIVE) (() => {
       const radio = sv.serviceType === 2 || sv.serviceType === 0x0A || (!video && audio.length > 0);
       if (!video && !audio.length) return;
       if ((radio && !scan.radio) || (!radio && !scan.tv) || (scan.fta && !sv.freeToAir)) return;
-      scan.found.push({ name: sv.name || `Service ${sv.sid}`, provider: sv.provider, type: radio ? 'radio' : 'tv', fta: sv.freeToAir, caids: Array.isArray(sv.caSystems) ? sv.caSystems : [], tp: p, sid: sv.sid, tsid: sv.tsid, onid: sv.onid || m.onid || 0, svcType: sv.serviceType, video, audio, subs: sv.streams.filter(x => x.kind === 'subtitle'), txt: sv.streams.some(x => x.kind === 'teletext') });
+      scan.found.push({ name: sv.name || `Service ${sv.sid}`, provider: sv.provider, type: radio ? 'radio' : 'tv', fta: sv.freeToAir, caids: Array.isArray(sv.caSystems) ? sv.caSystems : [], tp: p, sid: sv.sid, tsid: sv.tsid, onid: sv.onid || m.onid || 0, svcType: sv.serviceType, vw: Number(sv.videoWidth) || 0, vh: Number(sv.videoHeight) || 0, video, audio, subs: sv.streams.filter(x => x.kind === 'subtitle'), txt: sv.streams.some(x => x.kind === 'teletext') });
       added++;
     });
     /* T2-MI found inside this transponder (Look inside T2-MI feeds): its inner channels are scanned next,
@@ -368,6 +370,20 @@ if (NATIVE) (() => {
         scan.tps.splice(scan.i + 1 + k, 0, inner);
         scan.log.unshift(`<b>T2-MI</b> ${p.freq} ${p.pol}: PID ${f.pid}${plp >= 0 && plps.length > 1 ? ` PLP ${plp}` : ''} — ${t('scanning its channels next')}`);
       });
+    }
+    /* A scrambled PID that carries most of the transponder (BISS-scrambled T2-MI, e.g. Abertis): scanned inside
+       only when a stored T2-MI key fits it - the key file's PID, a key linked to this transponder, or one saved by a
+       manual T2-MI scan. Without a key nothing is added (it cannot be read), the log says so. */
+    for (const f of m.t2miCandidates || []) {
+      const sat = satById(scan.sat);
+      if (scan.tps.some(x => x.t2mi && x.pol === p.pol && Math.abs(x.freq - p.freq) <= 3 && Number(x.t2miPid) === f.pid)) continue;
+      const inner = { ...p, id: uid('tp'), t2mi: true, t2miPid: f.pid };
+      delete inner.plp;
+      const k = typeof bissForT2mi === 'function' ? bissForT2mi(S.biss, inner, sat, knownIds(S.channels, S.sats)) : { key: null };
+      if (k.key) {
+        scan.tps.splice(scan.i + 1, 0, inner);
+        scan.log.unshift(`<b>T2-MI</b> ${p.freq} ${p.pol}: ${t('scrambled PID')} ${f.pid} (${f.share}%) — ${t('a stored key fits it, scanning its channels next')}`);
+      } else scan.log.unshift(`<b>T2-MI?</b> ${p.freq} ${p.pol}: ${t('scrambled PID')} ${f.pid} (${f.share}%) — ${t('add its BISS key (T2-MI) in the BISS Manager to scan inside it')}`);
     }
     /* complete = PAT, SDT and every PMT read: only then may the old results of this transponder be replaced */
     (scan.done ||= []).push({ tp: p, ok: !!(m.locked && m.complete && (m.services || []).length), sids: (m.services || []).map(sv => sv.sid) });
@@ -460,8 +476,8 @@ if (NATIVE) (() => {
     const radio = f.type === 'radio';
     const words = f.name.replace(/[^\p{L}\p{N} ]/gu, '').trim().split(/\s+/);
     return { id: uid('ch'), lcn, name: f.name, provider: f.provider || '', code: words.slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'TV', num: '', kind: radio ? 'radio' : 'news',
-      q: qFromStream(f.svcType, f.video?.codec, radio), p1: '#3a4678', p2: '#1d2547', type: f.type, sat: sat.id, f: tp.freq, p: tp.pol, tp: 0,
-      vcodec: f.video?.codec || '', acodec: f.audio[0]?.codec || '', res: '', kbps: 0, sid: f.sid, tsid: f.tsid, vpid: f.video?.pid || 0, apid: f.audio[0]?.pid || 0,
+      q: radio ? 'R' : (qualityFromRes(f.vw, f.vh) || qFromStream(f.svcType, f.video?.codec, radio)), p1: '#3a4678', p2: '#1d2547', type: f.type, sat: sat.id, f: tp.freq, p: tp.pol, tp: 0,
+      vcodec: f.video?.codec || '', acodec: f.audio[0]?.codec || '', res: f.vw && f.vh ? `${f.vw} x ${f.vh}` : '', kbps: 0, sid: f.sid, tsid: f.tsid, vpid: f.video?.pid || 0, apid: f.audio[0]?.pid || 0,
       audio: f.audio.map(a => a.lang || a.codec), subs: f.subs.map(a => a.lang), fta: f.fta, caids: f.caids || [], fav: [], locked: false, hidden: false, onid: f.onid, svcType: f.svcType, txt: f.txt };
   }
   /* The key typed for the T2-MI PID becomes a BISS Manager key linked to the saved transponder. */
@@ -1131,8 +1147,11 @@ if (NATIVE) (() => {
       case 'videoInfo': {
         const c = curCh();
         if (c) {
+          /* a late answer from the channel before a zap must not label this one (the player says which SID it decoded) */
+          if (m.sid != null && (Number(m.sid) < 0 || (Number(c.sid) && Number(m.sid) !== Number(c.sid)))) break;   /* -1: a file or URL */
+          if (typeof E2 !== 'undefined' && E2.playing && S.view === 'enigma2') break;                              /* an Enigma2 channel, not this one */
           c.res = `${m.width} x ${m.height}`;
-          c.q = m.width >= 3000 ? '4K' : m.width >= 1200 ? 'HD' : 'SD';      /* the decoded picture is the final word */
+          c.q = qualityFromRes(m.width, m.height) || c.q;                     /* the decoded picture is the final word */
           save();
           if (S.view === 'live') { renderNow(); renderList(true); renderPlayer(); }
         }

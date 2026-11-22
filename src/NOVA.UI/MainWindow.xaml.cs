@@ -74,6 +74,7 @@ public partial class MainWindow : Window
     private static readonly string GpuOffFlag = Path.Combine(App.DataDir, "webview-gpu-off.flag");
     private const string WebView2DownloadUrl = "https://go.microsoft.com/fwlink/p/?LinkId=2124703";
     private WindowState _beforeFullscreen;
+    private Rect _beforeBounds = Rect.Empty;
     private bool _muted = true;
     private int _volume = 40;
 
@@ -206,7 +207,7 @@ public partial class MainWindow : Window
         }
         _player.SetPicture(_pic[0], _pic[1], _pic[2], _pic[3], _pic[4]);    // picture and audio channel chosen before LibVLC was ready
         _player.SetStereo(_stereo);
-        _player.VideoSizeKnown += (w, h) => Dispatcher.BeginInvoke(() => Post(new JsonObject { ["evt"] = "videoInfo", ["width"] = w, ["height"] = h }.ToJsonString()));
+        _player.VideoSizeKnown += (w, h, sid) => Dispatcher.BeginInvoke(() => Post(new JsonObject { ["evt"] = "videoInfo", ["width"] = w, ["height"] = h, ["sid"] = sid }.ToJsonString()));
         _player.AudioDelayApplied += ms => Dispatcher.BeginInvoke(() => Post(new JsonObject { ["evt"] = "audioDelay", ["ok"] = ms != null, ["ms"] = ms }.ToJsonString()));
         _player.StateChanged += st => Dispatcher.BeginInvoke(() => Post(new JsonObject { ["evt"] = "player", ["state"] = st }.ToJsonString()));
         // A black picture with sound means the GPU's hardware decoder failed. Switch to software decoding, remember
@@ -330,6 +331,9 @@ public partial class MainWindow : Window
             if ((string?)msg["to"] == "engine")
             {
                 msg.Remove("to");
+                string? openSrc = (string?)msg["source"];
+                bool plainOpen = string.IsNullOrEmpty(openSrc) || openSrc.Equals("bda", StringComparison.OrdinalIgnoreCase);
+                if (cmd == "open" && !_earlyDone && _earlyIndex >= 0 && !plainOpen) _earlyDone = true;   // another source: a real open
                 if (cmd == "open" && !_earlyDone && _earlyIndex >= 0)
                 {
                     _earlyDone = true;
@@ -974,11 +978,26 @@ public partial class MainWindow : Window
     {
         if (on == _fullscreen) return;
         _fullscreen = on;
-        if (on) _beforeFullscreen = WindowState;
+        if (on)
+        {
+            _beforeFullscreen = WindowState;
+            _beforeBounds = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;
+        }
         WindowState = WindowState.Normal;
         ResizeMode = on ? ResizeMode.NoResize : ResizeMode.CanResize;
         Topmost = on;
-        WindowState = on ? WindowState.Maximized : _beforeFullscreen;
+        var screen = on ? ScreenBounds.Of(this) : null;
+        if (screen is { } r)
+        {
+            // the whole monitor, taskbar included: the picture keeps its own shape with no side bars
+            Left = r.Left; Top = r.Top; Width = r.Width; Height = r.Height;
+        }
+        else if (on) WindowState = WindowState.Maximized;
+        else
+        {
+            if (!_beforeBounds.IsEmpty && _beforeBounds.Width > 100) { Left = _beforeBounds.Left; Top = _beforeBounds.Top; Width = _beforeBounds.Width; Height = _beforeBounds.Height; }
+            WindowState = _beforeFullscreen;
+        }
     }
 
     private static HttpClient CreateHttp()

@@ -81,6 +81,7 @@ function infobarData(ch = curCh()) {
     sLabel: 'S', qLabel: 'Q', btns: ibButtons(ch),
     e2: e2Data(ch, sat, tp, n, x, q, w, h, sg, audioLang, now),
     e2Next: t('NEXT'), e2Tuners: t('TUNERS'),
+    layout: 'enigma2',      /* every design is the receiver-skin layout; the design only changes colours and shape */
   };
 }
 /* The Enigma2-style bar (like the receiver skins): transponder line, now/next with minutes left and duration,
@@ -100,7 +101,7 @@ function e2Data(ch, sat, tp, n, x, q, w, h, sg, audioLang, now) {
     nowLeft: n ? `+${Math.max(0, Math.ceil((n.end - now) / 6e4))} ${t('Mins')}` : '', nextDur: x ? mins(x.end - x.start) : '',
     nowStart: n ? fmtTime(n.start) : '', nowEnd: n ? fmtTime(n.end) : '', nextStart: x ? fmtTime(x.start) : '', nextEnd: x ? fmtTime(x.end) : '',
     flags: [
-      { t: q || 'SD', on: !!q }, { t: w && h ? `${w}x${h}` : '—', on: !!(w && h), res: true }, { t: codec || '—', on: !!codec, wide: true },
+      { t: q === 'FHD' ? 'HD' : q || 'SD', on: !!q }, { t: w && h ? `${w}x${h}` : '—', on: !!(w && h), res: true }, { t: codec || '—', on: !!codec, wide: true },
       { t: 'DOLBY', on: dolby }, { t: w && h && aspectOf(w, h) ? aspectOf(w, h) : '16:9', on: !!(w && h) }, { t: 'TXT', on: !!ch.txt }, { t: 'SUB', on: !!ch.subs?.length }, { t: 'HBBTV', on: false },
     ],
     crypt: !ch.fta, ca: E2_CA.map(([l, a, b]) => ({ t: l, on: ids.some(id => id >= a && id <= b) })),
@@ -122,7 +123,7 @@ function enigma2HTML(d) {
       ${d.now ? `<div class="e2-now"><span class="ltr">${esc(e.nowStart)}</span><span class="e2-dash ltr">- ${esc(e.nowEnd)}</span><b dir="auto">${esc(d.now.title)}</b><span class="e2-left-min ltr">${esc(e.nowLeft)}</span></div>
         <div class="e2-prog"><i style="width:${d.now.pct}%"></i></div>` : `<div class="e2-now"><b>${esc(d.noEpg)}</b></div><div class="e2-prog"></div>`}
       <div class="e2-next"><span class="e2-lbl">${t('NEXT')}</span><span class="ltr e2-nt">${esc(e.nextStart)}</span><span class="ltr e2-nt">${e.nextEnd ? '- ' + esc(e.nextEnd) : ''}</span><span dir="auto" class="e2-ntitle">${esc(d.next?.title || '')}</span><span class="ltr e2-dur">${esc(e.nextDur)}</span></div>
-      <div class="e2-foot ltr"><span class="e2-ids">${esc(e.ids)}</span><span class="e2-aud">${esc(e.audioLine)}</span></div>
+      <div class="e2-foot ltr"><span class="e2-ids">${esc(e.ids)}</span>${(d.btns || []).length ? `<span class="e2-btns">${d.btns.map(b => `<button class="e2-btn ${b.on ? '' : 'off'} ${b.active ? 'active' : ''} ${b.state ? 'st-' + esc(b.state) : ''}" data-act="ib-act" data-v="${b.id}" aria-label="${esc(b.label)}" data-tip="${esc(b.label)}">${ic(b.id === 'wx' ? b.sym : IB_ICON[b.id] || 'info', b.id === 'fav' && b.active ? 'fill' : '')}</button>`).join('')}</span>` : ''}<span class="e2-aud">${esc(e.audioLine)}</span></div>
     </div>
     <div class="e2-right">
       <div class="e2-clock"><b class="ltr">${esc(d.time)}</b><span class="ltr">${esc(d.date)}</span><em class="${e.lock ? 'on' : 'off'}">${e.lock ? 'LOCK' : 'NO LOCK'}</em></div>
@@ -231,7 +232,8 @@ function ibRender() {
   el.classList.toggle('show', !!d);
   el.dataset.size = S.settings.osdSize || 'compact';
   el.dataset.style = S.settings.osdStyle || 'nova';
-  if (d) el.innerHTML = `<div class="ib s-${esc(d.style)}" dir="ltr">${d.style === 'enigma2' ? enigma2HTML(d) : infobarHTML(d)}</div>`;
+  /* every design draws the receiver-skin layout; v-<design> only changes the colours and the shape */
+  if (d) el.innerHTML = `<div class="ib s-enigma2 v-${esc(d.style)}" dir="ltr">${enigma2HTML(d)}</div>`;
 }
 /* Shows the bar for the chosen time (Settings, Info bar). Showing it again only ever makes the time longer,
    and it stays while the mouse is over it; it hides when the time is up and the mouse has left. */

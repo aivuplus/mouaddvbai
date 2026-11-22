@@ -311,9 +311,11 @@ internal sealed class OsdWindow : Window
 
     private void Apply(JsonObject d)
     {
-        if (Str(d, "style") == "enigma2")
+        if (Str(d, "layout") == "enigma2" || Str(d, "style") == "enigma2")
         {
-            _e2 ??= new Enigma2Bar(this);
+            // every design is the receiver-skin layout; the design only picks its colours and shape
+            string variant = Str(d, "style") is "nova" or "glass" or "classic" or "light" or "minimal" ? Str(d, "style") : "enigma2";
+            if (_e2 is null || _e2.Variant != variant) { _e2 = new Enigma2Bar(this, variant); _e2Active = false; }
             _e2.Apply(d);
             if (!_e2Active || _viewbox.Child != _e2.Root) { _viewbox.Child = _e2.Root; _e2Active = true; }
             _designH = Enigma2Bar.DesignH;
@@ -677,10 +679,16 @@ internal sealed class OsdWindow : Window
     private sealed class Enigma2Bar
     {
         public const double DesignH = 260, MinW = 1650;
-        private static readonly Brush Fg = Frozen(0xE8, 0xED, 0xF6), Muted = Frozen(0xA8, 0xB4, 0xC8), Cyan = Frozen(0x2A, 0xD4, 0xFF),
-            Yellow = Frozen(0xFF, 0xC9, 0x3C), Green = Frozen(0x2F, 0xDC, 0x9A), Orange = Frozen(0xFF, 0xB6, 0x48), Red = Frozen(0xC3, 0x20, 0x3A),
-            Dim = Frozen(0x55, 0x5E, 0x70), Tile = FrozenA(0x10, 0xFF, 0xFF, 0xFF), TileOn = FrozenA(0x22, 0xFF, 0xFF, 0xFF), Track = FrozenA(0x1C, 0xFF, 0xFF, 0xFF), Line = FrozenA(0x1C, 0xFF, 0xFF, 0xFF);
+        // Every design of the bar is this same receiver-skin layout; a design only changes colours and shape.
+        private readonly Brush Fg, Muted, Cyan, Yellow, Green, Orange, Red, Bad, Dim, Tile, TileOn, Track, Line, PanelBg, PanelEdge;
+        private readonly Thickness _edge;
+        private readonly CornerRadius _radius, _tileRadius;
+        private readonly Effect? _glow;
+        private readonly Palette _btnPal;
+        public string Variant { get; }
         private static readonly FontFamily Mono = new("Consolas, Cascadia Mono, Segoe UI");
+        private readonly StackPanel _btns = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 12, 0) };
+        private readonly Dictionary<string, OsdButton> _buttons = [];
 
         private readonly OsdWindow _o;
         public Grid Root { get; } = new() { Height = DesignH };
@@ -708,7 +716,7 @@ internal sealed class OsdWindow : Window
             return t;
         }
 
-        private static Grid Bar(ColumnDefinition done, ColumnDefinition rest, Brush fill, double height)
+        private Grid Bar(ColumnDefinition done, ColumnDefinition rest, Brush fill, double height)
         {
             var g = new Grid { Height = height, Background = Track, VerticalAlignment = VerticalAlignment.Center };
             done.Width = Star(0.001);
@@ -726,16 +734,70 @@ internal sealed class OsdWindow : Window
             rest.Width = Star(Math.Max(100 - p, 0.001));
         }
 
-        public Enigma2Bar(OsdWindow o)
+        private static Brush Grad(byte a1, byte r1, byte g1, byte b1, byte a2, byte r2, byte g2, byte b2)
+        {
+            var x = new LinearGradientBrush(Color.FromArgb(a1, r1, g1, b1), Color.FromArgb(a2, r2, g2, b2), 90);
+            x.Freeze();
+            return x;
+        }
+
+        public Enigma2Bar(OsdWindow o, string variant)
         {
             _o = o;
+            Variant = variant;
+            // the receiver-skin colours (the "enigma2" design), then each design's own colours and shape
+            Fg = Frozen(0xE8, 0xED, 0xF6); Muted = Frozen(0xA8, 0xB4, 0xC8); Cyan = Frozen(0x2A, 0xD4, 0xFF); Yellow = Frozen(0xFF, 0xC9, 0x3C);
+            Green = Frozen(0x2F, 0xDC, 0x9A); Orange = Frozen(0xFF, 0xB6, 0x48); Red = Frozen(0xC3, 0x20, 0x3A); Bad = Frozen(0xFF, 0x54, 0x68);
+            Dim = Frozen(0x55, 0x5E, 0x70); Tile = FrozenA(0x10, 0xFF, 0xFF, 0xFF); TileOn = FrozenA(0x22, 0xFF, 0xFF, 0xFF);
+            Track = FrozenA(0x1C, 0xFF, 0xFF, 0xFF); Line = FrozenA(0x1C, 0xFF, 0xFF, 0xFF);
+            PanelBg = Grad(0xF4, 0x0E, 0x16, 0x26, 0xF6, 0x06, 0x0A, 0x14); PanelEdge = FrozenA(0x30, 0xFF, 0xFF, 0xFF);
+            _edge = new Thickness(1.5); _radius = new CornerRadius(10); _tileRadius = new CornerRadius(6);
+            switch (variant)
+            {
+                case "nova":      // Neon: deep purple, violet glow, round
+                    PanelBg = Grad(0xF2, 0x1C, 0x0D, 0x38, 0xF6, 0x0B, 0x06, 0x1A); PanelEdge = Frozen(0xB0, 0x6C, 0xFF);
+                    Cyan = Frozen(0xD5, 0x8C, 0xFF); Yellow = Frozen(0xFF, 0x6B, 0xD6); Green = Frozen(0x5C, 0xF2, 0xC8); Muted = Frozen(0xB9, 0xA8, 0xD6);
+                    Orange = Frozen(0xFF, 0x9E, 0xE6); Tile = FrozenA(0x1A, 0xC0, 0x84, 0xFF); TileOn = FrozenA(0x38, 0xC0, 0x84, 0xFF);
+                    Track = FrozenA(0x26, 0xC0, 0x84, 0xFF); Line = FrozenA(0x30, 0xC0, 0x84, 0xFF);
+                    _edge = new Thickness(2.5); _radius = new CornerRadius(30); _tileRadius = new CornerRadius(14);
+                    _glow = new DropShadowEffect { Color = Color.FromRgb(0xA8, 0x55, 0xF7), BlurRadius = 28, ShadowDepth = 0, Opacity = 0.8 };
+                    break;
+                case "glass":     // Glass: see-through frosted blue, soft round
+                    PanelBg = Grad(0x70, 0xA8, 0xC4, 0xF0, 0x58, 0x4A, 0x66, 0xA8); PanelEdge = FrozenA(0xA0, 0xFF, 0xFF, 0xFF);
+                    Fg = Brushes.White; Muted = Frozen(0xE2, 0xEB, 0xFA); Cyan = Frozen(0xA6, 0xEC, 0xFF); Yellow = Frozen(0xFF, 0xE0, 0x8A);
+                    Green = Frozen(0x8C, 0xFF, 0xCB); Orange = Frozen(0xFF, 0xD3, 0x9A); Dim = FrozenA(0x80, 0xFF, 0xFF, 0xFF);
+                    Tile = FrozenA(0x26, 0xFF, 0xFF, 0xFF); TileOn = FrozenA(0x48, 0xFF, 0xFF, 0xFF); Track = FrozenA(0x30, 0xFF, 0xFF, 0xFF); Line = FrozenA(0x50, 0xFF, 0xFF, 0xFF);
+                    _edge = new Thickness(2); _radius = new CornerRadius(24); _tileRadius = new CornerRadius(12);
+                    break;
+                case "classic":   // Gold: black and gold, sharp corners
+                    PanelBg = Grad(0xF6, 0x16, 0x12, 0x0A, 0xF8, 0x05, 0x05, 0x05); PanelEdge = Frozen(0xD4, 0xA4, 0x29);
+                    Fg = Frozen(0xF7, 0xEE, 0xD6); Muted = Frozen(0xBF, 0xAE, 0x85); Cyan = Frozen(0xF5, 0xC4, 0x51); Yellow = Frozen(0xFF, 0xD5, 0x6A);
+                    Green = Frozen(0xB8, 0xE0, 0x5A); Orange = Frozen(0xE0, 0xA8, 0x30); Dim = Frozen(0x5E, 0x54, 0x3C);
+                    Tile = FrozenA(0x1A, 0xF5, 0xC4, 0x51); TileOn = FrozenA(0x3A, 0xF5, 0xC4, 0x51); Track = FrozenA(0x2A, 0xF5, 0xC4, 0x51); Line = FrozenA(0x50, 0xD4, 0xA4, 0x29);
+                    _edge = new Thickness(2.5); _radius = new CornerRadius(4); _tileRadius = new CornerRadius(2);
+                    break;
+                case "light":     // Light: white and blue
+                    PanelBg = Grad(0xF8, 0xFF, 0xFF, 0xFF, 0xF8, 0xE6, 0xEE, 0xFA); PanelEdge = Frozen(0x25, 0x63, 0xEB);
+                    Fg = Frozen(0x0F, 0x1B, 0x33); Muted = Frozen(0x4A, 0x5B, 0x78); Cyan = Frozen(0x1D, 0x4E, 0xD8); Yellow = Frozen(0xD9, 0x77, 0x06);
+                    Green = Frozen(0x05, 0x96, 0x69); Orange = Frozen(0xB4, 0x53, 0x09); Red = Frozen(0xDC, 0x26, 0x26); Bad = Frozen(0xDC, 0x26, 0x26); Dim = Frozen(0xA4, 0xAF, 0xC2);
+                    Tile = FrozenA(0x10, 0x0F, 0x1B, 0x33); TileOn = FrozenA(0x24, 0x1D, 0x4E, 0xD8); Track = FrozenA(0x1E, 0x0F, 0x1B, 0x33); Line = FrozenA(0x2A, 0x0F, 0x1B, 0x33);
+                    _edge = new Thickness(2, 2, 2, 6); _radius = new CornerRadius(18); _tileRadius = new CornerRadius(8);
+                    break;
+                case "minimal":   // Slim: flat dark, square, an accent line on the left
+                    PanelBg = Grad(0xE8, 0x08, 0x0B, 0x14, 0xE8, 0x08, 0x0B, 0x14); PanelEdge = Frozen(0x22, 0xC5, 0x5E);
+                    Cyan = Frozen(0x4A, 0xDE, 0x80); Green = Frozen(0x4A, 0xDE, 0x80);
+                    _edge = new Thickness(8, 0, 0, 0); _radius = new CornerRadius(0); _tileRadius = new CornerRadius(0);
+                    break;
+            }
+            _btnPal = new Palette { BtnFg = Fg, BtnIcon = Fg, BtnHover = TileOn };
             var panel = new Border
             {
                 Margin = new Thickness(10),
-                CornerRadius = new CornerRadius(10),
-                BorderThickness = new Thickness(1.5),
-                BorderBrush = FrozenA(0x30, 0xFF, 0xFF, 0xFF),
-                Background = new LinearGradientBrush(Color.FromArgb(0xF4, 0x0E, 0x16, 0x26), Color.FromArgb(0xF6, 0x06, 0x0A, 0x14), 90),
+                CornerRadius = _radius,
+                BorderThickness = _edge,
+                BorderBrush = PanelEdge,
+                Background = PanelBg,
+                Effect = _glow,
                 Padding = new Thickness(16, 12, 18, 12),
             };
             Root.Children.Add(panel);
@@ -749,14 +811,14 @@ internal sealed class OsdWindow : Window
             var left = new Grid { Margin = new Thickness(0, 0, 18, 0) };
             left.RowDefinitions.Add(new RowDefinition { Height = Star() });
             left.RowDefinitions.Add(new RowDefinition { Height = Px(62) });
-            var logoTile = new Border { Background = Tile, CornerRadius = new CornerRadius(6), Margin = new Thickness(0, 0, 0, 8) };
+            var logoTile = new Border { Background = Tile, CornerRadius = _tileRadius, Margin = new Thickness(0, 0, 0, 8) };
             var logoGrid = new Grid();
             logoGrid.Children.Add(T(_logoCode, 40, Fg, FontWeights.Bold));
             _logoCode.HorizontalAlignment = HorizontalAlignment.Center;
             logoGrid.Children.Add(_logo);
             logoTile.Child = logoGrid;
             left.Children.Add(At(logoTile, 0, 0));
-            var numTile = new Border { Background = Tile, CornerRadius = new CornerRadius(6), Child = T(_num, 34, Green, FontWeights.Bold, mono: true) };
+            var numTile = new Border { Background = Tile, CornerRadius = _tileRadius, Child = T(_num, 34, Green, FontWeights.Bold, mono: true) };
             _num.HorizontalAlignment = HorizontalAlignment.Center;
             left.Children.Add(At(numTile, 1, 0));
             g.Children.Add(At(left, 0, 0));
@@ -795,8 +857,10 @@ internal sealed class OsdWindow : Window
             var foot = new Grid();
             foot.ColumnDefinitions.Add(new ColumnDefinition { Width = Star() });
             foot.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            foot.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             foot.Children.Add(At(T(_ids, 24, Orange, FontWeights.Normal, mono: true), 0, 0));
-            foot.Children.Add(At(T(_audio, 24, Fg, FontWeights.Normal, mono: true), 0, 1));
+            foot.Children.Add(At(_btns, 0, 1));      // the bar's buttons (guide, favourite, IP audio, audio, subtitles...) as icons
+            foot.Children.Add(At(T(_audio, 24, Fg, FontWeights.Normal, mono: true), 0, 2));
             mid.Children.Add(foot);
             g.Children.Add(At(mid, 0, 1));
 
@@ -825,7 +889,7 @@ internal sealed class OsdWindow : Window
             {
                 _flags[i] = T(new TextBlock(), 18, Dim, FontWeights.Bold, mono: true);
                 _flags[i].HorizontalAlignment = HorizontalAlignment.Center;
-                _flagBoxes[i] = new Border { CornerRadius = new CornerRadius(3), Margin = new Thickness(2), Padding = new Thickness(4, 3, 4, 4), Background = Tile, Child = _flags[i] };
+                _flagBoxes[i] = new Border { CornerRadius = new CornerRadius(Math.Min(3, _tileRadius.TopLeft)), Margin = new Thickness(2), Padding = new Thickness(4, 3, 4, 4), Background = Tile, Child = _flags[i] };
                 flags.Children.Add(At(_flagBoxes[i], place[i][0], place[i][1], 1, place[i][2]));
             }
             rs.Children.Add(flags);
@@ -894,7 +958,7 @@ internal sealed class OsdWindow : Window
             _date.Text = Str(d, "date");
             bool locked = Bool(e, "lock");
             _lock.Text = locked ? "LOCK" : "NO LOCK";
-            _lock.Foreground = locked ? Green : Frozen(0xFF, 0x54, 0x68);
+            _lock.Foreground = locked ? Green : Bad;
             if (e?["flags"] is JsonArray flags)
                 for (int i = 0; i < 8 && i < flags.Count; i++)
                 {
@@ -907,6 +971,7 @@ internal sealed class OsdWindow : Window
             bool crypt = Bool(e, "crypt");
             _crypt.Text = crypt ? "CRYPT" : "FTA";
             _crypt.Foreground = crypt ? Brushes.White : Green;
+            _cryptBox.CornerRadius = new CornerRadius(Math.Min(3, _tileRadius.TopLeft));
             _cryptBox.Background = crypt ? Red : Tile;
             _ca.Children.Clear();
             if (e?["ca"] is JsonArray ca)
@@ -925,6 +990,20 @@ internal sealed class OsdWindow : Window
                     _tuners.Children.Add(T(new TextBlock { Text = Str(x, "t"), Margin = new Thickness(4, 0, 0, 0) }, 26, Bool(x, "on") ? Green : Dim, FontWeights.Bold, mono: true));
             _res.Text = Str(e, "res");
             SetLogo(d["picon"] as JsonObject);
+            SetButtons(d["btns"] as JsonArray);
+        }
+
+        private void SetButtons(JsonArray? list)
+        {
+            _btns.Children.Clear();
+            foreach (var b in list ?? new JsonArray())
+            {
+                string id = Str(b, "id");
+                if (id.Length == 0) continue;
+                if (!_buttons.TryGetValue(id, out var btn)) _buttons[id] = btn = new OsdButton(_o, id, () => _o.ActionRequested?.Invoke(id));
+                btn.Set(b, _btnPal, iconOnly: true, hideSub: true);
+                _btns.Children.Add(btn.Root);
+            }
         }
 
         private void SetLogo(JsonObject? p)

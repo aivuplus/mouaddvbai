@@ -784,7 +784,7 @@ table.tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size
 .ib-wrap[data-size="normal"] { font-size: clamp(5px, .5cqw, 13px); }
 .ib-wrap[data-size="large"] { font-size: clamp(5.6px, .58cqw, 15px); }
 .ib-wrap.show { opacity: 1; transform: none; }
-.ib-wrap.show .ib-btn { pointer-events: auto; }
+.ib-wrap.show .ib-btn, .ib-wrap.show .e2-btn { pointer-events: auto; }
 .ib { position: relative; display: grid; gap: .7em; padding: 1.2em 2em .9em 1.3em; border-radius: 2.6em; color: var(--ib-fg); background: var(--ib-bg); box-shadow: var(--ib-shadow); font-family: var(--font-display), var(--font-ar); text-shadow: var(--ib-ts, none);
   --ib-bg: linear-gradient(180deg, rgba(24, 14, 58, .95), rgba(8, 7, 24, .96)); --ib-edge: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 45%, #fff) 50%, var(--accent));
   --ib-shadow: 0 0 2.2em color-mix(in srgb, var(--accent) 55%, transparent), 0 .8em 2.6em rgba(0, 0, 0, .55);
@@ -1072,61 +1072,86 @@ html.ip-theater .ip-player-head { color: #fff; }
 tr.tp-skip td { opacity: .45; } tr.tp-skip td:last-child { opacity: 1; } tr.tp-skip td:first-child { text-decoration: line-through; }
 
 /* ---------- Info bar: Enigma2 style (like a receiver skin) ---------- */
-.ib.s-enigma2 { display: grid; grid-template-columns: 14em minmax(0, 1fr) 30em; gap: 1.4em; padding: 1.2em 1.6em; border-radius: .8em;
-  background: linear-gradient(180deg, rgba(14, 22, 38, .96), rgba(6, 10, 20, .97)); box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 1em 3em rgba(0, 0, 0, .55); color: #e8edf6; font-family: var(--font-body), var(--font-ar); }
+.ib.s-enigma2 { display: grid; grid-template-columns: 14em minmax(0, 1fr) 30em; gap: 1.4em; padding: 1.2em 1.6em; border-radius: var(--e2-r);
+  background: var(--e2-bg); box-shadow: var(--e2-shadow); border: var(--e2-border); color: var(--e2-fg); font-family: var(--font-body), var(--font-ar); }
 .ib.s-enigma2 .e2-left { display: grid; grid-template-rows: 1fr auto; gap: .8em; }
-.ib.s-enigma2 .e2-logo { display: grid; place-items: center; background: rgba(255, 255, 255, .05); border-radius: .5em; min-height: 9em; overflow: hidden; }
+.ib.s-enigma2 .e2-logo { display: grid; place-items: center; background: var(--e2-tile); border-radius: var(--e2-tr); min-height: 9em; overflow: hidden; }
 .ib.s-enigma2 .e2-logo img { max-width: 88%; max-height: 8em; object-fit: contain; }
 .ib.s-enigma2 .e2-logo .ib-mono { font-size: 2.6em; padding: .3em .6em; border-radius: .3em; }
-.ib.s-enigma2 .e2-num { text-align: center; padding: .7em 0; border-radius: .5em; background: rgba(255, 255, 255, .05); color: #2fdc9a; font: 700 2.2em var(--font-mono); letter-spacing: .1em; }
+.ib.s-enigma2 .e2-num { text-align: center; padding: .7em 0; border-radius: var(--e2-tr); background: var(--e2-tile); color: var(--e2-ok); font: 700 2.2em var(--font-mono); letter-spacing: .1em; }
 .ib.s-enigma2 .e2-mid { display: grid; align-content: start; gap: .55em; min-width: 0; }
 .ib.s-enigma2 .e2-row1 { display: flex; align-items: baseline; gap: 1em; }
 .ib.s-enigma2 .e2-name { font: 600 3.4em var(--font-display), var(--font-ar); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ib.s-enigma2 .e2-prov { margin-inline-start: auto; font-size: 1.7em; color: #dfe6f3; white-space: nowrap; }
-.ib.s-enigma2 .e2-tp { font: 500 1.75em var(--font-mono); color: #a8b4c8; white-space: pre; }
+.ib.s-enigma2 .e2-prov { margin-inline-start: auto; font-size: 1.7em; color: var(--e2-fg2); white-space: nowrap; }
+.ib.s-enigma2 .e2-tp { font: 500 1.75em var(--font-mono); color: var(--e2-mut); white-space: pre; }
 .ib.s-enigma2 .e2-now { display: flex; align-items: baseline; gap: .8em; font: 500 2em var(--font-mono); }
-.ib.s-enigma2 .e2-now .e2-dash { color: #a8b4c8; }
-.ib.s-enigma2 .e2-now b { font: 700 1.5em var(--font-display), var(--font-ar); color: #2ad4ff; margin-inline-start: .4em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ib.s-enigma2 .e2-left-min { margin-inline-start: auto; color: #ffc93c; font-weight: 700; white-space: nowrap; }
-.ib.s-enigma2 .e2-prog { height: .55em; background: rgba(255, 255, 255, .1); border-radius: .3em; overflow: hidden; }
-.ib.s-enigma2 .e2-prog i { display: block; height: 100%; background: #28d2ff; }
-.ib.s-enigma2 .e2-next { display: flex; align-items: baseline; gap: 1em; padding-top: .3em; font: 500 1.9em var(--font-mono); border-bottom: 1px solid rgba(255, 255, 255, .1); padding-bottom: .4em; }
-.ib.s-enigma2 .e2-lbl { font-size: .8em; color: #a8b4c8; letter-spacing: .08em; }
-.ib.s-enigma2 .e2-nt { color: #28d2ff; font-weight: 700; }
+.ib.s-enigma2 .e2-now .e2-dash { color: var(--e2-mut); }
+.ib.s-enigma2 .e2-now b { font: 700 1.5em var(--font-display), var(--font-ar); color: var(--e2-acc); margin-inline-start: .4em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ib.s-enigma2 .e2-left-min { margin-inline-start: auto; color: var(--e2-acc2); font-weight: 700; white-space: nowrap; }
+.ib.s-enigma2 .e2-prog { height: .55em; background: var(--e2-line); border-radius: .3em; overflow: hidden; }
+.ib.s-enigma2 .e2-prog i { display: block; height: 100%; background: var(--e2-acc); }
+.ib.s-enigma2 .e2-next { display: flex; align-items: baseline; gap: 1em; padding-top: .3em; font: 500 1.9em var(--font-mono); border-bottom: 1px solid var(--e2-line); padding-bottom: .4em; }
+.ib.s-enigma2 .e2-lbl { font-size: .8em; color: var(--e2-mut); letter-spacing: .08em; }
+.ib.s-enigma2 .e2-nt { color: var(--e2-acc); font-weight: 700; }
 .ib.s-enigma2 .e2-ntitle { font-family: var(--font-display), var(--font-ar); font-size: 1.15em; margin-inline-start: .6em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ib.s-enigma2 .e2-dur { margin-inline-start: auto; color: #a8b4c8; white-space: nowrap; }
-.ib.s-enigma2 .e2-foot { display: flex; gap: 1em; font: 500 1.6em var(--font-mono); color: #ffb648; }
-.ib.s-enigma2 .e2-aud { margin-inline-start: auto; color: #dfe6f3; }
-.ib.s-enigma2 .e2-right { display: grid; align-content: start; gap: .7em; border-inline-start: 1px solid rgba(255, 255, 255, .1); padding-inline-start: 1.4em; }
+.ib.s-enigma2 .e2-dur { margin-inline-start: auto; color: var(--e2-mut); white-space: nowrap; }
+.ib.s-enigma2 .e2-foot { display: flex; gap: 1em; font: 500 1.6em var(--font-mono); color: var(--e2-org); }
+.ib.s-enigma2 .e2-aud { margin-inline-start: auto; color: var(--e2-fg2); }
+.ib.s-enigma2 .e2-right { display: grid; align-content: start; gap: .7em; border-inline-start: 1px solid var(--e2-line); padding-inline-start: 1.4em; }
 .ib.s-enigma2 .e2-clock { display: grid; grid-template-columns: 1fr auto; align-items: end; }
 .ib.s-enigma2 .e2-clock b { grid-column: 1 / -1; justify-self: end; font: 500 3.6em var(--font-display); line-height: 1; }
-.ib.s-enigma2 .e2-clock span { font: 500 1.4em var(--font-mono); color: #a8b4c8; }
+.ib.s-enigma2 .e2-clock span { font: 500 1.4em var(--font-mono); color: var(--e2-mut); }
 .ib.s-enigma2 .e2-clock em { font: 700 1.4em var(--font-mono); font-style: normal; }
-.ib.s-enigma2 .e2-clock em.on { color: #2fdc9a; } .ib.s-enigma2 .e2-clock em.off { color: #ff5468; }
+.ib.s-enigma2 .e2-clock em.on { color: var(--e2-ok); } .ib.s-enigma2 .e2-clock em.off { color: var(--e2-bad); }
 .ib.s-enigma2 .e2-flags { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .4em; }
 .ib.s-enigma2 .e2-flag.res { grid-column: span 2; }
-.ib.s-enigma2 .e2-flag { padding: .35em .5em; border-radius: .3em; background: rgba(255, 255, 255, .06); color: rgba(255, 255, 255, .25); font: 700 1.3em var(--font-mono); text-align: center; white-space: nowrap; overflow: hidden; }
-.ib.s-enigma2 .e2-flag.on { color: #fff; background: rgba(255, 255, 255, .12); }
-.ib.s-enigma2 .e2-flag.wide { grid-column: span 2; color: #2ad4ff; background: none; }
-.ib.s-enigma2 .e2-flag.wide:not(.on) { color: rgba(255, 255, 255, .25); }
-.ib.s-enigma2 .e2-ca { display: flex; align-items: center; gap: .55em; font: 700 1.55em var(--font-mono); color: rgba(255, 255, 255, .85); }
-.ib.s-enigma2 .e2-ca > span:not(.e2-crypt) { color: rgba(255, 255, 255, .35); }
-.ib.s-enigma2 .e2-ca > span.on { color: #2fdc9a; }
-.ib.s-enigma2 .e2-crypt { padding: .15em .6em; border-radius: .25em; background: rgba(255, 255, 255, .08); color: #2fdc9a; margin-inline-end: .3em; }
-.ib.s-enigma2 .e2-crypt.on { background: #c3203a; color: #fff; }
+.ib.s-enigma2 .e2-flag { padding: .35em .5em; border-radius: .3em; background: var(--e2-tile); color: var(--e2-dim); font: 700 1.3em var(--font-mono); text-align: center; white-space: nowrap; overflow: hidden; }
+.ib.s-enigma2 .e2-flag.on { color: var(--e2-fg); background: var(--e2-tile-on); }
+.ib.s-enigma2 .e2-flag.wide { grid-column: span 2; color: var(--e2-acc); background: none; }
+.ib.s-enigma2 .e2-flag.wide:not(.on) { color: var(--e2-dim); }
+.ib.s-enigma2 .e2-ca { display: flex; align-items: center; gap: .55em; font: 700 1.55em var(--font-mono); color: var(--e2-fg); }
+.ib.s-enigma2 .e2-ca > span:not(.e2-crypt) { color: var(--e2-dim); }
+.ib.s-enigma2 .e2-ca > span.on { color: var(--e2-ok); }
+.ib.s-enigma2 .e2-crypt { padding: .15em .6em; border-radius: .25em; background: var(--e2-tile); color: var(--e2-ok); margin-inline-end: .3em; }
+.ib.s-enigma2 .e2-crypt.on { background: var(--e2-red); color: #fff; }
 .ib.s-enigma2 .e2-sig { display: grid; gap: .5em; }
 .ib.s-enigma2 .e2-sig > div { display: grid; grid-template-columns: 3.2em 4.2em 1fr; align-items: center; column-gap: .6em; font: 600 1.45em var(--font-mono); }
-.ib.s-enigma2 .e2-sig b { color: #2ad4ff; }
-.ib.s-enigma2 .e2-db { color: #a8b4c8; }
-.ib.s-enigma2 .e2-k { color: #a8b4c8; font: 600 1em var(--font-mono); }
-.ib.s-enigma2 .e2-bar { grid-column: 1 / -1; height: .45em; background: rgba(255, 255, 255, .1); border-radius: .3em; overflow: hidden; }
-.ib.s-enigma2 .e2-bar i { display: block; height: 100%; background: #28d2ff; }
-.ib.s-enigma2 .e2-bar.agc i { background: #ffc93c; }
+.ib.s-enigma2 .e2-sig b { color: var(--e2-acc); }
+.ib.s-enigma2 .e2-db { color: var(--e2-mut); }
+.ib.s-enigma2 .e2-k { color: var(--e2-mut); font: 600 1em var(--font-mono); }
+.ib.s-enigma2 .e2-bar { grid-column: 1 / -1; height: .45em; background: var(--e2-line); border-radius: .3em; overflow: hidden; }
+.ib.s-enigma2 .e2-bar i { display: block; height: 100%; background: var(--e2-acc); }
+.ib.s-enigma2 .e2-bar.agc i { background: var(--e2-acc2); }
 .ib.s-enigma2 .e2-tun { display: grid; grid-template-columns: auto 1fr; justify-items: end; row-gap: .2em; font: 600 1.3em var(--font-mono); }
 .ib.s-enigma2 .e2-tun .e2-k { justify-self: start; }
-.ib.s-enigma2 .e2-tun i { font-style: normal; color: rgba(255, 255, 255, .3); margin-inline-start: .15em; font-size: 1.3em; }
-.ib.s-enigma2 .e2-tun i.on { color: #2fdc9a; }
-.ib.s-enigma2 .e2-tun small { grid-column: 1 / -1; color: #dfe6f3; font-size: 1.05em; }
+.ib.s-enigma2 .e2-tun i { font-style: normal; color: var(--e2-dim); margin-inline-start: .15em; font-size: 1.3em; }
+.ib.s-enigma2 .e2-tun i.on { color: var(--e2-ok); }
+.ib.s-enigma2 .e2-tun small { grid-column: 1 / -1; color: var(--e2-fg2); font-size: 1.05em; }
+
+.ib.s-enigma2 { --e2-bg: linear-gradient(180deg, rgba(14, 22, 38, .96), rgba(6, 10, 20, .97)); --e2-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 1em 3em rgba(0, 0, 0, .55); --e2-border: 0 solid transparent;
+  --e2-r: .8em; --e2-tr: .5em; --e2-fg: #e8edf6; --e2-fg2: #dfe6f3; --e2-mut: #a8b4c8; --e2-acc: #2ad4ff; --e2-acc2: #ffc93c; --e2-ok: #2fdc9a; --e2-bad: #ff5468; --e2-red: #c3203a; --e2-org: #ffb648;
+  --e2-tile: rgba(255, 255, 255, .06); --e2-tile-on: rgba(255, 255, 255, .12); --e2-line: rgba(255, 255, 255, .1); --e2-dim: rgba(255, 255, 255, .3); }
+/* the designs: same layout, own colours and shape */
+.ib.s-enigma2.v-nova { --e2-bg: linear-gradient(180deg, rgba(28, 13, 56, .95), rgba(11, 6, 26, .97)); --e2-shadow: 0 0 1.6em rgba(168, 85, 247, .65), 0 1em 3em rgba(0, 0, 0, .5); --e2-border: .2em solid #b06cff;
+  --e2-r: 2.4em; --e2-tr: 1em; --e2-mut: #b9a8d6; --e2-acc: #d58cff; --e2-acc2: #ff6bd6; --e2-ok: #5cf2c8; --e2-org: #ff9ee6; --e2-tile: rgba(192, 132, 255, .1); --e2-tile-on: rgba(192, 132, 255, .22); --e2-line: rgba(192, 132, 255, .19); }
+.ib.s-enigma2.v-glass { --e2-bg: linear-gradient(180deg, rgba(168, 196, 240, .44), rgba(74, 102, 168, .34)); --e2-shadow: 0 .8em 2.4em rgba(0, 0, 0, .35); --e2-border: .15em solid rgba(255, 255, 255, .62);
+  --e2-r: 1.9em; --e2-tr: .9em; --e2-fg: #fff; --e2-fg2: #fff; --e2-mut: #e2ebfa; --e2-acc: #a6ecff; --e2-acc2: #ffe08a; --e2-ok: #8cffcb; --e2-org: #ffd39a; --e2-tile: rgba(255, 255, 255, .15); --e2-tile-on: rgba(255, 255, 255, .28); --e2-line: rgba(255, 255, 255, .3); --e2-dim: rgba(255, 255, 255, .5);
+  backdrop-filter: blur(14px) saturate(1.3); }
+.ib.s-enigma2.v-classic { --e2-bg: linear-gradient(180deg, rgba(22, 18, 10, .97), rgba(5, 5, 5, .98)); --e2-shadow: 0 0 1.2em rgba(245, 196, 81, .25), 0 1em 3em rgba(0, 0, 0, .55); --e2-border: .2em solid #d4a429;
+  --e2-r: .3em; --e2-tr: .15em; --e2-fg: #f7eed6; --e2-fg2: #f7eed6; --e2-mut: #bfae85; --e2-acc: #f5c451; --e2-acc2: #ffd56a; --e2-ok: #b8e05a; --e2-org: #e0a830; --e2-tile: rgba(245, 196, 81, .1); --e2-tile-on: rgba(245, 196, 81, .23); --e2-line: rgba(212, 164, 41, .31); --e2-dim: rgba(190, 168, 110, .45); }
+.ib.s-enigma2.v-light { --e2-bg: linear-gradient(180deg, #ffffff, #e6eefa); --e2-shadow: 0 .8em 2.4em rgba(0, 0, 0, .35); --e2-border: .15em solid #2563eb; border-bottom-width: .5em;
+  --e2-r: 1.4em; --e2-tr: .6em; --e2-fg: #0f1b33; --e2-fg2: #0f1b33; --e2-mut: #4a5b78; --e2-acc: #1d4ed8; --e2-acc2: #d97706; --e2-ok: #059669; --e2-bad: #dc2626; --e2-red: #dc2626; --e2-org: #b45309;
+  --e2-tile: rgba(15, 27, 51, .06); --e2-tile-on: rgba(29, 78, 216, .14); --e2-line: rgba(15, 27, 51, .16); --e2-dim: rgba(15, 27, 51, .3); }
+.ib.s-enigma2.v-light .e2-crypt.on { color: #fff; }
+.ib.s-enigma2.v-minimal { --e2-bg: rgba(8, 11, 20, .91); --e2-shadow: 0 .6em 2em rgba(0, 0, 0, .5); --e2-border: 0 solid transparent; border-inline-start: .6em solid #22c55e;
+  --e2-r: 0; --e2-tr: 0; --e2-acc: #4ade80; --e2-ok: #4ade80; }
+.ib.s-enigma2::before { display: none; }
+.ib.s-enigma2 .e2-btns { display: inline-flex; gap: .2em; margin-inline: .6em; }
+.ib.s-enigma2 .e2-btn { display: grid; place-items: center; width: 1.9em; height: 1.9em; padding: 0; border: 0; border-radius: var(--e2-tr); background: transparent; color: var(--e2-fg); cursor: pointer; font-size: .9em; }
+.ib.s-enigma2 .e2-btn:hover { background: var(--e2-tile-on); }
+.ib.s-enigma2 .e2-btn.off { opacity: .45; }
+.ib.s-enigma2 .e2-btn.active { color: var(--e2-acc2); }
+.ib.s-enigma2 .e2-btn .i { width: 1.1em; height: 1.1em; }
 
 /* ---------- Enigma2 receivers ---------- */
 .e2-player .ip-stage { aspect-ratio: 16 / 9; min-height: 0; }
@@ -1142,6 +1167,13 @@ tr.tp-skip td { opacity: .45; } tr.tp-skip td:last-child { opacity: 1; } tr.tp-s
 .e2-remote .e2-k { min-height: 40px; justify-content: center; font-weight: 700; letter-spacing: .02em; }
 .e2-remote .e2-red { background: #d9343c; } .e2-remote .e2-green { background: #26a65b; }
 .e2-remote .e2-yellow { background: #e6b422; } .e2-remote .e2-blue { background: #2f6fd6; }
+/* full screen of the IPTV and Enigma2 pictures: the picture alone fills the screen (no title row taking height,
+   which made the picture narrower than the screen and left black bars on both sides) */
+html.ip-theater .ip-player { grid-template-rows: minmax(0, 1fr); }
+html.ip-theater .ip-player-head { display: none; }
+html.ip-theater .e2-player { position: fixed; inset: 0; z-index: 900; border-radius: 0; background: #000; display: flex; flex-direction: column; margin: 0; padding: 0; border: 0; }
+html.ip-theater .e2-player > .row { display: none; }
+html.ip-theater .e2-player .ip-stage { flex: 1; height: 100%; max-height: none; aspect-ratio: auto; border-radius: 0; }
 
 </style>
 <div class="backdrop" aria-hidden="true"></div>
@@ -1543,6 +1575,31 @@ Object.assign(AR, {
   'The screenshot could not be saved.': 'تعذّر حفظ لقطة الشاشة.',
   'The web interface uses HTTPS': 'واجهة الويب تستعمل HTTPS',
   'sent': 'أُرسل',
+  'scrambled PID': 'PID مشفّر',
+  'a stored key fits it, scanning its channels next': 'يوجد مفتاح محفوظ يناسبه، سيُبحث عن قنواته الآن',
+  'add its BISS key (T2-MI) in the BISS Manager to scan inside it': 'أضف مفتاح BISS الخاص به (T2-MI) في مدير BISS ليُبحث بداخله',
+  'Timers': 'المؤقتات',
+  'No channels in this list.': 'لا توجد قنوات في هذه القائمة.',
+  'Favourites': 'المفضلة',
+  'Providers': 'المزوّدون',
+  'Back': 'رجوع',
+  'Kernel': 'النواة',
+  'Chipset': 'المعالج',
+  'Memory': 'الذاكرة',
+  'Uptime': 'مدة التشغيل',
+  'Web interface': 'واجهة الويب',
+  'Driver date': 'تاريخ التعريف',
+  'Network': 'الشبكة',
+  'All details': 'كل التفاصيل',
+  'The receiver reported no settings.': 'لم يُرسل الجهاز أي إعدادات.',
+  'Search settings...': 'ابحث في الإعدادات...',
+  'All settings of the receiver, as it reports them. Change them on the receiver with the Remote control tab (MENU).': 'كل إعدادات الجهاز كما يرسلها. لتغييرها استعمل تبويب جهاز التحكم (MENU).',
+  'No timers on the receiver.': 'لا توجد مؤقتات على الجهاز.',
+  'No recordings on the receiver.': 'لا توجد تسجيلات على الجهاز.',
+  'Delete timer': 'حذف المؤقت',
+  'Timer deleted': 'حُذف المؤقت',
+  'Delete recording': 'حذف التسجيل',
+  'Recording deleted': 'حُذف التسجيل',
 });
 
 /* Arabic text for plugins and the smaller info bar. */
@@ -3503,7 +3560,7 @@ SCREENS.scan = () => {
         <label class="check"><input id="scan-radio" type="checkbox" data-chg="scan-opt" data-k="radio" ${scan.radio ? 'checked' : ''}>${t('Radio channels')}</label>
         <label class="check"><input id="scan-fta" type="checkbox" data-chg="scan-opt" data-k="fta" ${scan.fta ? 'checked' : ''}>${t('Free-to-air only')}</label>
         ${scan.mode === 'manual' ? '' : `<label class="check"><input id="scan-net" type="checkbox" data-chg="scan-opt" data-k="net" ${scan.net ? 'checked' : ''}>${t('Read network table (NIT) for new transponders')}</label>`}
-        ${NATIVE ? `<label class="check"><input id="scan-t2auto" type="checkbox" data-chg="scan-opt" data-k="t2auto" ${S.settings.scanT2auto ? 'checked' : ''}>${t('Look inside T2-MI feeds (finds the channels carried in T2-MI)')}</label>
+        ${NATIVE ? `<label class="check"><input id="scan-t2auto" type="checkbox" data-chg="scan-opt" data-k="t2auto" ${S.settings.scanT2auto !== false ? 'checked' : ''}>${t('Look inside T2-MI feeds (finds the channels carried in T2-MI)')}</label>
         ${selectF('Scan speed', 'scanspeed', [['fast', 'Fast (gives up dead transponders sooner)'], ['careful', 'Careful (weak signals, slow-locking cards)']], S.settings.scanSpeed || 'fast', 'data-chg="scan-opt" data-k="scanspeed"')}` : ''}
         </fieldset>${devNote}</section>
       <section class="card pane"><div class="card-head">${ic('signal')}<h2>${t('Progress')}</h2><span class="sp"></span><span class="sub ltr">${scan.tps.length ? Math.min(scan.i, scan.tps.length) + ' / ' + scan.tps.length : ''}</span></div>
@@ -4460,6 +4517,13 @@ const serviceKey = (satId, onid, tsid, sid) => (hasDvbId(onid, tsid) ? `${satId}
 const channelKey = c => serviceKey(c.sat, c.onid, c.tsid, c.sid);
 
 /* Technical fields a scan may refresh. Name, number, favorites, lock, hide, logo and audio delay belong to the user. */
+/* HD/SD/4K from a real picture size (anamorphic 1440x1080 and 960x1080 are HD); '' when unknown. */
+function qualityFromRes(w, h) {
+  if (typeof w === 'string') { const m = w.split(/\s*[x\u00d7]\s*/).map(Number); w = m[0]; h = m[1]; }
+  w = Number(w) || 0; h = Number(h) || 0;
+  if (!w || !h) return '';
+  return w >= 3000 || h >= 2000 ? '4K' : w >= 1200 || h >= 700 ? 'HD' : 'SD';
+}
 const SCAN_FIELDS = ['provider', 'tsid', 'onid', 'svcType', 'txt', 'fta', 'vcodec', 'acodec', 'vpid', 'apid', 'audio', 'subs', 'type', 'q', 'caids'];
 
 /**
@@ -4515,6 +4579,9 @@ function mergeScan(o) {
       const keep = candidates[0];                        /* the oldest record keeps its id and number; copies fold into it */
       const fresh = o.build(f, sat, tp, keep.lcn);
       for (const field of SCAN_FIELDS) if (fresh[field] !== undefined) keep[field] = fresh[field];
+      /* the size read in this scan, or the one confirmed by watching it, decides HD/SD - not the declared service type */
+      if (fresh.res) keep.res = fresh.res;
+      else if (keep.res && keep.type !== 'radio') keep.q = qualityFromRes(keep.res) || keep.q;
       if (!keep.renamed) keep.name = fresh.name;
       keep.f = tp.freq; keep.p = tp.pol;
       if (streamKey(tp)) keep.sk = streamKey(tp); else delete keep.sk;
@@ -4575,7 +4642,7 @@ function dedupeChannels(list) {
   return { channels: out, removedIds, duplicates: removedIds.length };
 }
 
-if (typeof module !== 'undefined') module.exports = { mergeScan, dedupeChannels, serviceKey, channelKey, sameFreq, streamKey };
+if (typeof module !== 'undefined') module.exports = { mergeScan, dedupeChannels, serviceKey, channelKey, sameFreq, streamKey, qualityFromRes };
 
 /* Transponder lists in the ".ini" format used by many Windows DVB programs (ProgDVB, DVB Dream, TSReader and others):
      [SATTYPE]  1=<orbital position in tenths of a degree; west is written as 3600 minus the position>  2=<name>
@@ -5528,9 +5595,11 @@ if (NATIVE) (() => {
     /* Fast (default): poll every 60 ms, give up a dead transponder after 1.8 s (1 s when the card reports no carrier
        and no quality at all), stop waiting for a missing PMT 1.5 s after the PAT and names. Careful: the old timings. */
     const fast = (S.settings.scanSpeed || 'fast') !== 'careful';
-    const timing = fast ? { timeoutMs: 7000, lockMs: 1800, psiSettleMs: 1500, pollMs: 60, noCarrierMs: 1000 } : { timeoutMs: 9000, lockMs: 3000, psiSettleMs: 3500, pollMs: 150, noCarrierMs: 0 };
+    /* videoMs: a short moment more for clear video headers, so HD/SD comes from the real picture size */
+    const timing = fast ? { timeoutMs: 7000, lockMs: 1800, psiSettleMs: 1500, pollMs: 60, noCarrierMs: 1000, videoMs: 700 } : { timeoutMs: 9000, lockMs: 3000, psiSettleMs: 3500, pollMs: 150, noCarrierMs: 0, videoMs: 1600 };
     const tp = scan.tps[scan.i];
-    engine('scan', { id: scan.i, ...timing, nit: wantNit, detectT2mi: !!S.settings.scanT2auto && !tp.t2mi, tune: scanTune(satById(scan.sat), tp) });
+    /* T2-MI detection is on unless switched off in the scan options (it also finds BISS-scrambled T2-MI like Abertis) */
+    engine('scan', { id: scan.i, ...timing, nit: wantNit, detectT2mi: S.settings.scanT2auto !== false && !tp.t2mi, tune: scanTune(satById(scan.sat), tp) });
   }
   function onScanResult(m) {
     const p = scan.tps[scan.i];
@@ -5541,7 +5610,7 @@ if (NATIVE) (() => {
       const radio = sv.serviceType === 2 || sv.serviceType === 0x0A || (!video && audio.length > 0);
       if (!video && !audio.length) return;
       if ((radio && !scan.radio) || (!radio && !scan.tv) || (scan.fta && !sv.freeToAir)) return;
-      scan.found.push({ name: sv.name || `Service ${sv.sid}`, provider: sv.provider, type: radio ? 'radio' : 'tv', fta: sv.freeToAir, caids: Array.isArray(sv.caSystems) ? sv.caSystems : [], tp: p, sid: sv.sid, tsid: sv.tsid, onid: sv.onid || m.onid || 0, svcType: sv.serviceType, video, audio, subs: sv.streams.filter(x => x.kind === 'subtitle'), txt: sv.streams.some(x => x.kind === 'teletext') });
+      scan.found.push({ name: sv.name || `Service ${sv.sid}`, provider: sv.provider, type: radio ? 'radio' : 'tv', fta: sv.freeToAir, caids: Array.isArray(sv.caSystems) ? sv.caSystems : [], tp: p, sid: sv.sid, tsid: sv.tsid, onid: sv.onid || m.onid || 0, svcType: sv.serviceType, vw: Number(sv.videoWidth) || 0, vh: Number(sv.videoHeight) || 0, video, audio, subs: sv.streams.filter(x => x.kind === 'subtitle'), txt: sv.streams.some(x => x.kind === 'teletext') });
       added++;
     });
     /* T2-MI found inside this transponder (Look inside T2-MI feeds): its inner channels are scanned next,
@@ -5555,6 +5624,20 @@ if (NATIVE) (() => {
         scan.tps.splice(scan.i + 1 + k, 0, inner);
         scan.log.unshift(`<b>T2-MI</b> ${p.freq} ${p.pol}: PID ${f.pid}${plp >= 0 && plps.length > 1 ? ` PLP ${plp}` : ''} — ${t('scanning its channels next')}`);
       });
+    }
+    /* A scrambled PID that carries most of the transponder (BISS-scrambled T2-MI, e.g. Abertis): scanned inside
+       only when a stored T2-MI key fits it - the key file's PID, a key linked to this transponder, or one saved by a
+       manual T2-MI scan. Without a key nothing is added (it cannot be read), the log says so. */
+    for (const f of m.t2miCandidates || []) {
+      const sat = satById(scan.sat);
+      if (scan.tps.some(x => x.t2mi && x.pol === p.pol && Math.abs(x.freq - p.freq) <= 3 && Number(x.t2miPid) === f.pid)) continue;
+      const inner = { ...p, id: uid('tp'), t2mi: true, t2miPid: f.pid };
+      delete inner.plp;
+      const k = typeof bissForT2mi === 'function' ? bissForT2mi(S.biss, inner, sat, knownIds(S.channels, S.sats)) : { key: null };
+      if (k.key) {
+        scan.tps.splice(scan.i + 1, 0, inner);
+        scan.log.unshift(`<b>T2-MI</b> ${p.freq} ${p.pol}: ${t('scrambled PID')} ${f.pid} (${f.share}%) — ${t('a stored key fits it, scanning its channels next')}`);
+      } else scan.log.unshift(`<b>T2-MI?</b> ${p.freq} ${p.pol}: ${t('scrambled PID')} ${f.pid} (${f.share}%) — ${t('add its BISS key (T2-MI) in the BISS Manager to scan inside it')}`);
     }
     /* complete = PAT, SDT and every PMT read: only then may the old results of this transponder be replaced */
     (scan.done ||= []).push({ tp: p, ok: !!(m.locked && m.complete && (m.services || []).length), sids: (m.services || []).map(sv => sv.sid) });
@@ -5647,8 +5730,8 @@ if (NATIVE) (() => {
     const radio = f.type === 'radio';
     const words = f.name.replace(/[^\p{L}\p{N} ]/gu, '').trim().split(/\s+/);
     return { id: uid('ch'), lcn, name: f.name, provider: f.provider || '', code: words.slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'TV', num: '', kind: radio ? 'radio' : 'news',
-      q: qFromStream(f.svcType, f.video?.codec, radio), p1: '#3a4678', p2: '#1d2547', type: f.type, sat: sat.id, f: tp.freq, p: tp.pol, tp: 0,
-      vcodec: f.video?.codec || '', acodec: f.audio[0]?.codec || '', res: '', kbps: 0, sid: f.sid, tsid: f.tsid, vpid: f.video?.pid || 0, apid: f.audio[0]?.pid || 0,
+      q: radio ? 'R' : (qualityFromRes(f.vw, f.vh) || qFromStream(f.svcType, f.video?.codec, radio)), p1: '#3a4678', p2: '#1d2547', type: f.type, sat: sat.id, f: tp.freq, p: tp.pol, tp: 0,
+      vcodec: f.video?.codec || '', acodec: f.audio[0]?.codec || '', res: f.vw && f.vh ? `${f.vw} x ${f.vh}` : '', kbps: 0, sid: f.sid, tsid: f.tsid, vpid: f.video?.pid || 0, apid: f.audio[0]?.pid || 0,
       audio: f.audio.map(a => a.lang || a.codec), subs: f.subs.map(a => a.lang), fta: f.fta, caids: f.caids || [], fav: [], locked: false, hidden: false, onid: f.onid, svcType: f.svcType, txt: f.txt };
   }
   /* The key typed for the T2-MI PID becomes a BISS Manager key linked to the saved transponder. */
@@ -6318,8 +6401,11 @@ if (NATIVE) (() => {
       case 'videoInfo': {
         const c = curCh();
         if (c) {
+          /* a late answer from the channel before a zap must not label this one (the player says which SID it decoded) */
+          if (m.sid != null && (Number(m.sid) < 0 || (Number(c.sid) && Number(m.sid) !== Number(c.sid)))) break;   /* -1: a file or URL */
+          if (typeof E2 !== 'undefined' && E2.playing && S.view === 'enigma2') break;                              /* an Enigma2 channel, not this one */
           c.res = `${m.width} x ${m.height}`;
-          c.q = m.width >= 3000 ? '4K' : m.width >= 1200 ? 'HD' : 'SD';      /* the decoded picture is the final word */
+          c.q = qualityFromRes(m.width, m.height) || c.q;                     /* the decoded picture is the final word */
           save();
           if (S.view === 'live') { renderNow(); renderList(true); renderPlayer(); }
         }
@@ -7035,7 +7121,16 @@ Object.assign(ICONS, {
 });
 const e2Post = o => window.chrome?.webview?.postMessage(o);
 const e2Engine = (cmd, data = {}) => e2Post({ to: 'engine', cmd, ...data });
-const E2 = { info: null, infoFor: '', bouquets: [], services: [], loading: '', err: '', playing: null, pending: null, borrowed: false, current: null, signal: null, grab: '', tab: 'channels', q: '' };
+const E2 = { info: null, infoFor: '', bouquets: [], services: [], loading: '', err: '', playing: null, pending: null, borrowed: false, current: null, signal: null, grab: '', tab: 'channels', q: '',
+  src: 'fav', stype: 'tv', stack: [], epg: {}, settings: null, setQ: '', timers: null, movies: null };
+/* The receiver's own lists, as its channel list shows them: favourites (bouquets), all channels, by satellite, by provider */
+const E2_FILTER = { tv: '(type == 1) || (type == 17) || (type == 22) || (type == 25) || (type == 31) || (type == 134) || (type == 195)', radio: '(type == 2) || (type == 10)' };
+function e2RootRef(src, stype) {
+  const f = E2_FILTER[stype] || E2_FILTER.tv, head = `1:7:${stype === 'radio' ? 2 : 1}:0:0:0:0:0:0:0:`;
+  return src === 'sat' ? `${head}${f} FROM SATELLITES ORDER BY satellitePosition` : src === 'prov' ? `${head}${f} FROM PROVIDERS ORDER BY name` : `${head}${f} ORDER BY name`;
+}
+/* a list entry that opens another list (a satellite, a provider): flag "is directory" in the 2nd field */
+function e2IsDir(ref) { const p = String(ref || '').split(':'); return p.length > 2 && p[0] === '1' && (parseInt(p[1], 10) & 1) === 1; }
 const E2S = () => (S.e2 ||= { boxes: [], cur: '', bouquet: '' });
 
 /* the boxes; an address set in the old Tuner source panel becomes the first box */
@@ -7072,7 +7167,7 @@ function e2ParseServices(text) {
   try {
     const j = JSON.parse(text);
     return (j.services || []).filter(s => s && s.servicereference && !e2IsMarker(s.servicereference))
-      .map(s => ({ ref: s.servicereference, name: s.servicename || s.servicereference, iptv: !!e2StreamOf(s.servicereference) }));
+      .map(s => ({ ref: s.servicereference, name: s.servicename || s.servicereference, iptv: !!e2StreamOf(s.servicereference), dir: e2IsDir(s.servicereference) }));
   } catch (e) { return []; }
 }
 /* Enigma2 key codes (KEY_* of the Linux input layer, what OpenWebif's remote control expects) */
@@ -7096,24 +7191,85 @@ async function e2Connect() {
   if (!r.ok) { E2.loading = ''; E2.err = e2Err(r); e2Render(); return; }
   try { E2.info = JSON.parse(r.text).info || null; } catch (e) { E2.info = null; }
   E2.infoFor = b.id;
-  const rb = await e2Api('/api/bouquets');
+  E2.settings = null; E2.timers = null; E2.movies = null;
+  E2.loading = '';
+  await e2LoadList();
+  e2Status();
+}
+/* the list chosen above the channels: favourites (bouquets), all channels, satellites or providers, TV or radio */
+async function e2LoadList() {
+  E2.stack = []; E2.err = '';
+  if (E2.src !== 'fav') { await e2LoadServices(e2RootRef(E2.src, E2.stype)); return; }
+  E2.loading = 'services'; E2.services = []; e2Render();
+  const rb = await e2Api(`/api/bouquets?stype=${E2.stype}`);
   E2.bouquets = rb.ok ? e2ParseBouquets(rb.text) : [];
   E2.loading = '';
-  if (!E2.bouquets.length) E2.err = rb.ok ? t('The receiver has no bouquets.') : e2Err(rb);
+  if (!E2.bouquets.length) { E2.err = rb.ok ? t('The receiver has no bouquets.') : e2Err(rb); e2Render(); return; }
   const s = E2S();
   if (!E2.bouquets.some(x => x.ref === s.bouquet)) s.bouquet = E2.bouquets[0]?.ref || '';
   save();
   if (s.bouquet) await e2LoadBouquet(s.bouquet); else e2Render();
-  e2Status();
 }
-async function e2LoadBouquet(ref) {
-  E2S().bouquet = ref; save();
-  E2.loading = 'services'; E2.services = []; e2Render();
-  const r = await e2Api(`/api/getservices?sRef=${encodeURIComponent(ref)}`);
+async function e2LoadServices(ref) {
+  E2.loading = 'services'; E2.services = []; E2.epg = {}; e2Render();
+  const r = await e2Api(`/api/getservices?sRef=${encodeURIComponent(ref)}`, undefined, 30000);
   E2.loading = '';
   E2.services = r.ok ? e2ParseServices(r.text) : [];
   if (!r.ok) E2.err = e2Err(r);
   e2Render();
+  if (r.ok && E2.services.some(x => !x.dir)) e2LoadEpgNow(ref);
+}
+/* what is on now on every channel of the list (one request for the whole bouquet) */
+async function e2LoadEpgNow(ref) {
+  const r = await e2Api(`/api/epgnow?bRef=${encodeURIComponent(ref)}`, undefined, 20000);
+  if (!r.ok) return;
+  try {
+    const map = {};
+    for (const ev of JSON.parse(r.text).events || []) if (ev && ev.sref && ev.title) map[ev.sref] = ev.title;
+    E2.epg = map;
+    if (S.view === 'enigma2' && E2.tab === 'channels') e2Render();
+  } catch (e) { /* the receiver has no guide for this list */ }
+}
+function e2OpenDir(svc) { E2.stack.push({ ref: svc.ref, name: svc.name }); e2LoadServices(svc.ref); }
+function e2Back() {
+  E2.stack.pop();
+  const top = E2.stack[E2.stack.length - 1];
+  if (top) e2LoadServices(top.ref); else if (E2.src === 'fav') e2LoadBouquet(E2S().bouquet); else e2LoadServices(e2RootRef(E2.src, E2.stype));
+}
+async function e2LoadBouquet(ref) {
+  E2S().bouquet = ref; save();
+  E2.stack = [];
+  await e2LoadServices(ref);
+}
+/* the receiver's settings (read from it as they are), its timers and its recordings */
+async function e2LoadSettings() {
+  E2.settings = 'loading'; e2Render();
+  const r = await e2Api('/api/settings', undefined, 20000);
+  let list = [];
+  try { const j = JSON.parse(r.text || '{}'); list = (j.settings || []).filter(x => Array.isArray(x) && x[0]).map(x => [String(x[0]), String(x[1] ?? '')]); } catch (e) { list = []; }
+  E2.settings = r.ok ? list : { error: e2Err(r) };
+  e2Render();
+}
+async function e2LoadTimers() {
+  E2.timers = 'loading'; e2Render();
+  const r = await e2Api('/api/timerlist', undefined, 20000);
+  let list = [];
+  try { list = JSON.parse(r.text || '{}').timers || []; } catch (e) { list = []; }
+  E2.timers = r.ok ? list : { error: e2Err(r) };
+  e2Render();
+}
+async function e2LoadMovies() {
+  E2.movies = 'loading'; e2Render();
+  const r = await e2Api('/api/movielist', undefined, 30000);
+  let list = [];
+  try { list = JSON.parse(r.text || '{}').movies || []; } catch (e) { list = []; }
+  E2.movies = r.ok ? list : { error: e2Err(r) };
+  e2Render();
+}
+/* a recording on the receiver's disk, played over its web interface */
+function e2MovieUrl(b, file) {
+  const auth = b.user ? `${encodeURIComponent(b.user)}:${encodeURIComponent(b.pass || '')}@` : '';
+  return `${b.https ? 'https' : 'http'}://${auth}${b.host}:${Number(b.port) || 80}/file?file=${encodeURIComponent(file)}`;
 }
 /* what the receiver itself shows now, and its signal */
 async function e2Status() {
@@ -7171,11 +7327,11 @@ SCREENS.enigma2 = () => {
   if (!NATIVE) return `<div class="page">${head}<div class="note">${ic('alert')}<div>${t('Enigma2 receivers work only in the Windows app.')}</div></div></div>`;
   if (!boxes.length) return `<div class="page">${head}<div class="empty">${ic('tv')}<b>${t('No receiver yet')}</b><span>${t('Add your receiver with its address on the network (for example 192.168.1.20).')}</span><button class="btn primary" data-act="e2-add">${ic('plus')}${t('Add receiver')}</button></div></div>`;
   if (E2.infoFor !== b.id && !E2.loading && !E2.err) setTimeout(e2Connect, 0);
-  const tabs = [['channels', 'list', 'Channels'], ['remote', 'tune', 'Remote control'], ['box', 'info', 'Receiver']];
+  const tabs = [['channels', 'list', 'Channels'], ['remote', 'tune', 'Remote control'], ['box', 'info', 'Receiver'], ['settings', 'gear', 'Settings'], ['timers', 'clock', 'Timers'], ['movies', 'film', 'Recordings']];
   const boxBar = `<div class="row" style="flex-wrap:wrap;gap:6px">${boxes.map(x => `<button class="btn sm ${x.id === b.id ? 'primary' : ''}" data-act="e2-pick-box" data-v="${x.id}">${ic('tv')}${esc(x.name || x.host)}</button>`).join('')}
     <span class="sp"></span><button class="btn sm" data-act="e2-edit" data-v="${b.id}">${ic('edit')}${t('Edit')}</button><button class="btn sm" data-act="e2-connect">${ic('refresh')}${t('Reconnect')}</button></div>`;
   const tabBar = `<div class="seg" role="tablist">${tabs.map(([k, i, l]) => `<button data-act="e2-tab" data-v="${k}" aria-pressed="${E2.tab === k}">${ic(i)}${t(l)}</button>`).join('')}</div>`;
-  const body = E2.tab === 'remote' ? e2RemoteHTML() : E2.tab === 'box' ? e2BoxHTML(b) : e2ChannelsHTML();
+  const body = E2.tab === 'remote' ? e2RemoteHTML() : E2.tab === 'box' ? e2BoxHTML(b) : E2.tab === 'settings' ? e2SettingsHTML() : E2.tab === 'timers' ? e2TimersHTML() : E2.tab === 'movies' ? e2MoviesHTML() : e2ChannelsHTML();
   return `<div class="page">${head}<section class="card" style="padding:10px 12px;display:grid;gap:8px">${boxBar}
       ${E2.err ? `<div class="note bad">${ic('alert')}<div>${esc(E2.err)}</div></div>` : ''}${tabBar}</section>${body}</div>`;
 };
@@ -7188,13 +7344,22 @@ function e2ChannelsHTML() {
       <button class="icon-btn" data-act="e2-zap" data-v="1" ${E2.playing ? '' : 'disabled'} data-tip="${t('Next channel')}" aria-label="${t('Next channel')}">${ic('down')}</button>
       <button class="icon-btn" data-act="e2-zap-box" ${E2.playing && !E2.playing.iptv ? '' : 'disabled'} data-tip="${t('Show this channel on the receiver too')}" aria-label="${t('Show this channel on the receiver too')}">${ic('tv')}</button>
       <button class="icon-btn" data-act="e2-full" ${E2.playing ? '' : 'disabled'} data-tip="${t('Full screen')}" aria-label="${t('Full screen')}">${ic('expand')}</button></div></section>`;
+  const nowOf = x => E2.epg[x.ref] || E2.epg[x.ref.replace(/:$/, '')] || '';
   const rows = E2.loading === 'services' || E2.loading === 'connect'
     ? `<div class="empty"><div class="radar"></div><span>${t(E2.loading === 'connect' ? 'Connecting to the receiver…' : 'Loading channels…')}</span></div>`
-    : list.length ? `<div class="scroll" style="display:grid;gap:2px;max-height:62vh">${list.slice(0, 3000).map(x => `<button type="button" class="row nw e2-ch ${E2.playing?.ref === x.ref ? 'on' : ''}" data-act="e2-watch" data-v="${esc(x.ref)}" style="min-height:34px;text-align:start">${ic(x.iptv ? 'globe' : 'tv')}<span class="sp" dir="auto" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</span>${x.iptv ? `<span class="badge">IPTV</span>` : ''}</button>`).join('')}</div>`
-      : `<div class="empty">${ic('list')}<span>${t('No channels in this bouquet.')}</span></div>`;
+    : list.length ? `<div class="scroll" style="display:grid;gap:2px;max-height:58vh">${list.slice(0, 6000).map(x => x.dir
+        ? `<button type="button" class="row nw e2-ch" data-act="e2-open" data-v="${esc(x.ref)}" style="min-height:34px;text-align:start">${ic(E2.src === 'sat' ? 'sat' : 'folder')}<span class="sp" dir="auto" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</span>${ic('chev')}</button>`
+        : `<button type="button" class="row nw e2-ch ${E2.playing?.ref === x.ref ? 'on' : ''}" data-act="e2-watch" data-v="${esc(x.ref)}" style="min-height:34px;text-align:start">${ic(x.iptv ? 'globe' : E2.stype === 'radio' ? 'radio' : 'tv')}<span class="sp" style="min-width:0;display:grid"><span dir="auto" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</span>${nowOf(x) ? `<small class="muted" dir="auto" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nowOf(x))}</small>` : ''}</span>${x.iptv ? `<span class="badge">IPTV</span>` : ''}</button>`).join('')}</div>`
+      : `<div class="empty">${ic('list')}<span>${t('No channels in this list.')}</span></div>`;
+  const srcs = [['fav', 'star', 'Favourites'], ['all', 'list', 'All channels'], ['sat', 'sat', 'Satellites'], ['prov', 'tag', 'Providers']];
+  const srcBar = `<div class="seg" style="flex-wrap:wrap">${srcs.map(([k, i, l]) => `<button data-act="e2-src" data-v="${k}" aria-pressed="${E2.src === k}">${ic(i)}${t(l)}</button>`).join('')}</div>
+    <div class="row" style="gap:6px"><div class="seg">${[['tv', 'tv', 'TV'], ['radio', 'radio', 'Radio']].map(([k, i, l]) => `<button data-act="e2-stype" data-v="${k}" aria-pressed="${E2.stype === k}">${ic(i)}${t(l)}</button>`).join('')}</div>
+      <span class="sp"></span>${E2.stack.length ? `<button class="btn sm" data-act="e2-back">${ic('undo')}${t('Back')}</button>` : ''}</div>
+    ${E2.stack.length ? `<div class="hint" dir="auto">${E2.stack.map(x => esc(x.name)).join(' › ')}</div>` : ''}`;
   return `<div class="panes" style="grid-template-columns:minmax(0,1fr) 360px;align-items:start">${stage}
     <section class="card pane" style="padding:10px;display:grid;gap:8px">
-      ${E2.bouquets.length ? `<label class="field"><span>${t('Bouquet')}</span><select data-chg="e2-bouquet">${E2.bouquets.map(x => `<option value="${esc(x.ref)}" ${x.ref === s.bouquet ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : ''}
+      ${srcBar}
+      ${E2.src === 'fav' && E2.bouquets.length && !E2.stack.length ? `<label class="field"><span>${t('Bouquet')}</span><select data-chg="e2-bouquet">${E2.bouquets.map(x => `<option value="${esc(x.ref)}" ${x.ref === s.bouquet ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : ''}
       <label class="field"><span>${t('Search')}</span><input id="e2-q" value="${esc(E2.q)}" data-chg="e2-q" autocomplete="off"></label>${rows}</section></div>`;
 }
 function e2RemoteHTML() {
@@ -7215,10 +7380,16 @@ function e2BoxHTML(b) {
   const tuners = Array.isArray(i.tuners) ? i.tuners.map(x => `${x.name || ''} ${x.type || ''}`.trim()).join(', ') : '';
   const hdd = Array.isArray(i.hdd) ? i.hdd.map(x => `${x.model || ''} ${x.free || ''}/${x.capacity || ''}`.trim()).join(', ') : '';
   const row = (l, v) => v ? `<dt>${t(l)}</dt><dd dir="auto">${esc(String(v))}</dd>` : '';
+  const ifaces = Array.isArray(i.ifaces) ? i.ifaces.map(x => [x.name, x.ip, x.mac].filter(Boolean).join(' ')).join(', ') : '';
+  /* every other plain value the receiver reports, so nothing it tells is hidden */
+  const shown = new Set(['friendlyname', 'brand', 'model', 'imagedistro', 'imagever', 'enigmaver', 'kernelver', 'chipset', 'mem1', 'mem2', 'uptime', 'webifver', 'driverdate', 'tuners', 'hdd', 'ifaces']);
+  const extra = Object.entries(i).filter(([k, v]) => !shown.has(k) && v != null && v !== '' && (typeof v !== 'object')).map(([k, v]) => [k, String(v)]);
   return `<div class="panes" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start">
     <section class="card pane" style="padding:12px;display:grid;gap:10px"><div class="card-head">${ic('info')}<h2>${t('Receiver')}</h2></div>
       <dl class="kv">${row('Name', i.friendlyname || b.name)}${row('Model', [i.brand, i.model].filter(Boolean).join(' '))}${row('Image', [i.imagedistro, i.imagever].filter(Boolean).join(' '))}
-        ${row('Enigma2', i.enigmaver)}${row('Tuners', tuners)}${row('Hard disk', hdd)}${row('Address', `${b.host}:${b.port}`)}</dl>
+        ${row('Enigma2', i.enigmaver)}${row('Kernel', i.kernelver)}${row('Chipset', i.chipset)}${row('Memory', [i.mem1, i.mem2].filter(Boolean).join(' / '))}${row('Uptime', i.uptime)}
+        ${row('Web interface', i.webifver)}${row('Driver date', i.driverdate)}${row('Tuners', tuners)}${row('Hard disk', hdd)}${row('Network', ifaces)}${row('Address', `${b.host}:${b.port}`)}</dl>
+      ${extra.length ? `<details><summary>${t('All details')} (${extra.length})</summary><dl class="kv">${extra.map(([k, v]) => `<dt class="ltr">${esc(k)}</dt><dd dir="auto">${esc(v)}</dd>`).join('')}</dl></details>` : ''}
       <div class="card-head">${ic('signal')}<h2>${t('On the receiver now')}</h2><span class="sp"></span><button class="btn sm" data-act="e2-status">${ic('refresh')}${t('Refresh')}</button></div>
       <dl class="kv">${row('Channel', cur.name)}${row('Programme', now.title)}${row('SNR', sg.snr_db || (sg.snr != null ? `${sg.snr}%` : ''))}${row('AGC', sg.agc != null ? `${sg.agc}%` : '')}${row('BER', sg.ber)}</dl></section>
     <section class="card pane" style="padding:12px;display:grid;gap:10px"><div class="card-head">${ic('power')}<h2>${t('Power')}</h2></div>
@@ -7229,6 +7400,47 @@ function e2BoxHTML(b) {
       <div class="row" style="gap:6px"><label class="field sp" style="margin:0"><input id="e2-msg" dir="auto" maxlength="200" placeholder="${t('Text shown on the receiver screen')}" aria-label="${t('Message on the TV')}"></label><button class="btn sm primary" data-act="e2-msg">${t('Send')}</button></div>
       <div class="card-head">${ic('camera')}<h2>${t('Receiver screenshot')}</h2><span class="sp"></span><button class="btn sm" data-act="e2-grab">${ic('refresh')}${t('Take')}</button></div>
       ${E2.grab ? `<img src="${E2.grab}" alt="${t('Receiver screenshot')}" style="width:100%;border-radius:8px">` : `<p class="hint">${t('Shows what the receiver shows on its TV, picture and menus.')}</p>`}</section></div>`;
+}
+
+function e2Waiting(v, load, emptyText) {
+  if (v == null) { setTimeout(load, 0); return `<section class="card"><div class="empty"><div class="radar"></div><span>${t('Loading…')}</span></div></section>`; }
+  if (v === 'loading') return `<section class="card"><div class="empty"><div class="radar"></div><span>${t('Loading…')}</span></div></section>`;
+  if (v.error) return `<section class="card"><div class="note bad">${ic('alert')}<div>${esc(v.error)}</div></div></section>`;
+  if (!v.length) return `<section class="card"><div class="empty">${ic('list')}<span>${t(emptyText)}</span></div></section>`;
+  return '';
+}
+function e2SettingsHTML() {
+  const w = e2Waiting(E2.settings, e2LoadSettings, 'The receiver reported no settings.');
+  if (w) return w;
+  const q = E2.setQ.trim().toLowerCase();
+  const list = E2.settings.filter(([k, v]) => !q || k.toLowerCase().includes(q) || v.toLowerCase().includes(q));
+  return `<section class="card" style="padding:12px;display:grid;gap:10px">
+    <div class="row" style="gap:8px"><label class="search sp">${ic('search')}<input id="e2-setq" type="search" value="${esc(E2.setQ)}" data-chg="e2-setq" placeholder="${t('Search settings...')}" aria-label="${t('Search settings...')}"></label>
+      <span class="muted">${list.length} / ${E2.settings.length}</span><button class="btn sm" data-act="e2-settings-reload">${ic('refresh')}${t('Refresh')}</button></div>
+    <p class="hint">${t('All settings of the receiver, as it reports them. Change them on the receiver with the Remote control tab (MENU).')}</p>
+    <div class="scroll" style="max-height:62vh"><table class="tbl"><tbody>${list.slice(0, 4000).map(([k, v]) => `<tr><td class="ltr mono" style="word-break:break-all">${esc(k)}</td><td dir="auto" style="word-break:break-word">${esc(v)}</td></tr>`).join('')}</tbody></table></div></section>`;
+}
+const e2Time = sec => { const n = Number(sec); return n ? new Date(n * 1000).toLocaleString(locale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; };
+function e2TimersHTML() {
+  const w = e2Waiting(E2.timers, e2LoadTimers, 'No timers on the receiver.');
+  if (w) return w;
+  return `<section class="card" style="padding:12px;display:grid;gap:8px">
+    <div class="row"><b class="sp">${t('Timers')} (${E2.timers.length})</b><button class="btn sm" data-act="e2-timers-reload">${ic('refresh')}${t('Refresh')}</button></div>
+    <div class="scroll" style="display:grid;gap:4px;max-height:64vh">${E2.timers.map((x, i) => `<div class="row nw" style="gap:8px;padding:6px 8px;border-radius:8px;background:var(--surface-2)">
+      ${ic(x.disabled ? 'eyeoff' : 'clock')}<span class="sp" style="min-width:0;display:grid"><b dir="auto" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name || '')}</b>
+      <small class="muted" dir="auto">${esc(x.servicename || '')} · ${esc(e2Time(x.begin))} – ${esc(e2Time(x.end).split(' ').pop())}</small></span>
+      <button class="icon-btn" data-act="e2-timer-del" data-v="${i}" data-tip="${t('Delete')}" aria-label="${t('Delete')}">${ic('trash')}</button></div>`).join('')}</div></section>`;
+}
+function e2MoviesHTML() {
+  const w = e2Waiting(E2.movies, e2LoadMovies, 'No recordings on the receiver.');
+  if (w) return w;
+  return `<section class="card" style="padding:12px;display:grid;gap:8px">
+    <div class="row"><b class="sp">${t('Recordings')} (${E2.movies.length})</b><button class="btn sm" data-act="e2-movies-reload">${ic('refresh')}${t('Refresh')}</button></div>
+    <div class="scroll" style="display:grid;gap:4px;max-height:64vh">${E2.movies.map((x, i) => `<div class="row nw" style="gap:8px;padding:6px 8px;border-radius:8px;background:var(--surface-2)">
+      ${ic('film')}<span class="sp" style="min-width:0;display:grid"><b dir="auto" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.eventname || x.filename || '')}</b>
+      <small class="muted" dir="auto">${esc([x.servicename, x.begintime || e2Time(x.recordingtime), x.length, x.filesize_readable].filter(Boolean).join(' · '))}</small></span>
+      <button class="icon-btn" data-act="e2-movie-play" data-v="${i}" data-tip="${t('Watch')}" aria-label="${t('Watch')}">${ic('play')}</button>
+      <button class="icon-btn" data-act="e2-movie-del" data-v="${i}" data-tip="${t('Delete')}" aria-label="${t('Delete')}">${ic('trash')}</button></div>`).join('')}</div></section>`;
 }
 
 /* ---------- actions ---------- */
@@ -7256,10 +7468,33 @@ A['e2-edit'] = el => {
 };
 A['e2-save'] = el => e2Save(el.dataset.v);
 A['e2-del'] = el => { const s = E2S(); s.boxes = s.boxes.filter(x => x.id !== el.dataset.v); s.cur = s.boxes[0]?.id || ''; save(); closeModal(); E2.infoFor = ''; E2.err = ''; e2Render(); };
-A['e2-pick-box'] = el => { E2S().cur = el.dataset.v; save(); E2.infoFor = ''; E2.err = ''; E2.grab = ''; e2Render(); };
+A['e2-pick-box'] = el => { E2S().cur = el.dataset.v; save(); E2.infoFor = ''; E2.err = ''; E2.grab = ''; E2.settings = null; E2.timers = null; E2.movies = null; e2Render(); };
 A['e2-connect'] = () => { E2.err = ''; e2Connect(); };
 A['e2-tab'] = el => { E2.tab = el.dataset.v; if (E2.tab === 'box') e2Status(); e2Render(); };
 A['e2-watch'] = el => e2Watch(E2.services.find(s => s.ref === el.dataset.v));
+A['e2-open'] = el => { const d = E2.services.find(s => s.ref === el.dataset.v); if (d) e2OpenDir(d); };
+A['e2-back'] = () => e2Back();
+A['e2-src'] = el => { E2.src = el.dataset.v; E2.q = ''; e2LoadList(); };
+A['e2-stype'] = el => { E2.stype = el.dataset.v; E2.q = ''; e2LoadList(); };
+A['e2-settings-reload'] = () => e2LoadSettings();
+A['e2-timers-reload'] = () => e2LoadTimers();
+A['e2-movies-reload'] = () => e2LoadMovies();
+A['e2-timer-del'] = el => {
+  const x = Array.isArray(E2.timers) ? E2.timers[Number(el.dataset.v)] : null; if (!x) return;
+  confirmBox({ title: t('Delete timer'), msg: `${x.name || ''} (${x.servicename || ''})`, yes: t('Delete'), onYes: () => e2Api(`/api/timerdelete?sRef=${encodeURIComponent(x.serviceref)}&begin=${x.begin}&end=${x.end}`).then(r => { toast(r.ok ? t('Timer deleted') : e2Err(r), r.ok ? 'good' : 'warn'); e2LoadTimers(); }) });
+};
+A['e2-movie-play'] = el => {
+  const x = Array.isArray(E2.movies) ? E2.movies[Number(el.dataset.v)] : null, b = e2Box(); if (!x || !b) return;
+  E2.playing = { ref: x.serviceref || x.filename, name: x.eventname || x.filename, iptv: true };
+  E2.tab = 'channels'; e2Render();
+  e2Post({ cmd: 'playStream', url: e2MovieUrl(b, x.filename), opts: playOpts(null) });
+};
+A['e2-movie-del'] = el => {
+  const x = Array.isArray(E2.movies) ? E2.movies[Number(el.dataset.v)] : null; if (!x) return;
+  confirmBox({ title: t('Delete recording'), msg: x.eventname || x.filename, yes: t('Delete'), onYes: () => e2Api(`/api/moviedelete?sRef=${encodeURIComponent(x.serviceref)}`).then(r => { toast(r.ok ? t('Recording deleted') : e2Err(r), r.ok ? 'good' : 'warn'); e2LoadMovies(); }) });
+};
+let e2sT = 0;
+CHG['e2-setq'] = el => { E2.setQ = el.value; clearTimeout(e2sT); e2sT = setTimeout(() => { e2Render(); const i = document.getElementById('e2-setq'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 200); };
 A['e2-zap'] = el => e2Zap(Number(el.dataset.v) || 1);
 A['e2-zap-box'] = () => { if (E2.playing) e2Api(`/api/zap?sRef=${encodeURIComponent(E2.playing.ref)}`).then(r => toast(r.ok ? t('The receiver shows this channel now.') : e2Err(r), r.ok ? 'good' : 'warn')); };
 A['e2-full'] = () => e2Theater(!E2.theater);
@@ -7308,7 +7543,7 @@ if (NATIVE) window.chrome.webview.addEventListener('message', e => {
 SIDE.splice(SIDE.findIndex(x => x[0] === 'recordings'), 0, ['enigma2', 'tv', 'Enigma2 receivers']);
 VIEWS.push('enigma2');
 
-if (typeof module !== 'undefined') module.exports = { e2Sid, e2StreamOf, e2StreamUrl, e2ParseBouquets, e2ParseServices, e2IsMarker, E2_KEYS };
+if (typeof module !== 'undefined') module.exports = { e2Sid, e2StreamOf, e2StreamUrl, e2ParseBouquets, e2ParseServices, e2IsMarker, e2IsDir, e2RootRef, e2MovieUrl, E2_KEYS };
 
 /* Weather for a city the user chooses (Settings > Weather). Forecast from MET Norway, city search from
    OpenStreetMap Nominatim; both are asked by the Windows app (WeatherService), which keeps the last forecast so
@@ -7609,6 +7844,7 @@ function infobarData(ch = curCh()) {
     sLabel: 'S', qLabel: 'Q', btns: ibButtons(ch),
     e2: e2Data(ch, sat, tp, n, x, q, w, h, sg, audioLang, now),
     e2Next: t('NEXT'), e2Tuners: t('TUNERS'),
+    layout: 'enigma2',      /* every design is the receiver-skin layout; the design only changes colours and shape */
   };
 }
 /* The Enigma2-style bar (like the receiver skins): transponder line, now/next with minutes left and duration,
@@ -7628,7 +7864,7 @@ function e2Data(ch, sat, tp, n, x, q, w, h, sg, audioLang, now) {
     nowLeft: n ? `+${Math.max(0, Math.ceil((n.end - now) / 6e4))} ${t('Mins')}` : '', nextDur: x ? mins(x.end - x.start) : '',
     nowStart: n ? fmtTime(n.start) : '', nowEnd: n ? fmtTime(n.end) : '', nextStart: x ? fmtTime(x.start) : '', nextEnd: x ? fmtTime(x.end) : '',
     flags: [
-      { t: q || 'SD', on: !!q }, { t: w && h ? `${w}x${h}` : '—', on: !!(w && h), res: true }, { t: codec || '—', on: !!codec, wide: true },
+      { t: q === 'FHD' ? 'HD' : q || 'SD', on: !!q }, { t: w && h ? `${w}x${h}` : '—', on: !!(w && h), res: true }, { t: codec || '—', on: !!codec, wide: true },
       { t: 'DOLBY', on: dolby }, { t: w && h && aspectOf(w, h) ? aspectOf(w, h) : '16:9', on: !!(w && h) }, { t: 'TXT', on: !!ch.txt }, { t: 'SUB', on: !!ch.subs?.length }, { t: 'HBBTV', on: false },
     ],
     crypt: !ch.fta, ca: E2_CA.map(([l, a, b]) => ({ t: l, on: ids.some(id => id >= a && id <= b) })),
@@ -7650,7 +7886,7 @@ function enigma2HTML(d) {
       ${d.now ? `<div class="e2-now"><span class="ltr">${esc(e.nowStart)}</span><span class="e2-dash ltr">- ${esc(e.nowEnd)}</span><b dir="auto">${esc(d.now.title)}</b><span class="e2-left-min ltr">${esc(e.nowLeft)}</span></div>
         <div class="e2-prog"><i style="width:${d.now.pct}%"></i></div>` : `<div class="e2-now"><b>${esc(d.noEpg)}</b></div><div class="e2-prog"></div>`}
       <div class="e2-next"><span class="e2-lbl">${t('NEXT')}</span><span class="ltr e2-nt">${esc(e.nextStart)}</span><span class="ltr e2-nt">${e.nextEnd ? '- ' + esc(e.nextEnd) : ''}</span><span dir="auto" class="e2-ntitle">${esc(d.next?.title || '')}</span><span class="ltr e2-dur">${esc(e.nextDur)}</span></div>
-      <div class="e2-foot ltr"><span class="e2-ids">${esc(e.ids)}</span><span class="e2-aud">${esc(e.audioLine)}</span></div>
+      <div class="e2-foot ltr"><span class="e2-ids">${esc(e.ids)}</span>${(d.btns || []).length ? `<span class="e2-btns">${d.btns.map(b => `<button class="e2-btn ${b.on ? '' : 'off'} ${b.active ? 'active' : ''} ${b.state ? 'st-' + esc(b.state) : ''}" data-act="ib-act" data-v="${b.id}" aria-label="${esc(b.label)}" data-tip="${esc(b.label)}">${ic(b.id === 'wx' ? b.sym : IB_ICON[b.id] || 'info', b.id === 'fav' && b.active ? 'fill' : '')}</button>`).join('')}</span>` : ''}<span class="e2-aud">${esc(e.audioLine)}</span></div>
     </div>
     <div class="e2-right">
       <div class="e2-clock"><b class="ltr">${esc(d.time)}</b><span class="ltr">${esc(d.date)}</span><em class="${e.lock ? 'on' : 'off'}">${e.lock ? 'LOCK' : 'NO LOCK'}</em></div>
@@ -7759,7 +7995,8 @@ function ibRender() {
   el.classList.toggle('show', !!d);
   el.dataset.size = S.settings.osdSize || 'compact';
   el.dataset.style = S.settings.osdStyle || 'nova';
-  if (d) el.innerHTML = `<div class="ib s-${esc(d.style)}" dir="ltr">${d.style === 'enigma2' ? enigma2HTML(d) : infobarHTML(d)}</div>`;
+  /* every design draws the receiver-skin layout; v-<design> only changes the colours and the shape */
+  if (d) el.innerHTML = `<div class="ib s-enigma2 v-${esc(d.style)}" dir="ltr">${enigma2HTML(d)}</div>`;
 }
 /* Shows the bar for the chosen time (Settings, Info bar). Showing it again only ever makes the time longer,
    and it stays while the mouse is over it; it hides when the time is up and the mouse has left. */

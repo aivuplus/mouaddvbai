@@ -292,7 +292,7 @@ SCREENS.scan = () => {
         <label class="check"><input id="scan-radio" type="checkbox" data-chg="scan-opt" data-k="radio" ${scan.radio ? 'checked' : ''}>${t('Radio channels')}</label>
         <label class="check"><input id="scan-fta" type="checkbox" data-chg="scan-opt" data-k="fta" ${scan.fta ? 'checked' : ''}>${t('Free-to-air only')}</label>
         ${scan.mode === 'manual' ? '' : `<label class="check"><input id="scan-net" type="checkbox" data-chg="scan-opt" data-k="net" ${scan.net ? 'checked' : ''}>${t('Read network table (NIT) for new transponders')}</label>`}
-        ${NATIVE ? `<label class="check"><input id="scan-t2auto" type="checkbox" data-chg="scan-opt" data-k="t2auto" ${S.settings.scanT2auto ? 'checked' : ''}>${t('Look inside T2-MI feeds (finds the channels carried in T2-MI)')}</label>
+        ${NATIVE ? `<label class="check"><input id="scan-t2auto" type="checkbox" data-chg="scan-opt" data-k="t2auto" ${S.settings.scanT2auto !== false ? 'checked' : ''}>${t('Look inside T2-MI feeds (finds the channels carried in T2-MI)')}</label>
         ${selectF('Scan speed', 'scanspeed', [['fast', 'Fast (gives up dead transponders sooner)'], ['careful', 'Careful (weak signals, slow-locking cards)']], S.settings.scanSpeed || 'fast', 'data-chg="scan-opt" data-k="scanspeed"')}` : ''}
         </fieldset>${devNote}</section>
       <section class="card pane"><div class="card-head">${ic('signal')}<h2>${t('Progress')}</h2><span class="sp"></span><span class="sub ltr">${scan.tps.length ? Math.min(scan.i, scan.tps.length) + ' / ' + scan.tps.length : ''}</span></div>

@@ -1,7 +1,7 @@
 /* Rescan rules (design/src/scanmerge.js). Run: node tests/ui/scanmerge.test.cjs
    Test data only: invented frequencies and service ids, no real subscription or private address. */
 const path = require('path');
-const { mergeScan, dedupeChannels, streamKey } = require(path.join(__dirname, '..', '..', 'design', 'src', 'scanmerge.js'));
+const { mergeScan, dedupeChannels, streamKey, qualityFromRes } = require(path.join(__dirname, '..', '..', 'design', 'src', 'scanmerge.js'));
 let pass = 0; const fail = [];
 const ok = (c, n) => { if (c) pass++; else { fail.push(n); console.log('FAIL', n); } };
 
@@ -123,6 +123,21 @@ ok(b2.channels.length === 3000 && Date.now() - t0 < 3000, `3000 services merged 
   /* a complete scan of PLP 0 must not remove the channel of PLP 1 */
   const m3 = run(m2.channels, s15, [f15[0]], [{ tp: MS3, ok: true, sids: [1] }]);
   ok(m3.channels.length === 2 && m3.removed === 0, 'a complete scan of one stream keeps the channels of the other');
+}
+
+/* HD/SD from the picture size, and a rescan does not undo a size confirmed by watching */
+{
+  ok(qualityFromRes(1920, 1080) === 'HD' && qualityFromRes(1440, 1080) === 'HD' && qualityFromRes(960, 1080) === 'HD' && qualityFromRes(1280, 720) === 'HD', 'HD sizes, anamorphic included');
+  ok(qualityFromRes(720, 576) === 'SD' && qualityFromRes(544, 576) === 'SD' && qualityFromRes('720 x 576') === 'SD', 'SD sizes (also as "w x h" text)');
+  ok(qualityFromRes(3840, 2160) === '4K' && qualityFromRes(0, 0) === '' && qualityFromRes('') === '', '4K, and unknown stays empty');
+  const sat = { id: 's1', tps: [] };
+  const qb = (f, s2, tp, lcn) => ({ ...build(f, s2, tp, lcn), q: f.q || 'SD', res: f.res || '' });
+  const m1 = mergeScan({ channels: [], sat, found: [svc(TP1, 1, 'Wide')], scanned: [], build: qb, newId });
+  m1.channels[0].res = '1920 x 1080'; m1.channels[0].q = 'HD';                 /* confirmed by watching */
+  const m2 = mergeScan({ channels: m1.channels, sat, found: [svc(TP1, 1, 'Wide', { q: 'SD' })], scanned: [], build: qb, newId });
+  ok(m2.channels[0].q === 'HD', 'a rescan that only knows the declared service type keeps the HD seen when watching');
+  const m3 = mergeScan({ channels: m2.channels, sat, found: [svc(TP1, 1, 'Wide', { q: 'SD', res: '720 x 576' })], scanned: [], build: qb, newId });
+  ok(m3.channels[0].q === 'SD' && m3.channels[0].res === '720 x 576', 'a size read in the scan itself replaces the old one');
 }
 
 console.log(`\nPassed ${pass}, failed ${fail.length}`);

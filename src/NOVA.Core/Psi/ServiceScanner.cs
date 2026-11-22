@@ -13,7 +13,18 @@ public sealed class ServiceScanner
     private readonly Dictionary<int, HashSet<int>> _sdtSeen = [];
     private readonly HashSet<int> _nitSeen = [];
     private readonly Dictionary<(int, string), TransponderInfo> _transponders = [];
+    private readonly Dictionary<int, VideoProbe> _video = [];
     private bool _patDone, _sdtDone, _nitDone;
+
+    /// <summary>A clear video PID whose picture size is still being looked for.</summary>
+    private sealed class VideoProbe(int sid, string codec)
+    {
+        public readonly int Sid = sid;
+        public readonly string Codec = codec;
+        public readonly byte[] Buf = new byte[48 * 1024];
+        public int Len, Searched;
+        public bool Done;
+    }
     private int _tsid = -1, _onid = -1;
 
     public bool IsComplete => _patDone && _sdtDone && _pmtDone.Count >= _services.Count(s => s.Value.PmtPid > 0);
@@ -23,6 +34,8 @@ public sealed class ServiceScanner
     public int Onid => _onid;
     public IReadOnlyCollection<ServiceInfo> Services => _services.Values;
     public IReadOnlyCollection<TransponderInfo> Transponders => _transponders.Values;
+    /// <summary>Clear video streams whose picture size has not been read yet (the scan may wait a moment for them).</summary>
+    public int PendingVideo => _video.Values.Count(v => !v.Done);
 
     public void FeedPacket(byte[] p, int off)
     {
@@ -30,6 +43,30 @@ public sealed class ServiceScanner
         int pid = ((p[off + 1] & 0x1F) << 8) | p[off + 2];
         if (pid == PidPat || pid == PidSdt || pid == PidNit || _assemblers.ContainsKey(pid))
             Assembler(pid).Feed(p, off);
+        else if (_video.Count > 0 && _video.TryGetValue(pid, out var v) && !v.Done) FeedVideo(v, p, off);
+    }
+
+    /// <summary>Collects the clear payload of a video PID until its sequence header gives the picture size.</summary>
+    private void FeedVideo(VideoProbe v, byte[] p, int off)
+    {
+        if ((p[off + 3] & 0xC0) != 0) { v.Done = true; return; }        // scrambled: the size cannot be read here
+        int afc = (p[off + 3] >> 4) & 3;
+        if ((afc & 1) == 0) return;                                      // no payload
+        int start = off + 4;
+        if (afc == 3) start += 1 + p[off + 4];
+        int n = off + 188 - start;
+        if (n <= 0) return;
+        bool unitStart = (p[off + 1] & 0x40) != 0;
+        if (unitStart && v.Len > 0 && v.Len + n > v.Buf.Length) { v.Len = 0; v.Searched = 0; }
+        if (v.Len + n > v.Buf.Length) { v.Done = true; return; }         // no header in 48 KB: give up quietly
+        Buffer.BlockCopy(p, start, v.Buf, v.Len, n);
+        v.Len += n;
+        if (v.Len < 64 && !unitStart) return;
+        var (w, h) = VideoResolution.Find(v.Buf.AsSpan(v.Searched, v.Len - v.Searched), v.Codec);
+        v.Searched = Math.Max(0, v.Len - 320);                           // a header cut at the end is searched again next time
+        if (w <= 0) return;
+        v.Done = true;
+        if (_services.TryGetValue(v.Sid, out var svc)) { svc.VideoWidth = w; svc.VideoHeight = h; }
     }
 
     private SectionAssembler Assembler(int pid)
@@ -94,6 +131,8 @@ public sealed class ServiceScanner
             var st = Classify(type, s, i + 5, esInfo);
             st.Pid = pid;
             if (st.Kind.Length > 0) svc.Streams.Add(st);
+            if (st.Kind == "video" && st.Codec.Length > 0 && !_video.ContainsKey(pid) && svc.VideoWidth == 0)
+                _video[pid] = new VideoProbe(sid, st.Codec);
             i += 5 + esInfo;
         }
         _pmtDone.Add(sid);

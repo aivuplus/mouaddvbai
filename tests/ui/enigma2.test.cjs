@@ -22,5 +22,12 @@ ok(sv.length === 2 && sv[0].name === 'A' && sv[1].iptv === true, 'services parse
 ok(E.e2ParseBouquets('not json').length === 0 && E.e2ParseServices('<xml/>').length === 0, 'bad answers give empty lists');
 ok(E.E2_KEYS.ok === 352 && E.E2_KEYS[0] === 11 && E.E2_KEYS[1] === 2 && E.E2_KEYS.power === 116 && E.E2_KEYS.red === 398, 'remote key codes match Enigma2 (KEY_*)');
 
+/* the receiver's lists: all channels, satellites, providers; entries that open another list */
+ok(E.e2IsDir('1:7:1:0:0:0:0:0:0:0:(type == 1) FROM SATELLITES ORDER BY satellitePosition') && !E.e2IsDir('1:0:19:3EC:50DC:16E:A00000:0:0:0:') && !E.e2IsDir('1:64:1:0:0:0:0:0:0:0:'), 'a satellite/provider entry opens a list, a channel or a marker does not');
+ok(/FROM SATELLITES/.test(E.e2RootRef('sat', 'tv')) && /^1:7:1:/.test(E.e2RootRef('all', 'tv')) && /^1:7:2:.*type == 2/.test(E.e2RootRef('prov', 'radio')) && /FROM PROVIDERS/.test(E.e2RootRef('prov', 'radio')), 'root lists for all channels, satellites and providers, TV and radio');
+const dirs = E.e2ParseServices(JSON.stringify({ services: [{ servicename: 'Astra 19.2E', servicereference: '1:7:1:0:0:0:0:0:0:0:(type == 1) FROM SATELLITES WHERE satellitePosition == 192' }] }));
+ok(dirs.length === 1 && dirs[0].dir === true, 'a satellite in the list is marked as a folder');
+ok(E.e2MovieUrl({ host: '192.168.1.20', port: 80, user: 'root', pass: 'x y' }, '/media/hdd/movie/a b.ts') === 'http://root:x%20y@192.168.1.20:80/file?file=%2Fmedia%2Fhdd%2Fmovie%2Fa%20b.ts', 'a recording is played over the web interface, login and path escaped');
+
 console.log(`Passed ${pass}, failed ${fail.length}`);
 if (fail.length) process.exitCode = 1;

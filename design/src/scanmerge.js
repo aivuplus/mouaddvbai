@@ -24,6 +24,13 @@ const serviceKey = (satId, onid, tsid, sid) => (hasDvbId(onid, tsid) ? `${satId}
 const channelKey = c => serviceKey(c.sat, c.onid, c.tsid, c.sid);
 
 /* Technical fields a scan may refresh. Name, number, favorites, lock, hide, logo and audio delay belong to the user. */
+/* HD/SD/4K from a real picture size (anamorphic 1440x1080 and 960x1080 are HD); '' when unknown. */
+function qualityFromRes(w, h) {
+  if (typeof w === 'string') { const m = w.split(/\s*[x\u00d7]\s*/).map(Number); w = m[0]; h = m[1]; }
+  w = Number(w) || 0; h = Number(h) || 0;
+  if (!w || !h) return '';
+  return w >= 3000 || h >= 2000 ? '4K' : w >= 1200 || h >= 700 ? 'HD' : 'SD';
+}
 const SCAN_FIELDS = ['provider', 'tsid', 'onid', 'svcType', 'txt', 'fta', 'vcodec', 'acodec', 'vpid', 'apid', 'audio', 'subs', 'type', 'q', 'caids'];
 
 /**
@@ -79,6 +86,9 @@ function mergeScan(o) {
       const keep = candidates[0];                        /* the oldest record keeps its id and number; copies fold into it */
       const fresh = o.build(f, sat, tp, keep.lcn);
       for (const field of SCAN_FIELDS) if (fresh[field] !== undefined) keep[field] = fresh[field];
+      /* the size read in this scan, or the one confirmed by watching it, decides HD/SD - not the declared service type */
+      if (fresh.res) keep.res = fresh.res;
+      else if (keep.res && keep.type !== 'radio') keep.q = qualityFromRes(keep.res) || keep.q;
       if (!keep.renamed) keep.name = fresh.name;
       keep.f = tp.freq; keep.p = tp.pol;
       if (streamKey(tp)) keep.sk = streamKey(tp); else delete keep.sk;
@@ -139,4 +149,4 @@ function dedupeChannels(list) {
   return { channels: out, removedIds, duplicates: removedIds.length };
 }
 
-if (typeof module !== 'undefined') module.exports = { mergeScan, dedupeChannels, serviceKey, channelKey, sameFreq, streamKey };
+if (typeof module !== 'undefined') module.exports = { mergeScan, dedupeChannels, serviceKey, channelKey, sameFreq, streamKey, qualityFromRes };

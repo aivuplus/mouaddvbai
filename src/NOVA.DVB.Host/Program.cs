@@ -223,6 +223,9 @@ internal static class Program
     private static void Open(JsonObject c)
     {
         Close();
+        // a T2-MI demux (and its BISS key) left from the last tuned transponder must not swallow the new source's stream
+        _t2mi = null;
+        T2miKey.Clear();
         // Default source is BDA; an "open" with only "index" behaves exactly as before. "source" selects a
         // network source (currently networkts) and "url" carries its address. The rest of the engine is unchanged.
         var settings = new TunerConnectionSettings
@@ -434,6 +437,15 @@ internal static class Program
             // The NIT repeats less often than the PAT and SDT, so it gets a little more time.
             if (!wantNit || scanner.HasNit || now > completeAt + nitGraceMs) break;
         }
+        // videoMs: a short extra moment for the clear video streams to show their sequence header, so HD/SD comes
+        // from the real picture size and not from the declared service type. Off unless the caller asks for it.
+        int videoMs = Math.Clamp((int?)c["videoMs"] ?? 0, 0, 4000);
+        if (videoMs > 0 && scanner.HasPat)
+        {
+            long vEnd = Environment.TickCount64 + videoMs;
+            try { while (scanner.PendingVideo > 0 && Environment.TickCount64 < vEnd) Thread.Sleep(40); }
+            catch (InvalidOperationException) { }            // the capture thread added a PID meanwhile: go on
+        }
         _scanner = null;
         if (probe != null) _analyzer = null;
         var t2Found = new JsonArray();
@@ -444,6 +456,22 @@ internal static class Program
                 Log.Info($"Scan: T2-MI found on PID {f.Pid}, PLPs [{string.Join(",", f.Plps)}], {f.InnerPackets} inner TS packets");
             }
         var services = scanner.Services.Where(s => s.Name.Length > 0 || s.Streams.Count > 0).ToList();
+        // A BISS-scrambled T2-MI PID (Abertis feeds) cannot be recognised from its payload. What can be seen: one
+        // scrambled PID carrying a large share of the transponder that is no video or audio of any service. Reported
+        // as a candidate; the app scans inside it only when it holds a T2-MI key that fits this transponder.
+        var t2Cand = new JsonArray();
+        if (probe != null && probe.TotalPackets >= 1500)
+        {
+            var used = new HashSet<int>(services.SelectMany(s => s.Streams.Select(x => x.Pid)).Concat(services.Select(s => s.PmtPid)));
+            var found = new HashSet<int>(t2Found.Select(x => (int?)x?["pid"] ?? -1));
+            foreach (var ps in probe.Pids())
+            {
+                if (ps.Pid < 0x20 || ps.Pid == 0x1FFF || used.Contains(ps.Pid) || found.Contains(ps.Pid)) continue;
+                if (ps.Scrambled * 10 < ps.Packets * 9 || ps.Packets * 100 < probe.TotalPackets * 25) continue;
+                t2Cand.Add(new JsonObject { ["pid"] = ps.Pid, ["share"] = Math.Round(100.0 * ps.Packets / probe.TotalPackets) });
+                Log.Info($"Scan: PID {ps.Pid} is scrambled and carries {100 * ps.Packets / probe.TotalPackets}% of the transponder: possible scrambled T2-MI");
+            }
+        }
         if (_t2mi is { } t2s)
             Log.Info($"Scan T2-MI PID {t2s.Pid}: {(t2s.DirectDecap ? "TS-in-TS (no T2-MI), " : "")}{t2s.T2miPackets} T2-MI packets (CRC ok), {t2s.CrcErrors} CRC errors, PLPs [{string.Join(",", t2s.Plps)}], " +
                      $"{t2s.TsPackets} inner TS packets, {services.Count} services{T2miKey.Summary()}");
@@ -458,6 +486,7 @@ internal static class Program
             ["stream"] = tuner.StreamStatus,
             ["t2mi"] = _t2mi is { } t2 ? T2miState(t2) : null,
             ["t2miFound"] = t2Found,
+            ["t2miCandidates"] = t2Cand,
         });
     }
 

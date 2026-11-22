@@ -20,7 +20,9 @@ const ok = (c, n) => { if (c) pass++; else { fail.push(n); console.log('FAIL', n
     await p.evaluate(() => { go('live'); ibShow(0); });
     await p.waitForTimeout(150);
     ok(await p.evaluate(st => document.getElementById('ib')?.dataset.style === st, st), `HTML bar uses the ${st} design`);
-    if (st === 'minimal') ok(await p.evaluate(() => !document.querySelector('#ib .ib > .ib-btns') && document.querySelector('#ib .ib-top > .ib-btns') && !document.querySelector('#ib .ib-btn span')), 'slim keeps one line: buttons as icons, no second line');
+    /* every design is the receiver-skin layout (like the Enigma2 picture); only colours and shape change */
+    ok(await p.evaluate(st => !!document.querySelector(`#ib .ib.s-enigma2.v-${st} .e2-tp`) && !!document.querySelector('#ib .e2-flags') && !!document.querySelector('#ib .e2-sig'), st), `${st}: the Enigma2 layout with the ${st} colours`);
+    ok(await p.evaluate(() => !document.querySelector('#ib .e2-btn span')), `${st}: buttons as icons`);
     /* edge to edge: the bar is as wide as the picture (no empty sides) */
     ok(await p.evaluate(() => { const s = document.getElementById('stage').getBoundingClientRect(), b = document.querySelector('#ib .ib').getBoundingClientRect(); return b.width > s.width * 0.95; }), `${st}: the bar fills the picture width`);
     await p.evaluate(() => { go('preferences'); setCat = 'osd'; refresh(); });
@@ -28,18 +30,18 @@ const ok = (c, n) => { if (c) pass++; else { fail.push(n); console.log('FAIL', n
   /* the buttons do what they say */
   await p.evaluate(() => { go('live'); ibShow(0); });
   await p.waitForTimeout(150);
-  const ids = await p.$$eval('#ib .ib-btn', b => b.map(x => x.dataset.v));
+  const ids = await p.$$eval('#ib .e2-btn', b => b.map(x => x.dataset.v));
   ok(['epg', 'fav', 'ipa', 'audio', 'sub', 'txt', 'set'].every(x => ids.includes(x)), 'buttons: guide, favorite, IP Audio, audio, subtitles, teletext, settings: ' + ids);
   const fav0 = await p.evaluate(() => curCh().fav.length);
-  await p.click('#ib .ib-btn[data-v="fav"]');
+  await p.click('#ib .e2-btn[data-v="fav"]');
   ok(await p.evaluate(f => curCh().fav.length !== f, fav0), 'the favorite button changes the favorite');
   await p.evaluate(() => { ibShow(0); }); await p.waitForTimeout(100);
-  await p.click('#ib .ib-btn[data-v="epg"]');
+  await p.click('#ib .e2-btn[data-v="epg"]');
   ok(await p.evaluate(() => S.view === 'epg'), 'the guide button opens the guide');
   await p.evaluate(() => go('live'));
   ok(await p.evaluate(() => { const d = infobarData(); return d.ch === 'CH 001' && 'rate' in d && d.sLabel === 'S' && d.qLabel === 'Q'; }), 'channel line, bit rate and S / Q labels for the Windows bar');
   /* the same data object goes to the Windows bar (cmd 'osd'); it carries the design */
-  ok(await p.evaluate(() => { S.settings.osdStyle = 'classic'; return infobarData()?.style === 'classic'; }), 'the info bar data carries the design for the Windows bar');
+  ok(await p.evaluate(() => { S.settings.osdStyle = 'classic'; const d = infobarData(); return d?.style === 'classic' && d.layout === 'enigma2' && !!d.e2; }), 'the info bar data carries the design and the Enigma2 layout for the Windows bar');
   await p.close();
   /* Windows app: a button pressed on the bar over the picture comes back as osdAction */
   p = await b.newPage({ viewport: { width: 1366, height: 800 } });

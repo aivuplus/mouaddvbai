@@ -89,7 +89,9 @@ public sealed class TvPlayer : IDisposable
     private int _trackBeforeSuspend = -1;
 
     public event Action<string>? StateChanged;
-    public event Action<int, int>? VideoSizeKnown;
+    /// <summary>Picture size of what is playing: width, height, and the service id (-1 for a file or URL).</summary>
+    public event Action<int, int, int>? VideoSizeKnown;
+    private volatile int _sizeSid = -1;
     /// <summary>The audio delay LibVLC accepted (milliseconds), or null when it refused it.</summary>
     public event Action<int?>? AudioDelayApplied;
 
@@ -183,13 +185,19 @@ public sealed class TvPlayer : IDisposable
         ApplyAudioDelay();
         ApplyPicture();
         ApplyStereo();
-        Thread.Sleep(1500);
-        if (gen != Volatile.Read(ref _generation)) return;
-        uint width = 0, height = 0;
-        if (_player.Size(0, ref width, ref height) && width > 0)
+        int sid = _sizeSid;
+        // a slow channel (BISS, a weak signal) may show its first picture later: ask a few times
+        for (int attempt = 0; attempt < 5; attempt++)
         {
-            Log.Info($"Video size {width} x {height}");
-            VideoSizeKnown?.Invoke((int)width, (int)height);
+            Thread.Sleep(attempt == 0 ? 1500 : 1200);
+            if (gen != Volatile.Read(ref _generation) || sid != _sizeSid) return;
+            uint width = 0, height = 0;
+            if (_player.Size(0, ref width, ref height) && width > 0 && height > 0)
+            {
+                Log.Info($"Video size {width} x {height}");
+                VideoSizeKnown?.Invoke((int)width, (int)height, sid);
+                return;
+            }
         }
     }
 
@@ -222,6 +230,7 @@ public sealed class TvPlayer : IDisposable
         StopNow();
         long stopped = Environment.TickCount64;
         _options = o;
+        _sizeSid = serviceId;
         Interlocked.Exchange(ref _zapAt, requested);
         Interlocked.Increment(ref _generation);
         _pictureLogged = false;
@@ -243,6 +252,7 @@ public sealed class TvPlayer : IDisposable
         Enqueue(() =>
         {
             StopNow();
+            _sizeSid = -1;
             _options = o;
             Interlocked.Exchange(ref _zapAt, Environment.TickCount64);
             Interlocked.Increment(ref _generation);
@@ -265,6 +275,7 @@ public sealed class TvPlayer : IDisposable
         Enqueue(() =>
         {
             StopNow();
+            _sizeSid = -1;
             _options = o;
             Interlocked.Exchange(ref _zapAt, requested);
             Interlocked.Increment(ref _generation);
