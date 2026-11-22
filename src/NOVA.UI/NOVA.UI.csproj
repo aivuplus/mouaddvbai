@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>MouadDVB</AssemblyName>
+    <RootNamespace>NOVA.UI</RootNamespace>
+    <ApplicationIcon>Assets\mouaddvb.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <!-- dotnet publish: one exe for the .NET code; native files (WPF, WebView2Loader, LibVLC with its plugins,
+         wwwroot) stay as files beside it, so nothing is unpacked to a temporary folder at start -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>false</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+    <!-- IPTV passwords and list addresses are encrypted for the Windows user (DPAPI) -->
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="9.0.0" />
+    <ProjectReference Include="..\NOVA.Core\NOVA.Core.csproj" />
+    <ProjectReference Include="..\NOVA.Logging\NOVA.Logging.csproj" />
+    <ProjectReference Include="..\NOVA.Database\NOVA.Database.csproj" />
+    <ProjectReference Include="..\NOVA.Media\NOVA.Media.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="wwwroot\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <Resource Include="Assets\mouaddvb.ico" />
+    <!-- license server address and public key, built into the exe (see license-server/README.md) -->
+    <EmbeddedResource Include="License\license.json" LogicalName="MouadDVB.license.json" />
+    <!-- auto-update manifest URL, built into the exe (see AUTO_UPDATE.md); an update.json next to the exe overrides it -->
+    <EmbeddedResource Include="Update\update.json" LogicalName="MouadDVB.update.json" />
+  </ItemGroup>
+</Project>

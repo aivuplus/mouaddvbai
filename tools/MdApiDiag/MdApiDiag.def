@@ -1,0 +1,10 @@
+LIBRARY MdApiDiag
+EXPORTS
+    On_Send_Dll_ID_Name
+    On_Start
+    On_Exit
+    On_Channel_Change
+    On_Filter_Close
+    On_Hot_Key
+    On_Menu_Select
+    Diag_Result

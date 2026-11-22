@@ -1,0 +1,128 @@
+/* ============================================================================
+   MouadDVB "Ultimate v5.0" theme — a neon / glass layer over the existing UI.
+   Everything is scoped under [data-ui="ultimate"], so the classic theme is
+   never touched. It re-tints the palette, intensifies the glass + glow, and
+   styles the bottom dock. All data shown stays the real data the app already
+   renders (channels, signal quality/level/bitrate, EPG, CPU/RAM/disk).
+   ============================================================================ */
+
+:root[data-ui="ultimate"] {
+  --bg-0: #05030f;
+  --bg-1: #0a0820;
+  --bg-2: #120b2e;
+  --surface: rgba(20, 14, 52, .62);
+  --surface-2: rgba(32, 22, 74, .5);
+  --surface-3: rgba(52, 36, 110, .45);
+  --surface-solid: #140e34;
+  --line: rgba(150, 120, 255, .22);
+  --line-2: rgba(150, 120, 255, .4);
+  --accent: #8b5cf6;
+  --accent-deep: #6d28f0;
+  --accent-2: #22d3ee;
+  --accent-3: #e05cff;
+  --grad: linear-gradient(110deg, #6d28f0, #a855f7 55%, #22d3ee);
+  --grad-soft: linear-gradient(110deg, rgba(109, 40, 240, .4), rgba(34, 211, 238, .16));
+  --glow: 0 0 24px rgba(139, 92, 246, .45);
+  --glow-2: 0 0 18px rgba(34, 211, 238, .4);
+  --r-card: 18px;
+}
+
+/* Animated neon backdrop */
+[data-ui="ultimate"] .backdrop {
+  background:
+    radial-gradient(60% 50% at 12% 0%, rgba(139, 92, 246, .28), transparent 70%),
+    radial-gradient(55% 45% at 100% 20%, rgba(34, 211, 238, .2), transparent 70%),
+    radial-gradient(60% 60% at 50% 120%, rgba(224, 92, 255, .18), transparent 70%),
+    var(--bg-0);
+}
+
+/* Glass cards with a glowing rim */
+[data-ui="ultimate"] .card {
+  background: linear-gradient(160deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .05);
+  backdrop-filter: blur(16px) saturate(1.3);
+}
+[data-ui="ultimate"] .card:hover { border-color: var(--line-2); }
+
+/* Top bar: brand + glowing pill tabs */
+[data-ui="ultimate"] .top { background: linear-gradient(180deg, rgba(20, 14, 52, .8), rgba(10, 8, 32, .4)); border-bottom: 1px solid var(--line); }
+[data-ui="ultimate"] .nav button { border-radius: var(--r-pill); transition: all .18s; }
+[data-ui="ultimate"] .nav button[aria-current="page"] {
+  background: var(--grad); color: #fff; box-shadow: var(--glow);
+}
+[data-ui="ultimate"] .brand b { background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
+/* Left sidebar: active item glows */
+[data-ui="ultimate"] .side { background: linear-gradient(180deg, var(--surface-2), rgba(10, 8, 32, .3)); }
+[data-ui="ultimate"] .side-nav button { border-radius: 14px; transition: all .18s; }
+[data-ui="ultimate"] .side-nav button[aria-current="page"] {
+  background: var(--grad-soft); border: 1px solid var(--line-2);
+  box-shadow: inset 0 0 0 1px rgba(139, 92, 246, .3), var(--glow);
+}
+[data-ui="ultimate"] .side-nav button[aria-current="page"] .i { color: var(--accent-2); }
+
+/* Channel list: the tuned row lights up */
+[data-ui="ultimate"] .ch.on, [data-ui="ultimate"] .ch[aria-current="true"] {
+  background: var(--grad-soft);
+  box-shadow: inset 0 0 0 1px var(--line-2), var(--glow);
+}
+[data-ui="ultimate"] .ch .badge { border-color: var(--line-2); }
+
+/* Player frame */
+[data-ui="ultimate"] .vid, [data-ui="ultimate"] .stage {
+  box-shadow: 0 0 0 1px var(--line-2), 0 18px 60px rgba(109, 40, 240, .3);
+}
+[data-ui="ultimate"] .tag.live { background: linear-gradient(90deg, #ff2d55, #ff6b8b); box-shadow: 0 0 16px rgba(255, 45, 85, .6); }
+
+/* Signal meters: neon fills */
+[data-ui="ultimate"] .meter .bar i { background: var(--grad); box-shadow: var(--glow-2); }
+[data-ui="ultimate"] .meters .triple b { color: var(--accent-2); }
+
+/* Status footer: neon meters + glass */
+[data-ui="ultimate"] .status { background: linear-gradient(180deg, rgba(10, 8, 32, .4), rgba(20, 14, 52, .75)); border-top: 1px solid var(--line); }
+[data-ui="ultimate"] .st-meter .bar i { background: var(--grad); }
+[data-ui="ultimate"] .st-meter.ram .bar i { background: linear-gradient(90deg, #e05cff, #22d3ee); }
+
+/* ---- Bottom dock (new in the ultimate theme) ---- */
+[data-ui="ultimate"] #app { grid-template-rows: auto 1fr auto auto; }  /* top / body / dock / status */
+.dock {
+  display: none;
+}
+[data-ui="ultimate"] .dock {
+  display: block;
+  padding: 10px 16px 6px;
+  background: linear-gradient(180deg, transparent, rgba(10, 8, 32, .55));
+}
+[data-ui="ultimate"] .dock-in {
+  display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, var(--surface-2), rgba(10, 8, 32, .5));
+  border: 1px solid var(--line);
+  box-shadow: 0 14px 50px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 40px rgba(139, 92, 246, .15);
+  backdrop-filter: blur(18px) saturate(1.3);
+  max-width: 980px; margin: 0 auto;
+}
+[data-ui="ultimate"] .dock-i {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  min-width: 74px; padding: 10px 12px; border-radius: 16px;
+  color: var(--fg-2); background: transparent; border: 1px solid transparent;
+  cursor: pointer; transition: all .18s; font: inherit;
+}
+[data-ui="ultimate"] .dock-i .i { font-size: 22px; }
+[data-ui="ultimate"] .dock-i span { font-size: 11.5px; font-weight: 600; letter-spacing: .2px; }
+[data-ui="ultimate"] .dock-i:hover { background: var(--surface-3); color: var(--fg); transform: translateY(-3px); }
+[data-ui="ultimate"] .dock-i.on {
+  background: var(--grad); color: #fff; border-color: transparent;
+  box-shadow: var(--glow), 0 8px 24px rgba(109, 40, 240, .45); transform: translateY(-4px);
+}
+[data-ui="ultimate"] .dock-badge {
+  text-align: center; margin-top: 6px; font-size: 11px; letter-spacing: 1px;
+  color: var(--fg-3); text-transform: uppercase;
+}
+[data-ui="ultimate"] .dock-badge b { color: var(--accent-2); }
+
+/* A touch more presence for primary buttons and pills */
+[data-ui="ultimate"] .btn.primary { box-shadow: var(--glow); }
+[data-ui="ultimate"] .pill.now-p { background: var(--grad); color: #fff; }

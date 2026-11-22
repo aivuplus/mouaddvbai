@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- no global PlatformTarget: libraries are AnyCPU, the app is win-x64, the engine is win-x86 (32-bit plugins) -->
+    <Version>1.3.0</Version>
+    <Company>Mouad</Company>
+    <Product>MouadDVB</Product>
+    <Authors>Mouad</Authors>
+    <Copyright>© Mouad — All Rights Reserved</Copyright>
+    <Description>MouadDVB — satellite TV, IPTV and IP Audio for Windows. Contact: https://t.me/Kingsharing1</Description>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+</Project>

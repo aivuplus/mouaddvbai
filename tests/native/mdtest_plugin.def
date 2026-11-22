@@ -1,0 +1,26 @@
+LIBRARY mdtest
+EXPORTS
+    On_Send_Dll_ID_Name
+    On_Start
+    On_Exit
+    On_Channel_Change
+    On_Filter_Close
+    On_Hot_Key
+    Test_Started
+    Test_Exits
+    Test_ChannelChanges
+    Test_LastSid
+    Test_VersionOk
+    Test_FilterOk
+    Test_Sections
+    Test_BlockNextCallback
+    Test_SetProgramm
+    Test_ScanCurrentTp
+    Test_TsPackets
+    Test_StartTsFilter
+    Test_RestartPatFilter
+    Test_StopFilter
+    Test_LastLength
+    Test_BadChunks
+    Test_CallbackThread
+    Test_SendCw

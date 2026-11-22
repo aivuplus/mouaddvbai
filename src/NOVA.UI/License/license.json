@@ -1,0 +1,5 @@
+{
+  "serverUrl": "https://mouaddvb-license.mouaddvb.workers.dev",
+  "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEVEn4Pp9n6b3sG0qMv5mE3AMmzILIvqYk2JUtdQBcHZEFm07AJo6kCJan9FbSKC0tTY//9dGXomdhYn8pg0oAfg==",
+  "_help": "serverUrl + publicKey of the deployed MouadDVB license server. publicKey is not secret. SIGNING_KEY and ADMIN_TOKEN live only in Cloudflare, never here."
+}

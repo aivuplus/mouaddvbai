@@ -1,0 +1,293 @@
+name: Build MouadDVB
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']          # a version tag (e.g. v1.4.0) publishes a stable release + update.json for the in-app updater
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  # Interface logic (rescan merge, M3U, guide, logos, IP Audio, audio delay, settings) against a fake engine.
+  interface:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the interface bundle (always regenerated, so the app ships the current UI)
+        run: |
+          python3 design/build.py
+          # The committed wwwroot is only a convenience copy; the build above regenerates it from design/src,
+          # so a stale committed copy never blocks the build. Warn (do not fail) if it differed.
+          git diff --stat --exit-code -- src/NOVA.UI/wwwroot || echo "::warning::wwwroot was out of date and has been rebuilt from design/src for this build"
+      - name: Install Playwright (Chromium)
+        shell: bash
+        run: |
+          node --version
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright --version
+          npx playwright install --with-deps chromium || (sleep 20 && npx playwright install --with-deps chromium)
+      - name: Interface tests
+        shell: bash
+        env:
+          TZ: UTC
+        run: node tests/ui/run-all.cjs 2>&1 | tee ui-tests-report.txt
+      - name: License server tests (signatures, trial, keys, device change, owner panel)
+        shell: bash
+        run: node license-server/tools/test-worker.mjs 2>&1 | tee -a ui-tests-report.txt; exit ${PIPESTATUS[0]}
+      - name: Test report in the run summary
+        if: always()
+        run: |
+          if [ -f ui-tests-report.txt ]; then { echo '## Interface tests'; echo '```'; cat ui-tests-report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; fi
+
+  windows:
+    needs: interface                 # packages are built and uploaded only when the interface tests pass
+    runs-on: windows-latest
+    permissions:
+      contents: write                # to publish the build as a GitHub release
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Version from the tag (for a vX.Y.Z release build)
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF -like 'refs/tags/v*') {
+            $v = $env:GITHUB_REF -replace '^refs/tags/v',''
+            "MOUADDVB_VERSION=$v" | Add-Content $env:GITHUB_ENV          # the installer reads this; the app is built with -p:Version below
+            Write-Host "Release version: $v"
+          }
+
+      - name: Unit tests (DiSEqC, PSI, EIT, logo check, database copies)
+        run: dotnet test tests/NOVA.Tests/NOVA.Tests.csproj -c Release --logger "console;verbosity=normal"
+
+      - name: Point the in-app updater at this repository
+        shell: pwsh
+        # The built-in update.json names the repository whose releases carry update.json. Stamping it with the
+        # repository that runs this build keeps updates working after the project moves to another account.
+        run: |
+          $f = 'src/NOVA.UI/Update/update.json'
+          $j = Get-Content $f -Raw | ConvertFrom-Json
+          $j.manifestUrl = "https://github.com/$env:GITHUB_REPOSITORY/releases/latest/download/update.json"
+          $j | ConvertTo-Json | Set-Content -Encoding utf8 $f
+          Write-Host "update manifest: $($j.manifestUrl)"
+
+      # ---- .NET builds first: the MSVC environment below changes the Platform variable used by MSBuild ----
+      - name: Publish app (64-bit) and engine (32-bit, MD-API plugins)
+        shell: pwsh
+        run: |
+          # The WPF app (x64) is framework-dependent: its .NET runtime is installed once on the machine (by the
+          # installer) rather than bundled, which removes the large self-contained desktop runtime (~70 MB).
+          # On a version-tag build, stamp the assembly version so the running app reports the released version
+          # (the in-app updater compares it to the manifest). Normal builds keep the version in Directory.Build.props.
+          $va = @(); if ($env:MOUADDVB_VERSION) { $va += "-p:Version=$env:MOUADDVB_VERSION" }
+          dotnet publish src/NOVA.UI/NOVA.UI.csproj -c Release -r win-x64 --self-contained false -o publish @va
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          # The engine (x86) stays self-contained: it must run even where no x86 .NET is installed (it is what finds
+          # the tuner and hosts the MD-API plugins), and its console runtime is small (~30 MB).
+          dotnet publish src/NOVA.DVB.Host/NOVA.DVB.Host.csproj -c Release -r win-x86 --self-contained true -o publish/engine @va
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          dotnet publish tests/MouadDVB.PluginTests/MouadDVB.PluginTests.csproj -c Release -r win-x86 --self-contained true -o plugintests
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Get-Item publish/MouadDVB.exe, publish/engine/MouadDVB.Engine.exe | Format-Table Name, Length
+
+      - name: Make sure LibVLC is in the release folder
+        shell: pwsh
+        # dotnet publish normally copies LibVLC (VideoLAN.LibVLC.Windows) to publish/libvlc/win-x64. If a runner's
+        # SDK leaves it out, copy it from the NuGet package that the build has already restored, so the player
+        # always ships complete. The listing below makes the cause visible in the log.
+        run: |
+          $vlc = 'publish/libvlc/win-x64'
+          if (Test-Path $vlc) { Write-Host "after publish: $vlc = $([math]::Round(((Get-ChildItem $vlc -Recurse -File | Measure-Object Length -Sum).Sum)/1MB,1)) MB"; Get-ChildItem $vlc | Select-Object -First 15 | Format-Table Mode, Name, Length }
+          else { Write-Host "after publish: $vlc does not exist" }
+          if (-not (Test-Path "$vlc/libvlc.dll") -or -not (Test-Path "$vlc/plugins/codec/libavcodec_plugin.dll")) {
+            $global = ((dotnet nuget locals global-packages --list) -replace '^global-packages:\s*', '').Trim()
+            $pkgRoot = Join-Path $global 'videolan.libvlc.windows'
+            Write-Host "NuGet packages: $global"
+            $dll = Get-ChildItem $pkgRoot -Recurse -Filter libvlc.dll -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match 'x64[\\/]' } | Sort-Object FullName -Descending | Select-Object -First 1
+            if (-not $dll) { Write-Error "LibVLC x64 not found in the NuGet package folder ($pkgRoot)"; exit 1 }
+            Write-Warning "publish did not copy LibVLC; copying it from $($dll.DirectoryName)"
+            New-Item -ItemType Directory -Force -Path $vlc | Out-Null
+            Copy-Item (Join-Path $dll.DirectoryName '*') $vlc -Recurse -Force
+          }
+          foreach ($need in 'libvlc.dll', 'libvlccore.dll', 'plugins/codec/libavcodec_plugin.dll') { if (-not (Test-Path "$vlc/$need")) { Write-Error "LibVLC still incomplete: $need"; exit 1 } }
+          Write-Host "LibVLC ready: $([math]::Round(((Get-ChildItem $vlc -Recurse -File | Measure-Object Length -Sum).Sum)/1MB,1)) MB"
+
+      - name: Prune unused LibVLC plugins (smaller package, no feature loss)
+        shell: pwsh
+        run: ./build/PruneLibVlc.ps1 -Root publish/libvlc/win-x64
+
+      - name: Add LAV Filters (optional DirectShow engine, GPL, official 64-bit release)
+        shell: pwsh
+        # Downloaded from the LAV Filters releases at build time; a failed download only leaves the engine out
+        # (MouadDVB then uses installed LAV Filters if there are any, otherwise LibVLC).
+        run: |
+          $ver = '0.83'
+          $zip = "LAVFilters-$ver-x64.zip"
+          try {
+            Invoke-WebRequest -Uri "https://github.com/Nevcairiel/LAVFilters/releases/download/$ver/$zip" -OutFile $zip -UseBasicParsing
+            New-Item -ItemType Directory -Force -Path publish/LAV | Out-Null
+            Expand-Archive -Path $zip -DestinationPath publish/LAV -Force
+            # some packages keep the files in a sub-folder: bring the .ax files and their DLLs to publish/LAV
+            $ax = Get-ChildItem publish/LAV -Recurse -Filter LAVSplitter.ax | Select-Object -First 1
+            if ($ax -and $ax.DirectoryName -ne (Resolve-Path publish/LAV).Path) { Get-ChildItem $ax.DirectoryName | Move-Item -Destination publish/LAV -Force }
+            foreach ($f in 'LAVSplitter.ax', 'LAVVideo.ax', 'LAVAudio.ax') { if (-not (Test-Path "publish/LAV/$f")) { throw "missing $f" } }
+            Get-ChildItem publish/LAV | Format-Table Name, Length
+          } catch {
+            Write-Warning "LAV Filters not added: $($_.Exception.Message)"
+            Remove-Item -Recurse -Force publish/LAV -ErrorAction SilentlyContinue
+          }
+
+      - name: Check engine is 32-bit
+        shell: pwsh
+        run: |
+          $b = [IO.File]::ReadAllBytes("publish/engine/MouadDVB.Engine.exe")
+          $pe = [BitConverter]::ToInt32($b, 0x3C)
+          $machine = [BitConverter]::ToUInt16($b, $pe + 4)
+          Write-Host ("engine machine: 0x{0:X4}" -f $machine)
+          if ($machine -ne 0x014C) { Write-Error "the engine must be x86 (0x014C) to load 32-bit plugins"; exit 1 }
+          # like AltDVB.exe: no NX_COMPAT flag, so DEP can be turned off for old plugins (setting MdApiDep, default like AltDVB)
+          ./build/ClearNxCompat.ps1 -Path publish/engine/MouadDVB.Engine.exe
+
+      - name: Set up MSVC x86
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+
+      - name: Build native test plugin and diagnostic plugin (32-bit)
+        shell: cmd
+        run: |
+          mkdir tests\native\out\x86
+          cl /nologo /LD /O2 /W3 tests\native\mdtest_plugin.c /Fo:tests\native\out\x86\ /Fe:tests\native\out\x86\mdtest.dll /link /DEF:tests\native\mdtest_plugin.def user32.lib kernel32.lib
+          if errorlevel 1 exit /b 1
+          mkdir tools\MdApiDiag\out
+          cl /nologo /LD /O2 /W3 /MT tools\MdApiDiag\MdApiDiag.c /Fo:tools\MdApiDiag\out\ /Fe:tools\MdApiDiag\out\MdApiDiag.dll /link /DEF:tools\MdApiDiag\MdApiDiag.def user32.lib gdi32.lib kernel32.lib
+
+      - name: Set up MSVC x64
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Build 64-bit test plugin (must be refused)
+        shell: cmd
+        run: |
+          mkdir tests\native\out\x64
+          cl /nologo /LD /O2 tests\native\mdtest_plugin.c /Fo:tests\native\out\x64\ /Fe:tests\native\out\x64\mdtest64.dll /link /DEF:tests\native\mdtest_plugin.def user32.lib kernel32.lib
+
+      - name: Plugin host tests (32-bit, real native plugins)
+        id: plugintests
+        shell: pwsh
+        run: |
+          $exe = Resolve-Path "plugintests/MouadDVB.PluginTests.exe"
+          $p32 = Resolve-Path "tests/native/out/x86/mdtest.dll"
+          $p64 = Resolve-Path "tests/native/out/x64/mdtest64.dll"
+          $diag = Resolve-Path "tools/MdApiDiag/out/MdApiDiag.dll"
+          $report = Join-Path $PWD "plugin-tests-report.txt"
+          $p = Start-Process -FilePath $exe -ArgumentList "--plugin `"$p32`" --plugin64 `"$p64`" --diag `"$diag`" --report `"$report`"" -WorkingDirectory (Split-Path $exe) -PassThru -NoNewWindow
+          $null = $p.Handle
+          if (-not $p.WaitForExit(600000)) { $p.Kill(); "TIMEOUT after 10 min" | Add-Content $report; exit 1 }
+          Write-Host "plugin tests exit code: $($p.ExitCode)"
+          exit $p.ExitCode
+
+      - name: Add diagnostic plugin and package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path publish/Tools/MdApiDiag | Out-Null
+          Copy-Item tools/MdApiDiag/out/MdApiDiag.dll, tools/MdApiDiag/MdApiDiag.c, tools/MdApiDiag/MdApiDiag.def, tools/MdApiDiag/README.txt publish/Tools/MdApiDiag/
+          Copy-Item docs/MDAPI-PLUGINS.md publish/ -ErrorAction SilentlyContinue
+          Copy-Item build/README-Release.txt publish/README.txt
+          # the release folder: one exe per process, native files and folders beside them
+          Get-ChildItem publish | Sort-Object PSIsContainer, Name | Format-Table Mode, Name, Length
+          foreach ($need in 'MouadDVB.exe', 'engine/MouadDVB.Engine.exe', 'libvlc/win-x64/libvlc.dll', 'wwwroot/index.html') { if (-not (Test-Path (Join-Path publish $need))) { Write-Error "missing in the release folder: $need"; exit 1 } }
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          Compress-Archive -Path publish/* -DestinationPath artifacts/MouadDVB-portable.zip -Force
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\mouaddvb.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Test report in the run summary
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path plugin-tests-report.txt) { "## Plugin host tests`n``````n" + (Get-Content plugin-tests-report.txt -Raw) + "`n``````" | Add-Content $env:GITHUB_STEP_SUMMARY }
+          if (Test-Path plugintests/TestData/logs) { Get-ChildItem plugintests/TestData/logs | ForEach-Object { "### $($_.Name) (last 200 lines)`n``````n" + ((Get-Content $_.FullName -Tail 200) -join "`n") + "`n``````" | Add-Content $env:GITHUB_STEP_SUMMARY } }
+
+      # Releases are not limited by the artifact storage quota: every good build of main is published there
+      # (Code page, Releases). Only the newest 3 builds are kept.
+      - name: Publish a stable release + update manifest (on a vX.Y.Z tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          $ver = $env:MOUADDVB_VERSION
+          $tag = "v$ver"
+          $exe = (Get-ChildItem artifacts/MouadDVB-Setup-*.exe | Select-Object -First 1)
+          if (-not $exe) { Write-Error "installer not found"; exit 1 }
+          $sha = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
+          # The manifest the app reads. 'url' is this release's installer asset; 'page' is the release page.
+          $manifest = [ordered]@{
+            version   = $ver
+            notes     = "MouadDVB $ver"
+            url       = "https://github.com/$env:REPO/releases/download/$tag/$($exe.Name)"
+            sha256    = $sha
+            mandatory = $false
+            page      = "https://github.com/$env:REPO/releases/tag/$tag"
+          }
+          $manifest | ConvertTo-Json | Set-Content -Encoding utf8 artifacts/update.json
+          # A non-prerelease release so 'releases/latest/download/update.json' resolves to it.
+          gh release create $tag $exe.FullName artifacts/update.json --title "MouadDVB $ver" --notes "MouadDVB $ver" --target $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Publish the build as a release
+        if: github.event_name != 'pull_request' && !startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "build-$env:GITHUB_RUN_NUMBER"
+          $files = @((Get-ChildItem artifacts/*.exe).FullName) + (Resolve-Path artifacts/MouadDVB-portable.zip).Path
+          $notes = "MouadDVB built from $env:GITHUB_SHA. All tests passed (interface, unit, plugin host). MouadDVB-Setup installs it; MouadDVB-portable runs without installing."
+          gh release create $tag @files --title "MouadDVB build $env:GITHUB_RUN_NUMBER" --notes $notes --prerelease --target $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $old = gh release list --limit 100 --json tagName --jq '.[].tagName' | Where-Object { $_ -like 'build-*' } | Sort-Object { [int]($_ -replace 'build-', '') } -Descending | Select-Object -Skip 3
+          foreach ($t in $old) { gh release delete $t --yes --cleanup-tag }
+
+      # Artifacts count against the account's storage quota; a full quota must not fail a good build.
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: MouadDVB-Setup
+          path: artifacts/*.exe
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0        # the installer is already compressed
+
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: MouadDVB-portable
+          path: artifacts/MouadDVB-portable.zip
+          retention-days: 3
+          compression-level: 0
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true       # a full storage quota must not fail a good build; the summary has the report
+        with:
+          name: test-reports
+          retention-days: 3
+          path: |
+            plugin-tests-report.txt
+            plugintests/TestData/logs/*
+          if-no-files-found: ignore

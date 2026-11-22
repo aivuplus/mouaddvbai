@@ -1,0 +1,646 @@
+using System.Collections.Concurrent;
+using System.IO.Pipes;
+using System.Net.Http;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using NOVA.Core;
+using NOVA.Core.Psi;
+using NOVA.DVB;
+using NOVA.Logging;
+using Plug = MouadDVB.Plugins;
+
+namespace NOVA.DVB.Host;
+
+/// <summary>
+/// The DVB engine runs in this separate process, so a driver or plugin crash cannot freeze the app.
+/// It is a 32-bit process because MD-API plugins (AltDVB compatible) and FFDecsa.dll are 32-bit DLLs.
+/// Commands arrive as JSON lines on stdin, events leave on stdout, and the transport stream
+/// leaves on a named pipe whose name is the first argument: the whole transponder until the played
+/// program's PMT is known, then only that program, descrambled.
+/// </summary>
+internal static class Program
+{
+    private static readonly object OutGate = new();
+    private static readonly BlockingCollection<JsonObject> Commands = new();
+    private static ITunerDevice? _tuner;
+    private static NamedPipeServerStream? _pipe;
+    private static volatile bool _pipeReady;
+    private static ServiceScanner? _scanner;
+    private static readonly SiMonitor Guide = new();
+    private static TsAligner? _aligner;
+    /// <summary>T2-MI decapsulation of the tuned transponder, or null for an ordinary transport stream.</summary>
+    private static volatile T2miDemux? _t2mi;
+    /// <summary>BISS on the T2-MI PID: descrambles that PID before T2-MI decapsulation (when a key is given).</summary>
+    private static readonly T2miKeyStage T2miKey = new();
+    private static FileStream? _recording;
+    private static bool _mock;
+    private static Plug.PluginEngine? _plugins;
+    // Channel change measurements and the signal of the current tuning only
+    private static int _tuneSeq;
+    private static long _tuneAt, _programAt, _fastPollUntil;
+    private static bool _lockLogged, _programLogged;
+    private static long _programBytes, _programBytesAt, _programBytesLast;
+
+    [MTAThread]
+    private static int Main(string[] args)
+    {
+        var dataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MouadDVB");
+        Log.Init(dataDir, "engine");
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Error("Unhandled", e.ExceptionObject as Exception);
+        Log.Info($"MouadDVB engine starting ({(Environment.Is64BitProcess ? "64" : "32")}-bit process)");
+        if (Environment.Is64BitProcess) Log.Warn("The engine runs as 64-bit: 32-bit MD-API plugins and FFDecsa.dll cannot load");
+
+        _mock = args.Contains("--mock");
+        var pipeName = args.FirstOrDefault(a => !a.StartsWith("--")) ?? "nova-ts";
+        StartPipe(pipeName);
+        new Thread(ReadCommands) { IsBackground = true, Name = "stdin" }.Start();
+        using var signalTimer = new System.Threading.Timer(_ => Commands.TryAdd(new JsonObject { ["cmd"] = "pollSignal" }), null, 1000, 1000);
+        // right after a tune the signal is read every 150 ms for 4 s, so lock is seen (and measured) quickly
+        using var fastTimer = new System.Threading.Timer(_ => { if (Environment.TickCount64 < Interlocked.Read(ref _fastPollUntil)) Commands.TryAdd(new JsonObject { ["cmd"] = "pollSignal", ["fast"] = true }); }, null, 150, 150);
+        using var epgTimer = new System.Threading.Timer(_ => Commands.TryAdd(new JsonObject { ["cmd"] = "flushEpg" }), null, 2500, 2500);
+
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        StartPlugins(dataDir);
+        Log.Info($"Startup: plugins loaded in {sw.ElapsedMilliseconds} ms");
+        Emit("ready", new JsonObject { ["pid"] = Environment.ProcessId, ["bits"] = Environment.Is64BitProcess ? 64 : 32 });
+        foreach (var cmd in Commands.GetConsumingEnumerable())
+        {
+            var name = (string?)cmd["cmd"] ?? "";
+            if (name == "quit") break;
+            try { Handle(name, cmd); }
+            catch (Exception ex)
+            {
+                Log.Error($"Command {name}", ex);
+                Emit("error", new JsonObject { ["cmd"] = name, ["message"] = ex.Message });
+            }
+        }
+        Close();
+        try { _plugins?.Dispose(); } catch (Exception ex) { Log.Error("Plugin shutdown", ex); }
+        return 0;
+    }
+
+    private static void ReadCommands()
+    {
+        string? line;
+        while ((line = Console.In.ReadLine()) != null)
+        {
+            try { if (JsonNode.Parse(line) is JsonObject o) Commands.Add(o); }
+            catch (JsonException ex) { Log.Warn($"Bad command line: {ex.Message}"); }
+        }
+        Commands.Add(new JsonObject { ["cmd"] = "quit" });      // the app went away
+    }
+
+    private static void Handle(string name, JsonObject c)
+    {
+        switch (name)
+        {
+            case "list":
+                var tuners = _mock ? [new TunerInfo { Name = "Mock tuner (tests only)" }] : Bda.ListTuners();
+                Emit("devices", new JsonObject { ["tuners"] = JsonSerializer.SerializeToNode(tuners, Wire.Json) });
+                break;
+            case "open":
+                Open(c);
+                break;
+            case "satipDiscover":
+                SatIpDiscover(c);
+                break;
+            case "enigma2Load":
+                Enigma2Load(c);
+                break;
+            case "close":
+                Close();
+                Emit("closed", new JsonObject());
+                break;
+            case "tune":
+                _tuneSeq++;
+                _tuneAt = Environment.TickCount64;
+                _lockLogged = false;
+                var tuneSw = System.Diagnostics.Stopwatch.StartNew();
+                var treq = c.Deserialize<TuneRequest>(Wire.Json)!;
+                SetT2mi(treq);
+                Require().Tune(treq);
+                Guide.Retuned();
+                Log.Info($"Zap: tune call {tuneSw.ElapsedMilliseconds} ms (seq {_tuneSeq})");
+                Interlocked.Exchange(ref _fastPollUntil, Environment.TickCount64 + 4000);
+                Emit("tuned", new JsonObject { ["freqMHz"] = (int?)c["freqMHz"], ["seq"] = _tuneSeq, ["stream"] = _tuner?.StreamStatus ?? "" });
+                break;
+            case "epgConfig":
+                Guide.Enabled = (bool?)c["on"] ?? true;
+                Guide.PreferredLanguages = (string?)c["lang"] ?? "";
+                break;
+            case "flushEpg":
+                FlushEpg();
+                break;
+            case "pollSignal":
+                if (_tuner != null && !_srBusy)       // StreamReader blind/RF scan running: the card is busy, no readings
+                {
+                    bool fast = (bool?)c["fast"] ?? false;
+                    var sig = _tuner.ReadSignal();
+                    if (fast && !sig.Locked) break;               // fast polls only report the moment of lock
+                    if (sig.Locked && !_lockLogged && _tuneAt > 0)
+                    {
+                        _lockLogged = true;
+                        Interlocked.Exchange(ref _fastPollUntil, 0);
+                        Log.Info($"Zap: lock {Environment.TickCount64 - _tuneAt} ms after the tune (seq {_tuneSeq})");
+                    }
+                    var o = (JsonObject)JsonSerializer.SerializeToNode(sig, Wire.Json)!;
+                    o["seq"] = _tuneSeq;                             // the interface drops readings of an older tuning
+                    o["programKbps"] = ProgramKbps();
+                    if (_t2mi is { } t2) o["t2mi"] = T2miState(t2);
+                    if (_tuner is NetworkTsTuner net)               // live monitor for a network source (no RF signal)
+                        o["net"] = new JsonObject { ["bytes"] = net.BytesReceived, ["packets"] = net.PacketsReceived, ["reconnects"] = net.Reconnects, ["errors"] = net.Errors, ["idleMs"] = net.IdleMs };
+                    if (_tuner is SatIpTuner sat)                   // live monitor for a SAT>IP source (RTSP + TS)
+                        o["satip"] = new JsonObject { ["state"] = sat.RtspState, ["session"] = sat.SessionId, ["bytes"] = sat.BytesReceived, ["packets"] = sat.PacketsReceived, ["errors"] = sat.Errors, ["idleMs"] = sat.IdleMs };
+                    Emit("signal", o);
+                }
+                if (!((bool?)c["fast"] ?? false)) EmitPlugins();
+                break;
+            case "program":
+                _programAt = Environment.TickCount64;
+                _programLogged = false;
+                Interlocked.Exchange(ref _programBytes, 0);
+                _programBytesLast = 0;
+                _programBytesAt = Environment.TickCount64;
+                _plugins?.SetProgram(c.Deserialize<Plug.ProgramRequest>(Wire.Json)!);
+                break;
+            case "programStop":
+                _plugins?.StopProgram();
+                break;
+            case "programKey":
+                // BISS keys changed in the interface while this program plays: new key without restarting the program
+                _plugins?.SetProgramKey((string?)c["biss"] ?? "", (string?)c["bissId"], (string?)c["bissLabel"], (int?)c["sid"] ?? -1);
+                break;
+            case "pluginStatus":
+                EmitPlugins(force: true);
+                break;
+            case "pluginEnable":
+                _plugins?.SetPluginEnabled((string?)c["file"] ?? "", (bool?)c["on"] ?? false);
+                break;
+            case "pluginOpen":
+                var why = _plugins?.OpenPlugin((string?)c["file"] ?? "");
+                if (why != null) Emit("error", new JsonObject { ["cmd"] = "pluginOpen", ["message"] = why });
+                break;
+            case "diseqc":
+                var bytes = Convert.FromHexString((string?)c["hex"] ?? "");
+                Emit("diseqcResult", new JsonObject { ["ok"] = Require().SendDiseqc(bytes), ["hex"] = (string?)c["hex"] });
+                break;
+            case "scan":
+                Scan(c);
+                break;
+            case "srList":
+                SrList();
+                break;
+            case "blindScan":
+                SrBlindScan(c);
+                break;
+            case "rfScan":
+                SrRfScan(c);
+                break;
+            case "srStop":
+                _srStop = true;
+                break;
+            case "analyze":
+                Analyze(c);
+                break;
+            case "recStart":
+                _recording = new FileStream((string)c["path"]!, FileMode.CreateNew, FileAccess.Write, FileShare.Read, 1 << 18);
+                Emit("recording", new JsonObject { ["active"] = true });
+                break;
+            case "recStop":
+                var r = _recording;
+                _recording = null;
+                r?.Dispose();
+                Emit("recording", new JsonObject { ["active"] = false });
+                break;
+            default:
+                Log.Warn($"Unknown command {name}");
+                break;
+        }
+    }
+
+    private static ITunerDevice Require() => _tuner ?? throw new InvalidOperationException("No tuner is open");
+
+    private static void Open(JsonObject c)
+    {
+        Close();
+        // Default source is BDA; an "open" with only "index" behaves exactly as before. "source" selects a
+        // network source (currently networkts) and "url" carries its address. The rest of the engine is unchanged.
+        var settings = new TunerConnectionSettings
+        {
+            Source = Enum.TryParse<TunerSource>((string?)c["source"], ignoreCase: true, out var src) ? src : TunerSource.Bda,
+            Index = (int?)c["index"] ?? 0,
+            Url = (string?)c["url"] ?? "",
+        };
+        _tuner = TunerManager.Create(settings, _mock);
+        _tuner.Data += OnData;
+        _aligner = new TsAligner((p, o) =>
+        {
+            _scanner?.FeedPacket(p, o);
+            Guide.FeedPacket(p, o);
+        });
+        Emit("opened", new JsonObject { ["name"] = _tuner.Name, ["capabilities"] = JsonSerializer.SerializeToNode(_tuner.Capabilities, Wire.Json) });
+    }
+
+    /// <summary>Discovers SAT&gt;IP servers on the network (SSDP) off the command thread, then emits the list.</summary>
+    private static void SatIpDiscover(JsonObject c)
+    {
+        int timeout = (int?)c["timeoutMs"] ?? 3000;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var servers = await SatIpDiscovery.DiscoverAsync(timeout).ConfigureAwait(false);
+                Emit("satipServers", new JsonObject { ["servers"] = JsonSerializer.SerializeToNode(servers, Wire.Json) });
+            }
+            catch (Exception ex)
+            {
+                Log.Warn($"SAT>IP discovery failed: {ex.Message}");
+                Emit("satipServers", new JsonObject { ["servers"] = new JsonArray(), ["error"] = ex.Message });
+            }
+        });
+    }
+
+    /// <summary>Reads an Enigma2 receiver's channels over OpenWebif (off the command thread), then emits them.</summary>
+    private static void Enigma2Load(JsonObject c)
+    {
+        string host = ((string?)c["host"] ?? "").Trim();
+        int webPort = (int?)c["webPort"] ?? 80;
+        int streamPort = (int?)c["streamPort"] ?? 8001;
+        if (host.Length == 0) { Emit("enigma2Services", new JsonObject { ["services"] = new JsonArray(), ["error"] = "No receiver address" }); return; }
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+                var client = new Enigma2Client(http, host, webPort, streamPort);
+                string name = await client.AboutAsync().ConfigureAwait(false);
+                var services = await client.ChannelsAsync().ConfigureAwait(false);
+                Emit("enigma2Services", new JsonObject { ["name"] = name, ["services"] = JsonSerializer.SerializeToNode(services, Wire.Json) });
+            }
+            catch (Exception ex)
+            {
+                Log.Warn($"Enigma2 load failed: {ex.Message}");
+                Emit("enigma2Services", new JsonObject { ["services"] = new JsonArray(), ["error"] = ex.Message });
+            }
+        });
+    }
+
+    private static void Close()
+    {
+        var r = _recording;
+        _recording = null;
+        r?.Dispose();
+        var t = _tuner;
+        _tuner = null;
+        if (t != null) { t.Data -= OnData; t.Dispose(); }
+    }
+
+    /// <summary>Waits for lock, reads PAT, PMT and SDT, and returns the services found.</summary>
+    // ---- StreamReader.dll (TunerSource.StreamReader): devices, BLScan2 blind scan, RF scan
+
+    private static volatile bool _srBusy, _srStop;
+
+    private static void SrList()
+    {
+        var path = StreamReaderTuner.FindLibrary();
+        var devices = StreamReaderTuner.ListDevices(out var error);
+        var arr = new JsonArray();
+        foreach (var d in devices) arr.Add(new JsonObject { ["index"] = d.Index, ["name"] = d.Name, ["type"] = d.Type });
+        Emit("srDevices", new JsonObject { ["path"] = path, ["devices"] = arr, ["error"] = error.Length > 0 ? error : null });
+    }
+
+    /// <summary>The part of a tune request that drives switching (LNB, DiSEqC), from c["tune"].</summary>
+    private static TuneRequest SrSwitching(JsonObject c) => c["tune"] is JsonObject t ? t.Deserialize<TuneRequest>(Wire.Json)! : new TuneRequest();
+
+    private static void SrBlindScan(JsonObject c)
+    {
+        if (_tuner is not StreamReaderTuner sr || !sr.Capabilities.BlindScan) { Emit("blindResult", new JsonObject { ["error"] = "notSupported", ["carriers"] = new JsonArray() }); return; }
+        if (_srBusy) return;
+        int start = (int?)c["startMHz"] ?? 10700, stop = (int?)c["stopMHz"] ?? 12750;
+        var pols = (c["pols"] as JsonArray)?.Select(x => (string?)x ?? "H").ToArray() ?? new[] { "H", "V" };
+        var sw = SrSwitching(c);
+        _srBusy = true;
+        _srStop = false;
+        _scanner = null;
+        _ = Task.Run(() =>
+        {
+            var all = new JsonArray();
+            try
+            {
+                int i = 0;
+                foreach (var pol in pols)
+                {
+                    if (_srStop) break;
+                    Emit("blindProgress", new JsonObject { ["pol"] = pol, ["step"] = i++, ["steps"] = pols.Length });
+                    foreach (var k in sr.BlindScan(start, stop, pol, sw.Lnb, sw, () => _srStop))
+                        all.Add(JsonSerializer.SerializeToNode(k, Wire.Json));
+                }
+                Emit("blindResult", new JsonObject { ["carriers"] = all, ["stopped"] = _srStop });
+            }
+            catch (Exception ex)
+            {
+                Log.Warn($"Blind scan: {ex.Message}");
+                Emit("blindResult", new JsonObject { ["carriers"] = all, ["error"] = ex.Message });
+            }
+            finally { _srBusy = false; }
+        });
+    }
+
+    private static void SrRfScan(JsonObject c)
+    {
+        if (_tuner is not StreamReaderTuner sr || !sr.Capabilities.Spectrum) { Emit("rfScanResult", new JsonObject { ["error"] = "notSupported" }); return; }
+        if (_srBusy) return;
+        int start = (int?)c["startMHz"] ?? 10700, stop = (int?)c["stopMHz"] ?? 12750, step = Math.Clamp((int?)c["stepMHz"] ?? 4, 1, 50);
+        var pols = (c["pols"] as JsonArray)?.Select(x => (string?)x ?? "H").ToArray() ?? new[] { "H", "V" };
+        var sw = SrSwitching(c);
+        _srBusy = true;
+        _srStop = false;
+        _ = Task.Run(() =>
+        {
+            var series = new JsonObject();
+            try
+            {
+                foreach (var pol in pols)
+                {
+                    if (_srStop) break;
+                    var pts = new JsonArray();
+                    foreach (var (f, dbm) in sr.RfScan(start, stop, step, pol, sw.Lnb, sw, () => _srStop)) pts.Add(new JsonArray(JsonValue.Create(f), JsonValue.Create(dbm)));
+                    series[pol] = pts;
+                    Emit("rfScanProgress", new JsonObject { ["pol"] = pol, ["points"] = pts.DeepClone() });
+                }
+                Emit("rfScanResult", new JsonObject { ["series"] = series, ["stopped"] = _srStop });
+            }
+            catch (Exception ex)
+            {
+                Log.Warn($"RF scan: {ex.Message}");
+                Emit("rfScanResult", new JsonObject { ["series"] = series, ["error"] = ex.Message });
+            }
+            finally { _srBusy = false; }
+        });
+    }
+
+    private static void Scan(JsonObject c)
+    {
+        var tuner = Require();
+        int timeout = (int?)c["timeoutMs"] ?? 12000;
+        bool wantNit = (bool?)c["nit"] ?? false;
+        var scanner = new ServiceScanner();
+        _scanner = scanner;
+        var sreq = c["tune"].Deserialize<TuneRequest>(Wire.Json)!;
+        SetT2mi(sreq);
+        tuner.Tune(sreq);
+        Guide.Retuned();
+
+        // Faster scan, all tunable from the caller so nothing is hard-coded:
+        //  lockMs      - give up a transponder that never locks and shows no PAT (default 2.5s)
+        //  psiSettleMs - once PAT and the service names (SDT) are in, stop waiting for a PMT that never repeats,
+        //                instead of burning the whole timeout on one stuck mux (default 3.5s after the PAT)
+        //  nitMs       - extra grace for the slower-repeating NIT, only when a network search asked for it
+        int lockMs = (int?)c["lockMs"] ?? 2500;
+        int psiSettleMs = (int?)c["psiSettleMs"] ?? 3500;
+        int nitGraceMs = (int?)c["nitMs"] ?? 1500;
+        long deadline = Environment.TickCount64 + timeout, lockDeadline = Environment.TickCount64 + lockMs, completeAt = 0, patAt = 0;
+        bool locked = false;
+        while (Environment.TickCount64 < deadline)
+        {
+            Thread.Sleep(150);
+            locked |= tuner.ReadSignal().Locked;
+            long now = Environment.TickCount64;
+            if (!locked && !scanner.HasPat && now > lockDeadline) break;      // nothing is broadcasting here
+            if (scanner.HasPat && patAt == 0) patAt = now;
+            if (!scanner.IsComplete)
+            {
+                // PAT and names are in but a PMT is not repeating: return what was found rather than stall.
+                if (patAt > 0 && scanner.HasSdt && now > patAt + psiSettleMs) break;
+                continue;
+            }
+            if (completeAt == 0) completeAt = now;
+            // The NIT repeats less often than the PAT and SDT, so it gets a little more time.
+            if (!wantNit || scanner.HasNit || now > completeAt + nitGraceMs) break;
+        }
+        _scanner = null;
+        var services = scanner.Services.Where(s => s.Name.Length > 0 || s.Streams.Count > 0).ToList();
+        if (_t2mi is { } t2s)
+            Log.Info($"Scan T2-MI PID {t2s.Pid}: {(t2s.DirectDecap ? "TS-in-TS (no T2-MI), " : "")}{t2s.T2miPackets} T2-MI packets (CRC ok), {t2s.CrcErrors} CRC errors, PLPs [{string.Join(",", t2s.Plps)}], " +
+                     $"{t2s.TsPackets} inner TS packets, {services.Count} services{T2miKey.Summary()}");
+        Emit("scanResult", new JsonObject
+        {
+            ["id"] = c["id"]?.DeepClone(),
+            ["locked"] = locked || scanner.HasPat,
+            ["complete"] = scanner.IsComplete,
+            ["onid"] = scanner.Onid,
+            ["services"] = JsonSerializer.SerializeToNode(services, Wire.Json),
+            ["transponders"] = JsonSerializer.SerializeToNode(scanner.Transponders.ToList(), Wire.Json),
+            ["stream"] = tuner.StreamStatus,
+            ["t2mi"] = _t2mi is { } t2 ? T2miState(t2) : null,
+        });
+    }
+
+    /// <summary>
+    /// Tunes the transponder as it is (no T2-MI assumed), captures a few seconds and reports what is really in the
+    /// stream: PIDs, scrambling per PID, and T2-MI only where CRC-verified packets were found.
+    /// </summary>
+    private static void Analyze(JsonObject c)
+    {
+        var tuner = Require();
+        int seconds = Math.Clamp((int?)c["seconds"] ?? 8, 3, 30);
+        var req = c["tune"].Deserialize<TuneRequest>(Wire.Json)!;
+        req.T2mi = false;
+        SetT2mi(req);
+        var an = new StreamAnalyzer();
+        tuner.Tune(req);
+        Guide.Retuned();
+        long start = Environment.TickCount64, lockBy = start + 4000;
+        bool locked = false;
+        _analyzer = an;
+        while (Environment.TickCount64 < start + seconds * 1000L)
+        {
+            Thread.Sleep(150);
+            locked |= tuner.ReadSignal().Locked;
+            if (!locked && Environment.TickCount64 > lockBy) break;
+        }
+        _analyzer = null;
+        double secs = Math.Max(0.1, (Environment.TickCount64 - start) / 1000.0);
+        var pids = an.Pids();
+        JsonNode PidJson(PidStat x) => new JsonObject { ["pid"] = x.Pid, ["name"] = StreamAnalyzer.PidName(x.Pid), ["packets"] = x.Packets, ["scrambled"] = x.Scrambled };
+        long Count(IEnumerable<PidStat> l, int pid) => l.FirstOrDefault(x => x.Pid == pid)?.Packets ?? 0;
+        Emit("analyzeResult", new JsonObject
+        {
+            ["id"] = c["id"]?.DeepClone(),
+            ["locked"] = locked,
+            ["seconds"] = Math.Round(secs, 1),
+            ["bytes"] = an.Bytes,
+            ["packets"] = an.TotalPackets,
+            ["pat"] = Count(pids, 0) > 0,
+            ["sdt"] = Count(pids, 0x11) > 0,
+            ["pids"] = new JsonArray(pids.Where(x => x.Pid != 0x1FFF).Take(24).Select(PidJson).ToArray()),
+            ["nullPackets"] = Count(pids, 0x1FFF),
+            ["stream"] = tuner.StreamStatus,
+            ["t2mi"] = new JsonArray(an.T2mi().Select(f => (JsonNode)new JsonObject
+            {
+                ["pid"] = f.Pid, ["packets"] = f.Packets, ["frames"] = f.BasebandFrames, ["crcErrors"] = f.CrcErrors, ["plp"] = f.Plp,
+                ["plps"] = new JsonArray(f.Plps.Select(x => (JsonNode)x).ToArray()), ["innerPackets"] = f.InnerPackets,
+                ["pat"] = Count(f.InnerPids, 0) > 0, ["sdt"] = Count(f.InnerPids, 0x11) > 0,
+                ["innerPids"] = new JsonArray(f.InnerPids.Where(x => x.Pid != 0x1FFF).Take(24).Select(PidJson).ToArray()),
+            }).ToArray()),
+        });
+    }
+
+    /// <summary>Starts T2-MI decapsulation for a transponder that carries it (or stops it for one that does not).</summary>
+    private static void SetT2mi(TuneRequest r)
+    {
+        if (r.T2mi && !string.IsNullOrWhiteSpace(r.T2miBiss))
+        {
+            string? why = T2miKey.SetKey(r.T2miPid, r.T2miBiss, r.T2miBissId, r.T2miBissLabel);
+            if (why != null) Log.Warn($"[BISS] T2-MI PID {r.T2miPid}: key not usable: {why}");
+        }
+        else T2miKey.Clear();
+        _t2mi = r.T2mi ? new T2miDemux(r.T2miPid, r.T2miPlp, Process) : null;
+        if (r.T2mi) Log.Info($"T2-MI: PID {r.T2miPid}, PLP {(r.T2miPlp >= 0 ? r.T2miPlp.ToString() : "first found")}{(T2miKey.Active ? ", PID descrambled with a BISS key first" : "")}");
+    }
+
+    private static JsonObject T2miState(T2miDemux t) => new()
+    {
+        ["pid"] = t.Pid, ["plp"] = t.Plp, ["plps"] = new JsonArray(t.Plps.Select(x => (JsonNode)x).ToArray()),
+        ["packets"] = t.T2miPackets, ["frames"] = t.BasebandFrames, ["ts"] = t.TsPackets, ["crcErrors"] = t.CrcErrors,
+        ["key"] = T2miKey.State(t),
+    };
+
+    /// <summary>Sends guide events read since the last call, in pieces small enough for one message.</summary>
+    private static void FlushEpg()
+    {
+        var events = Guide.Drain();
+        for (int i = 0; i < events.Count; i += 1500)
+        {
+            var part = events.GetRange(i, Math.Min(1500, events.Count - i));
+            Emit("epg", new JsonObject { ["events"] = JsonSerializer.SerializeToNode(part, Wire.Json) });
+        }
+    }
+
+    private static volatile StreamAnalyzer? _analyzer;
+
+    private static void OnData(byte[] data, int length)
+    {
+        _analyzer?.Feed(data, length);                          // analysis sees the raw transponder stream
+        var t2 = _t2mi;
+        if (t2 != null)
+        {
+            if (T2miKey.Active) T2miKey.Feed(data, length, t2);  // T2-MI PID descrambled first (BISS), then decapsulated
+            else t2.Feed(data, length);                         // the inner transport stream goes on from Process
+        }
+        else Process(data, length);
+    }
+
+    /// <summary>The transport stream of the transponder (or, with T2-MI, the one rebuilt from it): scan, guide, plugins, player.</summary>
+    private static void Process(byte[] data, int length)
+    {
+        if (_scanner != null || Guide.Enabled) _aligner?.Feed(data, length);
+        var plugins = _plugins;
+        if (plugins != null)
+        {
+            plugins.Push(data, length);                  // plugin filters, PMT watcher, descrambling -> OnProgram
+            if (plugins.ProgramActive) return;           // the program stream is sent from OnProgram
+        }
+        Output(data, 0, length);
+    }
+
+    /// <summary>The descrambled packets of the played program (capture thread).</summary>
+    private static void OnProgram(byte[] data, int offset, int length)
+    {
+        if (!_programLogged && _programAt > 0)
+        {
+            _programLogged = true;
+            Log.Info($"Zap: program stream (PMT known) {Environment.TickCount64 - _programAt} ms after the channel request");
+        }
+        Interlocked.Add(ref _programBytes, length);
+        Output(data, offset, length);
+    }
+
+    /// <summary>
+    /// Bitrate of the played program alone (its PIDs from the PMT), measured from the packets sent to the player
+    /// since the last reading. Null until the program's PMT is known (then only the whole transponder is measured).
+    /// </summary>
+    private static int? ProgramKbps()
+    {
+        if (_plugins?.ProgramActive != true) return null;
+        long now = Environment.TickCount64, total = Interlocked.Read(ref _programBytes);
+        long ms = now - _programBytesAt;
+        if (ms < 300) return null;
+        int kbps = (int)((total - _programBytesLast) * 8 / ms);
+        _programBytesLast = total;
+        _programBytesAt = now;
+        return kbps;
+    }
+
+    private static void Output(byte[] data, int offset, int length)
+    {
+        try { _recording?.Write(data, offset, length); }
+        catch (IOException ex)
+        {
+            Log.Error("Recording stopped", ex);
+            _recording = null;
+            Emit("error", new JsonObject { ["cmd"] = "recording", ["message"] = ex.Message });
+        }
+        if (!_pipeReady) return;
+        try { _pipe!.Write(data, offset, length); }
+        catch (IOException) { _pipeReady = false; }      // the player went away, it reconnects
+    }
+
+    private static void StartPlugins(string dataDir)
+    {
+        try
+        {
+            var p = new Plug.PluginEngine(Path.Combine(dataDir, "plugins.json"));
+            p.ProgramData += OnProgram;
+            p.StatusChanged += () => Commands.TryAdd(new JsonObject { ["cmd"] = "pluginStatus" });
+            p.Start();
+            _plugins = p;
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Plugin system could not start", ex);
+            Emit("error", new JsonObject { ["cmd"] = "plugins", ["message"] = ex.Message });
+        }
+    }
+
+    private static string _lastPluginJson = "";
+
+    /// <summary>Sends plugin / FFDecsa / key status to the interface when it changed (or when asked).</summary>
+    private static void EmitPlugins(bool force = false)
+    {
+        var p = _plugins;
+        if (p == null) return;
+        var st = p.Status();
+        string json = st.ToJsonString();
+        if (!force && json == _lastPluginJson) return;
+        _lastPluginJson = json;
+        Emit("mdapi", st);
+    }
+
+    private static void StartPipe(string name)
+    {
+        new Thread(() =>
+        {
+            while (true)
+            {
+                var pipe = new NamedPipeServerStream(name, PipeDirection.Out, 1, PipeTransmissionMode.Byte, PipeOptions.None, 0, 4 << 20);
+                pipe.WaitForConnection();
+                _pipe = pipe;
+                _pipeReady = true;
+                while (_pipeReady && pipe.IsConnected) Thread.Sleep(200);
+                _pipeReady = false;
+                pipe.Dispose();
+            }
+        }) { IsBackground = true, Name = "ts-pipe" }.Start();
+    }
+
+    private static void Emit(string evt, JsonObject data)
+    {
+        data["evt"] = evt;
+        lock (OutGate)
+        {
+            Console.Out.WriteLine(data.ToJsonString());
+            Console.Out.Flush();
+        }
+    }
+}

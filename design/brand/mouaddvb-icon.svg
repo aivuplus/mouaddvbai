@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="mbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#24166f"/><stop offset=".5" stop-color="#4a2bd0"/><stop offset="1" stop-color="#1287e6"/></linearGradient>
+    <radialGradient id="mgl" cx=".28" cy=".2" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="mdish" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d3ff"/></linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="url(#mbg)"/>
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="url(#mgl)"/>
+  <rect x="9.5" y="9.5" width="237" height="237" rx="56.5" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3"/>
+  <ellipse cx="132" cy="122" rx="100" ry="40" transform="rotate(-30 132 122)" fill="none" stroke="#ffc531" stroke-width="8" stroke-linecap="round" stroke-dasharray="470 60" stroke-dashoffset="-40"/>
+  <g transform="translate(190 62) rotate(-30)">
+    <rect x="-30" y="-6" width="18" height="12" rx="2" fill="#8fe6ff"/>
+    <rect x="12" y="-6" width="18" height="12" rx="2" fill="#8fe6ff"/>
+    <rect x="-10" y="-10" width="20" height="20" rx="4" fill="#ffffff"/>
+  </g>
+  <path d="M150 118 q14 -14 28 -28" fill="none" stroke="#8fe6ff" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 14"/>
+  <path d="M52 112 A70 70 0 0 0 144 204 Z" fill="url(#mdish)"/>
+  <path d="M98 158 L146 118" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="148" cy="116" r="11" fill="#ffc531"/>
+  <path d="M86 196 L74 226 M56 228 H104" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
+</svg>

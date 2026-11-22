@@ -1,0 +1,5 @@
+{
+  "manifestUrl": "https://github.com/justaskapp/mouaddvb/releases/latest/download/update.json",
+  "autoCheck": true,
+  "_help": "manifestUrl points to the update.json you publish with every release. That file names the newest version and the installer URL. Replace OWNER/REPO with your GitHub owner and repository (or use any HTTPS URL you control). autoCheck=true checks once at start-up and every 6 hours. You can also drop a file named update.json next to MouadDVB.exe to override this built-in copy without rebuilding."
+}

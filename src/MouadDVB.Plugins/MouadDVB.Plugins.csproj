@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    MD-API (AltDVB compatible) plugin host and DVB-CSA descrambling (FFDecsa.dll).
+    Plugins are 32-bit DLLs: this library is only used by the 32-bit engine process (MouadDVB.Engine, win-x86).
+    Ported from MouadSmartDVB, where it was tested with real plugins (Hadu) on a TBS 6902.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>MouadDVB.Plugins</RootNamespace>
+    <NoWarn>$(NoWarn);CA1416;SYSLIB0003;SYSLIB0032;CS0618;CS0649;CS0169;CS0414;CS8632</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NOVA.Logging\NOVA.Logging.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MouadDVB.PluginTests" />
+  </ItemGroup>
+</Project>

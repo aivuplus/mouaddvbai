@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The DVB engine process. 32-bit on purpose: MD-API plugins (AltDVB compatible, e.g. Hadu, mdvbapi) and
+    FFDecsa.dll are 32-bit DLLs and can only be loaded into a 32-bit process. TBS / BDA drivers work from
+    32-bit processes on 64-bit Windows (AltDVB is 32-bit too). Published self-contained into the "engine" folder.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x86</RuntimeIdentifier>
+    <PlatformTarget>x86</PlatformTarget>
+    <AssemblyName>MouadDVB.Engine</AssemblyName>
+    <RootNamespace>NOVA.DVB.Host</RootNamespace>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- the plugin host uses WinForms message windows; keep WinForms / Drawing out of the global usings -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <!-- dotnet publish: one exe for the .NET code; native files (WPF, WebView2Loader, LibVLC with its plugins,
+         wwwroot) stay as files beside it, so nothing is unpacked to a temporary folder at start -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>false</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NOVA.DVB\NOVA.DVB.csproj" />
+    <ProjectReference Include="..\MouadDVB.Plugins\MouadDVB.Plugins.csproj" />
+  </ItemGroup>
+</Project>

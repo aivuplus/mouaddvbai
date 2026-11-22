@@ -1,0 +1,16 @@
+bin/
+obj/
+*.user
+.vs/
+artifacts/
+publish/
+design/test/out/
+design/dist/
+tests/native/out/
+tools/MdApiDiag/out/
+plugintests/
+
+# screenshots written by the interface tests
+test/out/
+design/test/out/
+node_modules/
