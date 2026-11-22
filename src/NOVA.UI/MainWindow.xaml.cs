@@ -1528,7 +1528,7 @@ public partial class MainWindow : Window
 
     // ---- Enigma2 receivers (OpenWebif): channels, zapping, remote control, power, messages, screenshot
 
-    private static readonly HttpClient E2Http = new() { Timeout = TimeSpan.FromSeconds(12) };
+    private static readonly HttpClient E2Http = new() { Timeout = TimeSpan.FromSeconds(60) };   // the page sets its own, shorter wait per request
 
     /// <summary>
     /// One OpenWebif request to a receiver on the network, with Basic authentication when a user is given. Only the

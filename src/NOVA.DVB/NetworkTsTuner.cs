@@ -53,6 +53,9 @@ public sealed class NetworkTsTuner : ITunerDevice
     public long PacketsReceived => Interlocked.Read(ref _packets);
     public int Reconnects => Volatile.Read(ref _reconnects);
     public int Errors => Volatile.Read(ref _errors);
+    /// <summary>The last reception error in words (e.g. "401 (Unauthorized)", "connection refused"), "" while it works.</summary>
+    public string LastError => Volatile.Read(ref _lastError) ?? "";
+    private string? _lastError;
     /// <summary>Milliseconds since the last valid packet was delivered (large when no data is flowing).</summary>
     public long IdleMs => Environment.TickCount64 - Interlocked.Read(ref _lastDataTicks);
 
@@ -158,13 +161,15 @@ public sealed class NetworkTsTuner : ITunerDevice
             {
                 using var resp = await _http.SendAsync(StreamRequest(_httpUri!), HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
                 resp.EnsureSuccessStatusCode();
+                Log.Info($"HTTP stream connected: {_httpUri!.Host}:{_httpUri.Port} ({(int)resp.StatusCode}, {resp.Content.Headers.ContentType?.MediaType ?? "no type"})");
+                Volatile.Write(ref _lastError, null);
                 await using var stream = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
                 int n;
                 while (!ct.IsCancellationRequested && (n = await stream.ReadAsync(buf, ct).ConfigureAwait(false)) > 0)
                     OnChunk(buf, 0, n);
             }
             catch (OperationCanceledException) { break; }
-            catch (Exception ex) { Interlocked.Increment(ref _errors); Log.Warn($"HTTP stream error: {ex.Message}"); }
+            catch (Exception ex) { Interlocked.Increment(ref _errors); Volatile.Write(ref _lastError, ex.Message); Log.Warn($"HTTP stream error ({_httpUri!.Host}:{_httpUri.Port}): {ex.Message}"); }
             if (!await Delay(1000, ct).ConfigureAwait(false)) break;        // reconnect backoff; false => cancelled
         }
     }

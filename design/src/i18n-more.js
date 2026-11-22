@@ -236,4 +236,9 @@ Object.assign(AR, {
   'Timer deleted': 'حُذف المؤقت',
   'Delete recording': 'حذف التسجيل',
   'Recording deleted': 'حُذف التسجيل',
+  'Open Enigma2 receivers': 'فتح شاشة أجهزة Enigma2',
+  'Watching, zapping, all lists, the remote control and the receiver settings are in the Enigma2 receivers screen (top menu).': 'المشاهدة والتنقل بين القنوات وكل القوائم وجهاز التحكم وإعدادات الجهاز موجودة في شاشة أجهزة Enigma2 (القائمة العلوية).',
+  'Connecting to the receiver stream…': 'جارٍ الاتصال ببث الجهاز…',
+  'No picture data from the receiver yet': 'لم تصل بيانات الصورة من الجهاز بعد',
+  'Check the stream port (8001), the streaming login (Edit the receiver) and that the receiver has a free tuner for this channel.': 'تحقق من منفذ البث (8001) ومن اسم المستخدم وكلمة المرور للبث (تعديل الجهاز) ومن وجود موالف حر في الجهاز لهذه القناة.',
 });

@@ -220,9 +220,9 @@ function bissForT2mi(keys, tp, sat, known) {
     else if (b.scope === 't2mi' && L && L.kind === 'tp' && nearFreq(Number(L.freq), Number(tp.freq)) && L.pol === tp.pol
       && (L.pos == null || pos == null || nearPos(Number(L.pos), pos)) && (L.t2miPid == null || Number(L.t2miPid) === pid)) score = 90;
     else {
-      const k = fileIdentity(b);
-      const satOk = k.sat.length ? pos != null && k.sat.some(x => nearPos(x, pos)) : true;
-      if (k.pids.includes(pid) && k.freq != null && nearFreq(k.freq, Number(tp.freq)) && k.pol === tp.pol && satOk) score = 80;
+      const k = t2miKeyIdentity(b);                                               /* its fields, else its name */
+      const satOk = k && k.sat.length ? pos != null && k.sat.some(x => nearPos(x, pos)) : true;
+      if (k && k.pids.includes(pid) && nearFreq(k.freq, Number(tp.freq)) && k.pol === tp.pol && satOk) score = 80;
     }
     if (!score) continue;
     if (!best || score > best.score) { best = { key: b, score, how: 't2mi' }; tie = [b]; }
@@ -269,6 +269,40 @@ function decapPidForTp(keys, tp, sat) {
     if (nearFreq(k.freq, Number(tp.freq)) && k.pol === tp.pol && satOk) return k.pids[0];
   }
   return null;
+}
+
+/* The identity a T2-MI PID key gives in its name when the record has no fields of its own, as key lists for
+   Abertis are often written: "PID 2025 - 11222 H (SatPos 3300)", "PID 2025 · 11222 H". */
+function t2miLabelIdentity(label) {
+  const m = /PID\s*(\d{1,4})\D{1,6}?(\d{4,5})(?:[.,]\d+)?\s*([HVLR])\b(?:.*?(?:SatPos|Pos)\s*:?\s*(-?\d+(?:\.\d+)?\s*[EW]?))?/i.exec(String(label || ''));
+  if (!m) return null;
+  const pid = Number(m[1]), freq = Number(m[2]);
+  if (!(pid > 0 && pid < 0x1FFF) || freq < 2000) return null;
+  return { pid, freq, pol: m[3].toUpperCase(), sat: m[4] ? satposReadings(m[4].replace(/\s+/g, '')) : [] };
+}
+/* Where a key says it belongs as a T2-MI PID key: its fields, else its name. null when it names no PID +
+   frequency + polarization, or when it is a program key (it names a service). */
+function t2miKeyIdentity(b) {
+  const k = fileIdentity(b);
+  if (b.scope !== 't2mi' && k.sids.length) return null;
+  if (k.pids.length && k.freq != null && k.pol) return { pids: k.pids, freq: k.freq, pol: k.pol, sat: k.sat };
+  const l = t2miLabelIdentity(b.label || b.name);
+  if (!l) return null;
+  return { pids: k.pids.length ? k.pids : [l.pid], freq: k.freq ?? l.freq, pol: k.pol || l.pol, sat: k.sat.length ? k.sat : l.sat };
+}
+/* Every T2-MI PID of a transponder the key list has a key for (Abertis: several PIDs on one frequency, each its own
+   key). Used to scan inside each of them automatically. Only transponders with a key are ever touched. */
+function t2miKeysForTp(keys, tp, sat) {
+  if (!tp || tp.t2mi) return [];
+  const pos = satTenths(sat), out = [];
+  for (const b of keys || []) {
+    if (!b || !bissEnabled(b) || !bissCheck(b.key).ok) continue;
+    const k = t2miKeyIdentity(b);
+    if (!k || !nearFreq(k.freq, Number(tp.freq)) || k.pol !== tp.pol) continue;
+    if (k.sat.length && !(pos != null && k.sat.some(x => nearPos(x, pos)))) continue;
+    for (const pid of k.pids) if (!out.some(x => x.pid === pid)) out.push({ pid, key: b });
+  }
+  return out.sort((a, b) => a.pid - b.pid);
 }
 
 const knownIds = (channels, sats) => new Set([...channels.map(c => c.id), ...sats.flatMap(s => s.tps.map(p => p.id))]);
@@ -434,4 +468,4 @@ function bissExport(keys) {
   return { app: 'MouadDVB', kind: 'biss', version: 2, biss };
 }
 
-if (typeof module !== 'undefined') module.exports = { bissCheck, bissEnabled, satposReadings, freqMHz, polOf, idReadings, fileIdentity, satTenths, bissLinkFor, bissScore, bissFor, bissForT2mi, decapPidForTp, caSystemName, caSystemsLabel, bissResolve, bissResolveAll, bissBinding, bissSame, bissClash, bissImport, bissImportKeyFile, bissExport, knownIds, tpOfChannel };
+if (typeof module !== 'undefined') module.exports = { bissCheck, bissEnabled, satposReadings, freqMHz, polOf, idReadings, fileIdentity, satTenths, bissLinkFor, bissScore, bissFor, bissForT2mi, decapPidForTp, t2miLabelIdentity, t2miKeyIdentity, t2miKeysForTp, caSystemName, caSystemsLabel, bissResolve, bissResolveAll, bissBinding, bissSame, bissClash, bissImport, bissImportKeyFile, bissExport, knownIds, tpOfChannel };

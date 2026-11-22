@@ -322,7 +322,6 @@ if (NATIVE) (() => {
     /* Auto T2-MI (Abertis): if an imported decap key points at this transponder, flag it so the scan reads its
        inner channels and applies the key - using the PID from the key file, not a guess. Only transponders you
        have a key for are ever flagged, so no other satellite or transponder is affected. */
-    if (!tp.t2mi) { const pid = decapPidForTp(S.biss, tp, sat); if (pid) { tp.t2mi = true; tp.t2miPid = pid; } }
     const req = tuneRequest(sat, tp);
     if (!tp.t2mi) return req;
     const typed = scanKey();
@@ -343,9 +342,20 @@ if (NATIVE) (() => {
     const fast = (S.settings.scanSpeed || 'fast') !== 'careful';
     /* videoMs: a short moment more for clear video headers, so HD/SD comes from the real picture size */
     const timing = fast ? { timeoutMs: 7000, lockMs: 1800, psiSettleMs: 1500, pollMs: 60, noCarrierMs: 1000, videoMs: 700 } : { timeoutMs: 9000, lockMs: 3000, psiSettleMs: 3500, pollMs: 150, noCarrierMs: 0, videoMs: 1600 };
-    const tp = scan.tps[scan.i];
-    /* T2-MI detection is on unless switched off in the scan options (it also finds BISS-scrambled T2-MI like Abertis) */
-    engine('scan', { id: scan.i, ...timing, nit: wantNit, detectT2mi: S.settings.scanT2auto !== false && !tp.t2mi, tune: scanTune(satById(scan.sat), tp) });
+    const tp = scan.tps[scan.i], sat = satById(scan.sat);
+    /* Auto T2-MI (Abertis): every T2-MI PID the key list has a key for on this frequency is scanned inside, each
+       right after this transponder (which is still scanned normally). PIDs from the keys, never guessed. */
+    const keyed = tp.t2mi ? [] : t2miKeysForTp(S.biss, tp, sat);
+    let at = scan.i + 1;
+    for (const { pid } of keyed) {
+      if (scan.tps.some(x => x.t2mi && x.pol === tp.pol && Math.abs(x.freq - tp.freq) <= 3 && Number(x.t2miPid) === pid)) continue;
+      const inner = { ...tp, id: uid('tp'), t2mi: true, t2miPid: pid };
+      delete inner.plp;
+      scan.tps.splice(at++, 0, inner);
+      scan.log.unshift(`<b>T2-MI</b> ${tp.freq} ${tp.pol}: PID ${pid} — ${t('a stored key fits it, scanning its channels next')}`);
+    }
+    /* T2-MI detection is on unless switched off in the scan options; always on where the key list names T2-MI PIDs */
+    engine('scan', { id: scan.i, ...timing, nit: wantNit, detectT2mi: (S.settings.scanT2auto !== false || keyed.length > 0) && !tp.t2mi, tune: scanTune(sat, tp) });
   }
   function onScanResult(m) {
     const p = scan.tps[scan.i];
@@ -383,7 +393,7 @@ if (NATIVE) (() => {
       if (k.key) {
         scan.tps.splice(scan.i + 1, 0, inner);
         scan.log.unshift(`<b>T2-MI</b> ${p.freq} ${p.pol}: ${t('scrambled PID')} ${f.pid} (${f.share}%) — ${t('a stored key fits it, scanning its channels next')}`);
-      } else scan.log.unshift(`<b>T2-MI?</b> ${p.freq} ${p.pol}: ${t('scrambled PID')} ${f.pid} (${f.share}%) — ${t('add its BISS key (T2-MI) in the BISS Manager to scan inside it')}`);
+      } else if (f.share >= 20) scan.log.unshift(`<b>T2-MI?</b> ${p.freq} ${p.pol}: ${t('scrambled PID')} ${f.pid} (${f.share}%) — ${t('add its BISS key (T2-MI) in the BISS Manager to scan inside it')}`);
     }
     /* complete = PAT, SDT and every PMT read: only then may the old results of this transponder be replaced */
     (scan.done ||= []).push({ tp: p, ok: !!(m.locked && m.complete && (m.services || []).length), sids: (m.services || []).map(sv => sv.sid) });
@@ -784,7 +794,7 @@ if (NATIVE) (() => {
     const list = chans.length
       ? `<div class="ts-grid e2-list">${chans.slice(0, 2000).map(c => {
           const sel = e.url && c.url === e.url;
-          return `<button type="button" class="ts-src ${sel ? 'sel' : ''}" data-act="e2-pick" data-url="${esc(c.url)}" data-name="${esc(c.name)}">
+          return `<button type="button" class="ts-src ${sel ? 'sel' : ''}" data-act="e2-pick" data-url="${esc(c.url)}" data-ref="${esc(c.ref || '')}" data-name="${esc(c.name)}">
             <span class="ts-src-h">${ic('tv')}<b>${esc(c.name)}</b>${sel && connected ? stateTag('good', 'In use', 'circle') : ''}</span></button>`;
         }).join('')}</div>`
       : (Engine.enigma2Loading
@@ -799,7 +809,8 @@ if (NATIVE) (() => {
           <label class="field"><span>${t('Stream port')}</span><input id="e2-stream" dir="ltr" inputmode="numeric" value="${esc(e.streamPort)}" placeholder="8001" data-chg="e2-stream" autocomplete="off"></label>
         </div>
         <p class="hint">${t('The receiver tunes on its own tuner and streams the channel over the network (OpenWebif).')}</p>
-        <div class="row"><button class="btn ${Engine.enigma2Loading ? '' : 'primary'}" data-act="e2-load" ${Engine.enigma2Loading ? 'disabled' : ''}>${ic('refresh')}${t(Engine.enigma2Loading ? 'Loading…' : 'Load channels')}</button>${connected ? `<button class="btn danger" data-act="net-disconnect">${ic('x')}${t('Disconnect')}</button>` : ''}</div>
+        <div class="row"><button class="btn primary" data-act="e2-open-screen">${ic('tv')}${t('Open Enigma2 receivers')}</button><button class="btn" data-act="e2-load" ${Engine.enigma2Loading ? 'disabled' : ''}>${ic('refresh')}${t(Engine.enigma2Loading ? 'Loading…' : 'Load channels')}</button>${connected ? `<button class="btn danger" data-act="net-disconnect">${ic('x')}${t('Disconnect')}</button>` : ''}</div>
+        <p class="hint">${t('Watching, zapping, all lists, the remote control and the receiver settings are in the Enigma2 receivers screen (top menu).')}</p>
       </div>
       ${chans.length ? `<div class="set-h">${t('Channels')} (${chans.length})</div>${list}` : list}
       <div class="set-h">${t('Live monitor')}</div><div class="ts-card" id="e2-monitor">${netMonitorBody('enigma2')}</div>`;
@@ -883,11 +894,31 @@ if (NATIVE) (() => {
     engine('enigma2Load', { host: e.host.trim(), webPort: Number(e.webPort) || 80, streamPort: Number(e.streamPort) || 8001 });
     refresh();
   };
+  /* this receiver as a box of the Enigma2 receivers screen (same address and ports), selected there */
+  function e2BoxFromSettings() {
+    const e = TSe2(), host = String(e.host || '').trim();
+    if (!host || typeof E2S !== 'function') return null;
+    const s = E2S();
+    let b = s.boxes.find(x => x.host === host);
+    if (!b) { b = { id: uid('e2'), name: 'Enigma2', host, port: Number(e.webPort) || 80, stream: Number(e.streamPort) || 8001, https: false, user: '', pass: '' }; s.boxes.push(b); }
+    else { b.port = Number(e.webPort) || b.port || 80; b.stream = Number(e.streamPort) || b.stream || 8001; }
+    s.cur = b.id; save();
+    return b;
+  }
+  A['e2-open-screen'] = () => {
+    if (!e2BoxFromSettings()) { toast(t('Enter the receiver address.'), 'warn'); return; }
+    if (typeof E2 !== 'undefined') E2.infoFor = '';
+    go('enigma2');
+  };
+  /* a channel picked here plays through the Enigma2 screen: the receiver stream is opened and the channel's own
+     service (SID from its reference) is played - opening the stream alone played nothing */
   A['e2-pick'] = el => {
     const e = TSe2(); e.url = el.dataset.url; e.chName = el.dataset.name || '';
     TS().kind = 'enigma2'; save();
-    Engine.lastTune = null;
-    engine('open', { source: 'enigma2', url: e.url });
+    const ref = el.dataset.ref || decodeURIComponent(String(e.url).replace(/^https?:\/\/[^/]+\//i, ''));
+    if (!e2BoxFromSettings() || typeof e2Watch !== 'function') return;
+    go('enigma2');
+    e2Watch({ ref, name: e.chName || ref });
     toast(`${t('Opening')} ${e.chName || ''}`.trim(), 'good');
   };
   CHG['e2-host'] = el => { TSe2().host = el.value; save(); };
@@ -994,6 +1025,7 @@ if (NATIVE) (() => {
     if (m.seq != null && Engine.tuneSeq && m.seq < Engine.tuneSeq) return;     /* a reading from before the last tune */
     Engine.signal = m;
     t2miKeyStatus(m.t2mi?.key);
+    if (S.view === 'enigma2' && typeof e2FlowText === 'function') { const f = $('#e2-flow'); if (f) f.innerHTML = e2FlowText(); }
     if (S.view === 'preferences' && setCat === 'tunersource') {
       const net = $('#ts-monitor'); if (net) net.innerHTML = netMonitorBody();
       const sat = $('#satip-monitor'); if (sat) sat.innerHTML = satipMonitorBody();
@@ -1074,6 +1106,7 @@ if (NATIVE) (() => {
         /* a channel of an Enigma2 receiver (Enigma2 screen): play it, no "tuner ready" on every zap */
         if (m.capabilities?.sourceKind === 'enigma2' && typeof e2OnOpened === 'function' && e2OnOpened()) break;
         toast(`${t('Tuner ready')}: ${m.name}`, 'good');
+        if (m.capabilities?.sourceKind === 'enigma2') break;      /* a satellite channel cannot be tuned through the receiver stream */
         if (Engine.resumeTune && chById(Engine.resumeTune)) { const id = Engine.resumeTune; Engine.resumeTune = ''; tune(id); break; }
         if (S.settings.startup === 'last' && S.channels.length && chById(S.player.ch)) tune(S.player.ch); break;
       case 'closed': Engine.opened = false; setMode('nodevice'); if (S.view === 'preferences') refresh(); break;

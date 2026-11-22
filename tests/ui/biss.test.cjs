@@ -179,5 +179,27 @@ ok(ex.biss[0].extra.note === 'kept' && ex.biss[0].provider === 'Test', 'export k
 const round = B.bissImport(JSON.parse(JSON.stringify(ex)), [], newId);
 ok(round.added.length === 2 && round.added[0].id === 'x1' && round.added[0].pid === '0x0100', 'export -> import round trip');
 
+/* Abertis-style key lists: several T2-MI PIDs on one frequency, the place written only in the key's name */
+{
+  const K = 'A1B2C316D4E5F6AF', K2 = '10203060405060F0';
+  const keys = [
+    { id: 'k1', label: 'PID 2025 - 11222 H (SatPos 3300)', key: K },
+    { id: 'k2', label: 'PID 2026 - 11222 H (SatPos 3300)', key: K },
+    { id: 'k3', label: 'PID 2060 - 11222 H (SatPos 3300)', key: K2 },
+    { id: 'k4', label: 'PID 2270 - 11302 H (SatPos 3300)', key: K2 },
+    { id: 'k5', label: 'PID 2025 · 11222 H', key: K, sid: 77 },                       /* a program key: never a T2-MI key */
+  ];
+  const sat = { id: 'his', pos: -30 }, other = { id: 'ast', pos: 19.2 };
+  const tp = { id: 't1', freq: 11223, pol: 'H' };
+  const got = B.t2miKeysForTp(keys, tp, sat);
+  ok(got.map(x => x.pid).join(',') === '2025,2026,2060', 'every T2-MI PID with a key on 11222 H is found (from the key names)');
+  ok(B.t2miKeysForTp(keys, { id: 't2', freq: 11222, pol: 'V' }, sat).length === 0, 'other polarization: none');
+  ok(B.t2miKeysForTp(keys, tp, other).length === 0, 'another satellite (SatPos 3300 = 30.0W): none');
+  ok(B.t2miKeysForTp(keys, { ...tp, t2mi: true, t2miPid: 2025 }, sat).length === 0, 'an inner T2-MI transponder is not expanded again');
+  const m = B.bissForT2mi(keys, { id: 'i1', freq: 11222, pol: 'H', t2mi: true, t2miPid: 2060 }, sat, new Set());
+  ok(m.key && m.key.id === 'k3' && m.score === 80, 'the scan of PID 2060 gets the key named for PID 2060');
+  ok(B.t2miLabelIdentity('PID 2522 - 11382 H (SatPos 3300)').freq === 11382 && !B.t2miLabelIdentity('Al Jazeera HD'), 'name parsing');
+}
+
 console.log(`Passed ${pass}, failed ${fail.length}`);
 process.exitCode = fail.length ? 1 : 0;

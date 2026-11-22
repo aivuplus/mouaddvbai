@@ -26,7 +26,7 @@ const E2S = () => (S.e2 ||= { boxes: [], cur: '', bouquet: '' });
 function e2Boxes() {
   const s = E2S();
   if (!s.boxes.length) {
-    const old = S.settings?.tunerSource?.enigma2 || (typeof TS === 'function' ? TS().enigma2 : null);
+    const old = S.tunerSource?.enigma2 || S.settings?.tunerSource?.enigma2 || null;   /* the receiver entered in Settings › Tuner source */
     if (old && String(old.host || '').trim()) s.boxes.push({ id: uid('e2'), name: 'Enigma2', host: String(old.host).trim(), port: Number(old.webPort) || 80, stream: Number(old.streamPort) || 8001, https: false, user: '', pass: '' });
   }
   if (s.boxes.length && !s.boxes.some(b => b.id === s.cur)) s.cur = s.boxes[0].id;
@@ -68,7 +68,7 @@ const E2_KEYS = {
 };
 
 /* ---------- requests ---------- */
-function e2Api(path, b = e2Box(), ms = 15000) {
+function e2Api(path, b = e2Box(), ms = 20000) {
   if (!NATIVE || !b) return Promise.resolve({ ok: false, error: NATIVE ? 'nobox' : 'native' });
   return hostAsk({ cmd: 'e2Api', host: b.host, port: Number(b.port) || 80, https: !!b.https, user: b.user || '', pass: b.pass || '', path }, ms);
 }
@@ -200,6 +200,19 @@ function e2OnOpened() {
   e2Post({ cmd: 'play', sid: p.sid, name: p.name, provider: '', freqMHz: 0, pol: 'H', symbolRate: 0, satPosition: 0, number: 0, serviceType: 0, diseqcPort: 0, opts: playOpts(null) });
   return true;
 }
+/* what the receiver stream is doing, under the picture: receiving, waiting, or the error in words */
+function e2FlowText() {
+  if (!E2.playing || E2.playing.iptv) return '';
+  const live = typeof Engine !== 'undefined' && Engine.opened && Engine.caps?.sourceKind === 'enigma2';
+  const net = live ? Engine.signal?.net : null;
+  if (!net) return `${ic('clock')} ${t('Connecting to the receiver stream…')}`;
+  if (net.idleMs != null && net.idleMs < 2500 && net.bytes > 0) {
+    const kb = Engine.signal?.bitrateKbps;
+    return `${ic('circle')} ${t('Receiving')}${kb ? ` · ${(kb / 1000).toFixed(1)} Mb/s` : ''}`;
+  }
+  const why = net.lastError ? ` — ${esc(net.lastError)}` : '';
+  return `${ic('alert')} ${t('No picture data from the receiver yet')}${why}. ${t('Check the stream port (8001), the streaming login (Edit the receiver) and that the receiver has a free tuner for this channel.')}`;
+}
 const e2Stage = () => (S.view === 'enigma2' && E2.playing ? document.getElementById('e2-stage') : null);
 function e2Theater(on) {
   E2.theater = on;
@@ -232,7 +245,8 @@ function e2ChannelsHTML() {
       <button class="icon-btn" data-act="e2-zap" data-v="-1" ${E2.playing ? '' : 'disabled'} data-tip="${t('Previous channel')}" aria-label="${t('Previous channel')}">${ic('up')}</button>
       <button class="icon-btn" data-act="e2-zap" data-v="1" ${E2.playing ? '' : 'disabled'} data-tip="${t('Next channel')}" aria-label="${t('Next channel')}">${ic('down')}</button>
       <button class="icon-btn" data-act="e2-zap-box" ${E2.playing && !E2.playing.iptv ? '' : 'disabled'} data-tip="${t('Show this channel on the receiver too')}" aria-label="${t('Show this channel on the receiver too')}">${ic('tv')}</button>
-      <button class="icon-btn" data-act="e2-full" ${E2.playing ? '' : 'disabled'} data-tip="${t('Full screen')}" aria-label="${t('Full screen')}">${ic('expand')}</button></div></section>`;
+      <button class="icon-btn" data-act="e2-full" ${E2.playing ? '' : 'disabled'} data-tip="${t('Full screen')}" aria-label="${t('Full screen')}">${ic('expand')}</button></div>
+    <div id="e2-flow" class="hint" style="padding:0 8px 8px" dir="auto">${e2FlowText()}</div></section>`;
   const nowOf = x => E2.epg[x.ref] || E2.epg[x.ref.replace(/:$/, '')] || '';
   const rows = E2.loading === 'services' || E2.loading === 'connect'
     ? `<div class="empty"><div class="radar"></div><span>${t(E2.loading === 'connect' ? 'Connecting to the receiver…' : 'Loading channels…')}</span></div>`
@@ -430,6 +444,11 @@ if (NATIVE) window.chrome.webview.addEventListener('message', e => {
 });
 
 SIDE.splice(SIDE.findIndex(x => x[0] === 'recordings'), 0, ['enigma2', 'tv', 'Enigma2 receivers']);
+/* in the top menu too (it was only in the side menu, so the screen was easy to miss) */
+if (typeof NAV !== 'undefined' && !NAV.some(x => x[0] === 'enigma2')) {
+  const at = NAV.findIndex(x => x[0] === 'iptv');
+  NAV.splice(at >= 0 ? at + 1 : NAV.length - 1, 0, ['enigma2', 'tv', 'Enigma2']);
+}
 VIEWS.push('enigma2');
 
 if (typeof module !== 'undefined') module.exports = { e2Sid, e2StreamOf, e2StreamUrl, e2ParseBouquets, e2ParseServices, e2IsMarker, e2IsDir, e2RootRef, e2MovieUrl, E2_KEYS };

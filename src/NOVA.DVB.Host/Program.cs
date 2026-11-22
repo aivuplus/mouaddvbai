@@ -148,7 +148,7 @@ internal static class Program
                     o["programKbps"] = ProgramKbps();
                     if (_t2mi is { } t2) o["t2mi"] = T2miState(t2);
                     if (_tuner is NetworkTsTuner net)               // live monitor for a network source (no RF signal)
-                        o["net"] = new JsonObject { ["bytes"] = net.BytesReceived, ["packets"] = net.PacketsReceived, ["reconnects"] = net.Reconnects, ["errors"] = net.Errors, ["idleMs"] = net.IdleMs };
+                        o["net"] = new JsonObject { ["bytes"] = net.BytesReceived, ["packets"] = net.PacketsReceived, ["reconnects"] = net.Reconnects, ["errors"] = net.Errors, ["idleMs"] = net.IdleMs, ["lastError"] = net.LastError };
                     if (_tuner is SatIpTuner sat)                   // live monitor for a SAT>IP source (RTSP + TS)
                         o["satip"] = new JsonObject { ["state"] = sat.RtspState, ["session"] = sat.SessionId, ["bytes"] = sat.BytesReceived, ["packets"] = sat.PacketsReceived, ["errors"] = sat.Errors, ["idleMs"] = sat.IdleMs };
                     Emit("signal", o);
@@ -274,7 +274,7 @@ internal static class Program
         {
             try
             {
-                using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+                using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(45) };   // a big list on a busy receiver takes time
                 var client = new Enigma2Client(http, host, webPort, streamPort);
                 string name = await client.AboutAsync().ConfigureAwait(false);
                 var services = await client.ChannelsAsync().ConfigureAwait(false);
@@ -467,9 +467,11 @@ internal static class Program
             foreach (var ps in probe.Pids())
             {
                 if (ps.Pid < 0x20 || ps.Pid == 0x1FFF || used.Contains(ps.Pid) || found.Contains(ps.Pid)) continue;
-                if (ps.Scrambled * 10 < ps.Packets * 9 || ps.Packets * 100 < probe.TotalPackets * 25) continue;
+                // several T2-MI streams may share one transponder (Abertis: one PID per DVB-T multiplex), so a few
+                // percent is enough; the app only scans inside a PID when it holds a key for exactly that PID
+                if (ps.Packets < 50 || ps.Scrambled * 10 < ps.Packets * 9 || ps.Packets * 100 < probe.TotalPackets * 3) continue;
                 t2Cand.Add(new JsonObject { ["pid"] = ps.Pid, ["share"] = Math.Round(100.0 * ps.Packets / probe.TotalPackets) });
-                Log.Info($"Scan: PID {ps.Pid} is scrambled and carries {100 * ps.Packets / probe.TotalPackets}% of the transponder: possible scrambled T2-MI");
+                Log.Info($"Scan: PID {ps.Pid} is scrambled, carries {100 * ps.Packets / probe.TotalPackets}% of the transponder and belongs to no service: possible scrambled T2-MI");
             }
         }
         if (_t2mi is { } t2s)
