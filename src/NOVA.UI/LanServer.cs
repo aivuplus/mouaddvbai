@@ -85,10 +85,15 @@ internal sealed class LanServer : IDisposable
             int n = await s.ReadAsync(buf.AsMemory(have), ct);
             if (n == 0) return null;
             have += n;
-            for (int i = 3; i < have; i++)
-                if (buf[i - 3] == '\r' && buf[i - 2] == '\n' && buf[i - 1] == '\r' && buf[i] == '\n') { headEnd = i + 1; break; }
+            // the header ends with an empty line: "\r\n\r\n" from browsers and players, "\n\n" from OSCam Stream Relay
+            // (its request lines end with a bare "\n"; without this the request was never read and OSCam got no data)
+            for (int i = 1; i < have; i++)
+            {
+                if (buf[i] != '\n') continue;
+                if (buf[i - 1] == '\n' || (i >= 2 && buf[i - 1] == '\r' && buf[i - 2] == '\n')) { headEnd = i + 1; break; }
+            }
         }
-        var head = Encoding.ASCII.GetString(buf, 0, headEnd).Split("\r\n");
+        var head = Encoding.ASCII.GetString(buf, 0, headEnd).Split('\n').Select(l => l.TrimEnd('\r')).ToArray();
         var first = head[0].Split(' ');
         if (first.Length < 2) return null;
         int length = 0;
