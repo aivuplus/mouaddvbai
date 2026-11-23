@@ -119,8 +119,12 @@ public sealed class StreamAnalyzer
         pr.Demux.Feed(_copy, TsAligner.PacketSize);
     }
 
-    /// <summary>Probes still deciding (no T2-MI and no inner TS proven yet): the scan may give them a moment.</summary>
-    public bool Undecided => _probes.Values.Any(pr => (pr.Demux.T2miPackets < ConfirmPackets && pr.InnerPackets < 50) || pr.Demux.NestState == "deciding");
+    /// <summary>Probes still deciding, so the scan may give them a moment: still looking for T2-MI (before the TS-in-TS
+    /// decision), or a TS-in-TS whose inner stream has started but is not proven yet or is being checked for T2-MI
+    /// inside. A probe that found nothing either way is decided.</summary>
+    public bool Undecided => _probes.Values.Any(pr =>
+        (!pr.Demux.DirectDecap && pr.Demux.T2miPackets < ConfirmPackets)
+        || (pr.Demux.DirectDecap && pr.InnerPackets > 0 && (pr.InnerPackets < 50 || (InnerLooksReal(pr) && pr.Demux.NestState == "deciding"))));
 
     /// <summary>PIDs seen, busiest first.</summary>
     public List<PidStat> Pids() => [.. _pids.Values.OrderByDescending(x => x.Packets)];

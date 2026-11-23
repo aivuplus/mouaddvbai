@@ -39,9 +39,9 @@ public sealed class T2miDemux
     private const int DecideBytes = 16384;
 
     // Double encapsulation "TS - T2" (the new Abertis feeds on Hispasat 30°W): the descrambled PID is a TS-in-TS, and
-    // that inner transport stream carries T2-MI on one of its own PIDs. The first inner packets are looked at (not
-    // passed on) until it is clear whether a T2-MI PID is inside; then either a second T2-MI demux rebuilds the
-    // final stream, or the inner TS goes on as it is. Only the outer demux does this (no deeper nesting).
+    // that inner transport stream carries T2-MI on one of its own PIDs. The inner TS is passed on as it is while it is
+    // checked for a T2-MI PID; when one is found a second T2-MI demux rebuilds the final stream from then on (the scan
+    // reads the tables again at that moment). Only the outer demux does this (no deeper nesting).
     private readonly bool _nestAllowed;
     private StreamAnalyzer? _nestProbe;
     private T2miDemux? _nested;
@@ -158,7 +158,9 @@ public sealed class T2miDemux
         if (!_nestAllowed || _nestState == 2) { EmitInner(p, o); return; }
         Buffer.BlockCopy(p, o, _nestPkt, 0, TsAligner.PacketSize);
         if (_nestState == 1) { _nested!.Feed(_nestPkt, TsAligner.PacketSize); return; }
-        // deciding: look for a T2-MI PID inside the inner stream
+        // deciding: the inner stream goes on as it is (a plain TS-in-TS must work at once) while it is checked for a
+        // T2-MI PID inside; when one is found the output switches to what that T2-MI carries
+        EmitInner(p, o);
         _nestProbe ??= new StreamAnalyzer(nestProbes: false);
         _nestProbe.Feed(_nestPkt, TsAligner.PacketSize);
         if (++_nestSeen % NestCheckEvery != 0) return;

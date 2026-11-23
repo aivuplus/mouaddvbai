@@ -415,6 +415,7 @@ internal static class Program
         int noCarrierMs = (int?)c["noCarrierMs"] ?? 0;
         long deadline = Environment.TickCount64 + timeout, lockDeadline = Environment.TickCount64 + lockMs, completeAt = 0, patAt = 0;
         bool locked = false, present = false, reportsPresence = false, anyQuality = false;
+        bool nestReset = false;
         while (Environment.TickCount64 < deadline)
         {
             Thread.Sleep(pollMs);
@@ -426,6 +427,21 @@ internal static class Program
             long now = Environment.TickCount64;
             if (!locked && !scanner.HasPat && now > lockDeadline) break;      // nothing is broadcasting here
             if (noCarrierMs > 0 && reportsPresence && !present && !anyQuality && !locked && !scanner.HasPat && now > scanStart + noCarrierMs) break;
+            // TS - T2: while a TS-in-TS is checked for T2-MI inside, its own tables are not the channels yet; once the
+            // T2-MI inside is found the tables are read again, from the final stream
+            if (_t2mi is { DirectDecap: true } t2n)
+            {
+                if (t2n.NestState == "deciding") { patAt = 0; completeAt = 0; continue; }
+                if (t2n.Nested != null && !nestReset)
+                {
+                    nestReset = true;
+                    scanner = new ServiceScanner();
+                    _scanner = scanner;
+                    patAt = 0; completeAt = 0;
+                    Log.Info($"Scan: T2-MI found inside the TS-in-TS on PID {t2n.Nested.Pid}, reading the channels from it");
+                    continue;
+                }
+            }
             if (probe != null && now < scanStart + 1200 && scanner.IsComplete) continue;   // a moment for the T2-MI probe
             if (probe != null && now < scanStart + 2600 && scanner.IsComplete && probe.Undecided) continue;   // a PID still being tried as T2-MI / TS-in-TS
             if (scanner.HasPat && patAt == 0) patAt = now;
