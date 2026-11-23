@@ -156,7 +156,7 @@ function tpModal(tp) {
       <div class="grid2">${field('Stream ID (ISI)', 'isi', isSet(tp?.isi) ? tp.isi : '', 'inputmode="numeric" placeholder="—"')}${selectF('PLS mode', 'pls', ['Root', 'Gold', 'Combo'], tp?.pls || 'Root')}
       ${field('PLS code', 'plsCode', isSet(tp?.plsCode) && tp.plsCode !== 0 ? tp.plsCode : '', 'inputmode="numeric" placeholder="0"')}${selectF('T2-MI', 't2mi', [['', 'Off'], ['1', 'On']], tp?.t2mi ? '1' : '')}
       ${field('T2-MI PID', 't2miPid', tp?.t2miPid || 4096, 'inputmode="numeric"')}${field('PLP', 'plp', isSet(tp?.plp) ? tp.plp : '', 'inputmode="numeric" placeholder="auto"')}</div>
-      <p class="hint">${t('For multistream transponders (several streams on one frequency) enter the stream ID, and the PLS mode and code when the feed uses them. T2-MI: the transponder carries a DVB-T2 feed; MouadDVB rebuilds its channels from the T2-MI PID and PLP. Leave everything empty for an ordinary transponder.')}</p>`,
+      <p class="hint">${t('For multistream transponders (several streams on one frequency) enter the stream ID, and the PLS mode and code when the feed uses them. T2-MI: the transponder carries a DVB-T2 feed; YOURINADVB rebuilds its channels from the T2-MI PID and PLP. Leave everything empty for an ordinary transponder.')}</p>`,
     foot: `<button class="btn" data-act="modal-close">${t('Cancel')}</button><button class="btn primary" data-act="${id}">${t('Save')}</button>` });
 }
 A['tp-add'] = () => tpModal();
@@ -185,7 +185,7 @@ A['tp-del'] = el => {
     save(); refresh(); toast(`${t('Transponder deleted')}: ${gone.length} ${t('channels removed')}`, 'good');
   } });
 };
-/* Satellites from a MouadDVB JSON file: one record per orbital position (within 0.25°), transponders merged
+/* Satellites from a YOURINADVB JSON file: one record per orbital position (within 0.25°), transponders merged
    within 3 MHz on the same polarization. Returns old id -> new id, so imported channels can follow. */
 function importSats(list) {
   const r = { added: 0, merged: 0, tps: 0, ids: new Map() };
@@ -208,7 +208,7 @@ function importSats(list) {
   }
   return r;
 }
-A['sat-export'] = () => saveFile('mouaddvb-satellites.json', JSON.stringify({ app: 'MouadDVB', kind: 'satellites', sats: S.sats }, null, 2));
+A['sat-export'] = () => saveFile('yourinadvb-satellites.json', JSON.stringify({ app: 'YOURINADVB', kind: 'satellites', sats: S.sats }, null, 2));
 A['sat-import'] = async () => {
   const files = await pickFiles('.json,.xml,.ini,application/json,text/xml', true);
   if (!files.length) return;
@@ -234,7 +234,7 @@ A['sat-import'] = async () => {
     if (!Array.isArray(d.sats)) throw new Error('shape');
     const r = importSats(d.sats);
     save(); refresh(); toast(`${t('New')}: ${r.added} · ${t('Updated')}: ${r.merged} · ${r.tps} ${t('transponders')}`, 'good');
-  } catch (e) { toast(t('That file is not a MouadDVB satellite list.'), 'bad'); }
+  } catch (e) { toast(t('That file is not a YOURINADVB satellite list.'), 'bad'); }
 };
 
 /* ---------- Transponder Scan ---------- */
@@ -286,7 +286,7 @@ SCREENS.scan = () => {
           ${scan.mt2 === '1' ? `${field('BISS key of the T2-MI PID (if it is scrambled)', 'mt2key', scan.mt2key ?? '', 'class="mono" dir="ltr" autocomplete="off" spellcheck="false" placeholder="1122 3366 4455 66FF" data-chg="scan-opt" data-k="mt2key"')}<p class="hint">${t('The PID is descrambled before T2-MI. The key is saved in BISS Manager with the transponder when you save the channels.')}</p>` : ''}` : ''}
         ${scan.mode === 'manual' && NATIVE ? `<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="scan-abertis">${t('Abertis 30°W preset')}</button><button class="btn sm" data-act="scan-analyze" ${hasDevice() && scan.an?.status !== 'running' ? '' : 'disabled'}>${ic('search')}${t('Analyze stream')}</button></div>` : ''}
         ${scan.mode === 'blind' ? `${NATIVE ? `<div class="grid2">${field('From (MHz)', 'bstart', scan.bstart ?? blindRange()[0], 'inputmode="numeric" data-chg="scan-opt" data-k="bstart"')}${field('To (MHz)', 'bstop', scan.bstop ?? blindRange()[1], 'inputmode="numeric" data-chg="scan-opt" data-k="bstop"')}</div>
-          ${selectF('Polarization', 'bpol', [['HV', 'Horizontal and vertical'], ['H', 'Horizontal'], ['V', 'Vertical']], scan.bpol || 'HV', 'data-chg="scan-opt" data-k="bpol"')}` : ''}<p class="hint">${t('Blind scan depends on the tuner chip and driver. MouadDVB enables it only when the card reports support.')}${NATIVE ? ' ' + t('The card finds the transponders first (BLScan2), then their channels are scanned.') : ''}</p>` : ''}
+          ${selectF('Polarization', 'bpol', [['HV', 'Horizontal and vertical'], ['H', 'Horizontal'], ['V', 'Vertical']], scan.bpol || 'HV', 'data-chg="scan-opt" data-k="bpol"')}` : ''}<p class="hint">${t('Blind scan depends on the tuner chip and driver. YOURINADVB enables it only when the card reports support.')}${NATIVE ? ' ' + t('The card finds the transponders first (BLScan2), then their channels are scanned.') : ''}</p>` : ''}
         <div class="lbl">${t('Include')}</div>
         <label class="check"><input id="scan-tv" type="checkbox" data-chg="scan-opt" data-k="tv" ${scan.tv ? 'checked' : ''}>${t('TV channels')}</label>
         <label class="check"><input id="scan-radio" type="checkbox" data-chg="scan-opt" data-k="radio" ${scan.radio ? 'checked' : ''}>${t('Radio channels')}</label>

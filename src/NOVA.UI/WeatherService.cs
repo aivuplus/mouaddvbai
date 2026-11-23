@@ -16,7 +16,7 @@ namespace NOVA.UI;
 /// </summary>
 internal sealed class WeatherService
 {
-    private const string Agent = "MouadDVB/1.3 (+https://t.me/Kingsharing1)";
+    private const string Agent = "YOURINADVB/1.3 (+https://t.me/Kingsharing1)";
     private readonly HttpClient _http;
     private readonly string _file;
     private readonly SemaphoreSlim _searchGate = new(1, 1);

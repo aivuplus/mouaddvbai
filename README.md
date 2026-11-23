@@ -1,4 +1,4 @@
-# MouadDVB
+# YOURINADVB
 
 Satellite TV, IPTV and IP Audio for Windows 10 and 11 (64-bit), based on NOVA DVB Studio, with MD-API (AltDVB compatible) plugins and FFDecsa descrambling in a 32-bit engine process. See `docs/MDAPI-PLUGINS.md`.
 
@@ -7,9 +7,9 @@ Satellite TV, IPTV and IP Audio for Windows 10 and 11 (64-bit), based on NOVA DV
 | `design/` | Interface source, bundled into `src/NOVA.UI/wwwroot/index.html` by `python3 design/build.py` |
 | `src/NOVA.Core` | Tuning model, DiSEqC, LNB, transport stream and service parsing |
 | `src/NOVA.DVB` | BDA tuner graph, TBS driver extension, test-only mock tuner |
-| `src/NOVA.DVB.Host` | The engine process (`engine\MouadDVB.Engine.exe`, 32-bit), so a driver or plugin failure cannot freeze the app |
-| `src/MouadDVB.Plugins` | MD-API plugin host, PAT/PMT watcher, FFDecsa descrambling (ported from MouadSmartDVB) |
-| `tests/MouadDVB.PluginTests` | 32-bit tests of the plugin host with real native plugins |
+| `src/NOVA.DVB.Host` | The engine process (`engine\YOURINADVB.Engine.exe`, 32-bit), so a driver or plugin failure cannot freeze the app |
+| `src/YOURINADVB.Plugins` | MD-API plugin host, PAT/PMT watcher, FFDecsa descrambling (ported from MouadSmartDVB) |
+| `tests/YOURINADVB.PluginTests` | 32-bit tests of the plugin host with real native plugins |
 | `tools/MdApiDiag` | Diagnostic MD-API plugin (no decryption), shipped in `Tools\MdApiDiag` |
 | `src/NOVA.Media` | LibVLC playback |
 | `src/NOVA.Database` | SQLite storage |
@@ -18,9 +18,9 @@ Satellite TV, IPTV and IP Audio for Windows 10 and 11 (64-bit), based on NOVA DV
 | `tests/` | Automated tests |
 | `installer/` | Inno Setup script |
 
-The GitHub workflow builds, tests and produces `MouadDVB-Setup` and `MouadDVB-portable`. See `docs/first-test-tbs6902.md`.
+The GitHub workflow builds, tests and produces `YOURINADVB-Setup` and `YOURINADVB-portable`. See `docs/first-test-tbs6902.md`.
 
-## MouadDVB 1.3.0
+## YOURINADVB 1.3.0
 
 © Mouad — All Rights Reserved · Telegram [@Kingsharing1](https://t.me/Kingsharing1)
 
@@ -30,13 +30,13 @@ The GitHub workflow builds, tests and produces `MouadDVB-Setup` and `MouadDVB-po
 - **Weather** in the top bar: MET Norway forecast for a city chosen in Settings (OpenStreetMap city search),
   kept for offline use.
 - **Subtitles**: external SRT/ASS/VTT files, size, position and file encoding.
-- **Themes** Modern, Cinema and Classic; **info bar designs** MouadDVB, Glass, Classic receiver and Minimal.
+- **Themes** Modern, Cinema and Classic; **info bar designs** YOURINADVB, Glass, Classic receiver and Minimal.
 - **Trial and license**: 3 months free, then a license key, checked by `license-server/` (signed answers,
   works offline for a while, no data is deleted, nothing stops in the middle of watching).
 - IP Audio button in the bottom bar and the player, station picker, one sound at a time.
 - Single-file exes, original icon, copyright in every file. Report: `MOUADDVB_MASTER_REPORT.md`.
 
-## MouadDVB 1.1.0
+## YOURINADVB 1.1.0
 
 - **Rescan without duplicates**: services are identified by satellite + ONID + TSID + SID; only transponders
   scanned completely replace their results; favorites and renamed channels are kept; counts after each save.
@@ -49,7 +49,7 @@ The GitHub workflow builds, tests and produces `MouadDVB-Setup` and `MouadDVB-po
 
 ## NOVA DVB Studio 0.3.0 base (inherited features)
 
-- **Plugins**: a plugins folder (`%LOCALAPPDATA%\MouadDVB\plugins` (JavaScript plugins; MD-API DLL plugins are separate, see `docs/MDAPI-PLUGINS.md`)), turned on and off in
+- **Plugins**: a plugins folder (`%LOCALAPPDATA%\YOURINADVB\plugins` (JavaScript plugins; MD-API DLL plugins are separate, see `docs/MDAPI-PLUGINS.md`)), turned on and off in
   Settings, Plugins. Each plugin declares permissions; NOVA asks before turning on one that runs programs
   or accepts network connections. Guide for writing one: `docs/JS-ADDONS.md` (also placed in the folder).
 - Built-in plugins: **Extra guide sources** (XMLTV), **Stream to the network** (`/live.ts` with only the
@@ -73,7 +73,7 @@ The GitHub workflow builds, tests and produces `MouadDVB-Setup` and `MouadDVB-po
 - **Network search**: a scan can read the NIT and add the transponders it lists.
 - Teletext, audio track and subtitle switching from the info bar or the keyboard.
 
-Not included: blind scan (needs the TBS SDK). MouadDVB adds descrambling only through MD-API plugins that the user supplies
+Not included: blind scan (needs the TBS SDK). YOURINADVB adds descrambling only through MD-API plugins that the user supplies
 (see `docs/MDAPI-PLUGINS.md`); it does not contain keys or connect to servers itself.
 
 Interface tests: `node tests/ui/run-all.cjs` (app mode against a fake engine; needs Playwright).

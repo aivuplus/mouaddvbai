@@ -74,7 +74,7 @@ public sealed class SatIpClient : IDisposable
         if (req.Isi >= 0) Add("isi", req.Isi.ToString(CultureInfo.InvariantCulture));
         if (req.PlsCode > 0) Add("pls", req.PlsCode.ToString(CultureInfo.InvariantCulture));
 
-        Add("pids", pids);                       // full TS: MouadDVB runs its own demux / descrambling downstream
+        Add("pids", pids);                       // full TS: YOURINADVB runs its own demux / descrambling downstream
         return sb.ToString();
     }
 

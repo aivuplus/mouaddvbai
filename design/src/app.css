@@ -714,11 +714,11 @@ button.link:hover { color: var(--fg); }
 .plug-foot details[open] { width: 100%; }
 .field-ta { width: 100%; min-height: 64px; resize: vertical; font: 12.5px/1.5 ui-monospace, Consolas, monospace; color: var(--fg); background: var(--surface-1, #10152e); border: 1px solid var(--line-2); border-radius: var(--r-ctl); padding: 8px 10px; }
 
-/* MouadDVB: the Signal & Tuner pop-up from the player needs room for its two columns */
+/* YOURINADVB: the Signal & Tuner pop-up from the player needs room for its two columns */
 .pop:has(.sig-pop) { max-width: min(520px, calc(100vw - 24px)); }
 .sig-pop { width: min(500px, calc(100vw - 48px)); padding: 6px 8px; }
-/* MouadDVB: IP Audio state on the info bar */
-/* MouadDVB: IP Audio button in the bottom bar and its station picker */
+/* YOURINADVB: IP Audio state on the info bar */
+/* YOURINADVB: IP Audio button in the bottom bar and its station picker */
 .st-ipa { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line, rgba(255,255,255,.14)); background: color-mix(in srgb, var(--accent) 14%, transparent); color: inherit; font: inherit; font-size: 12px; cursor: pointer; max-width: 260px; }
 .st-ipa span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .st-ipa .i { width: 15px; height: 15px; flex: none; color: var(--accent); }
@@ -733,7 +733,7 @@ button.link:hover { color: var(--fg); }
 .ipa-logo { width: 44px; height: 30px; object-fit: contain; border-radius: 6px; background: rgba(255,255,255,.06); display: inline-flex; align-items: center; justify-content: center; }
 .ipa-logo.ph .i { width: 18px; height: 18px; opacity: .7; }
 @media (max-width: 560px) { .st-ipa span { display: none; } }
-/* MouadDVB: license screen, bottom bar chip */
+/* YOURINADVB: license screen, bottom bar chip */
 .lic { display: grid; gap: 10px; }
 .lic p { margin: 0; }
 .lic-mid { gap: 10px; flex-wrap: wrap; }
@@ -970,17 +970,23 @@ html.ip-theater .e2-player { position: fixed; inset: 0; z-index: 900; border-rad
 html.ip-theater .e2-player > .row { display: none; }
 html.ip-theater .e2-player .ip-stage { flex: 1; height: 100%; max-height: none; aspect-ratio: auto; border-radius: 0; }
 
-/* narrow window: the top menu keeps every section visible (labels give way first, then spacing) */
+/* narrow window: every top-menu section stays visible WITH its name - first smaller icons and names, then two rows */
 .nav { justify-content: safe space-evenly; }
-.nav.compact button { min-width: 44px; padding: 8px 8px; }
-.nav.compact button span { display: none; }
-.nav.compact button svg { font-size: 25px; }
-.nav.tight { gap: 0; padding-inline: 6px 24px; justify-content: flex-start; }
-.nav.tight button { min-width: 38px; padding: 7px 6px; }
-.nav.tight button svg { font-size: 22px; }
+.nav.compact { gap: 2px; padding-inline: 8px 30px; }
+.nav.compact button { min-width: 50px; padding: 6px 5px 5px; gap: 3px; font-size: 11.5px; }
+.nav.compact button span { display: block; max-width: 70px; white-space: normal; line-height: 1.1; text-align: center; }
+.nav.compact button svg { font-size: 21px; }
+.nav.tight { flex-wrap: wrap; overflow: visible; row-gap: 2px; justify-content: center; padding-inline: 6px; }
+.nav.tight button { min-width: 46px; padding: 4px 4px 3px; font-size: 11px; }
+.nav.tight button svg { font-size: 18px; }
 
 /* Enigma2 remote: the receiver's own screen beside the remote */
 .e2-remote-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 440px); gap: 12px; align-items: start; }
 @media (max-width: 980px) { .e2-remote-wrap { grid-template-columns: minmax(0, 1fr); } }
 .e2-screen-img { display: grid; place-items: center; aspect-ratio: 16 / 9; margin: 0 10px 8px; border-radius: 10px; background: #000; overflow: hidden; }
 .e2-screen-img img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+/* the name YOURINADVB on one line (it no longer splits into two words) */
+.brand-word b { font-size: 26px; letter-spacing: .06em; white-space: nowrap; }
+.brand-word b i { font-style: normal; font-weight: 400; }
+@media (max-width: 1100px) { .brand-word b { font-size: 21px; } }

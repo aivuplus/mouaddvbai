@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 
 namespace NOVA.Core;
 
-/// <summary>A license answer from the MouadDVB license server (the signed payload).</summary>
+/// <summary>A license answer from the YOURINADVB license server (the signed payload).</summary>
 public sealed class LicenseStatus
 {
     [JsonPropertyName("mid")] public string Mid { get; set; } = "";

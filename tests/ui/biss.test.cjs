@@ -173,7 +173,7 @@ ok(B.bissImport({ keys: [{ key: T1 }] }, [], newId).added.length === 1 && B.biss
 let threw = false; try { B.bissImport({ nope: 1 }, [], newId); } catch (e) { threw = e.message === 'shape'; }
 ok(threw, 'file without a key list refused');
 const ex = B.bissExport(imp.added);
-ok(ex.app === 'MouadDVB' && ex.kind === 'biss' && Array.isArray(ex.biss), 'export keeps the MouadDVB shape (old versions can import it)');
+ok(ex.app === 'YOURINADVB' && ex.kind === 'biss' && Array.isArray(ex.biss), 'export keeps the same shape under the new name (old versions can import it)');
 ok(Object.keys(ex.biss[0]).slice(0, 9).join(',') === 'id,status,label,key,target,satpos,frequency,polarity,pid', 'export field order');
 ok(ex.biss[0].extra.note === 'kept' && ex.biss[0].provider === 'Test', 'export keeps unknown fields');
 const round = B.bissImport(JSON.parse(JSON.stringify(ex)), [], newId);

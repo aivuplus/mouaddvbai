@@ -8,7 +8,7 @@ namespace NOVA.DVB;
 /// The local card through CrazyCat's StreamReader.dll (StreamReaderEx API 3.3, the library behind CrazyScan,
 /// BLScan2, EBSpro and DVB Dream's blind scan). Declarations follow the SDK's StreamReader.h and StreamReaderDLL.h:
 /// every function is cdecl (WINAPIV), the data, enumeration and blind-scan callbacks are stdcall, SEARCH_RESULT has
-/// the default 8-byte packing (120 bytes on x86). StreamReader.dll is not shipped with MouadDVB: the user copies it
+/// the default 8-byte packing (120 bytes on x86). StreamReader.dll is not shipped with YOURINADVB: the user copies it
 /// (32-bit) beside the engine or the app. It opens the card itself, so it is used instead of BDA, never beside it.
 /// </summary>
 public sealed class StreamReaderTuner : ITunerDevice

@@ -1,4 +1,4 @@
-/* MouadDVB interface changes on top of NOVA DVB Studio: a cleaner live view, the signal panel on demand,
+/* YOURINADVB interface changes on top of NOVA DVB Studio: a cleaner live view, the signal panel on demand,
    and keyboard and mouse control of the picture. */
 
 /* The side menu and the cards beside and under the picture (Signal, guide, quick tools) are off by default:
@@ -15,7 +15,7 @@ if (!S.layoutV2) {
   save();
 }
 
-/* MouadDVB 1.1 raised the buffer to 1000 ms, which made every channel change about half a second slower.
+/* YOURINADVB 1.1 raised the buffer to 1000 ms, which made every channel change about half a second slower.
    500 ms is the new default (the buffer is in Settings, Playback, for a channel that stutters). Once. */
 if (!S.settings.bufV3) { if (Number(S.settings.buffer) === 1000) S.settings.buffer = 500; S.settings.bufV3 = true; }
 

@@ -143,7 +143,7 @@ public partial class MainWindow : Window
         }
         catch (WebView2RuntimeNotFoundException)
         {
-            MessageBox.Show(this, $"MouadDVB needs the Microsoft Edge WebView2 Runtime.\n\nInstall it from:\n{WebView2DownloadUrl}\n\nthen start MouadDVB again.", "MouadDVB");
+            MessageBox.Show(this, $"YOURINADVB needs the Microsoft Edge WebView2 Runtime.\n\nInstall it from:\n{WebView2DownloadUrl}\n\nthen start YOURINADVB again.", "YOURINADVB");
             try { Process.Start(new ProcessStartInfo(WebView2DownloadUrl) { UseShellExecute = true }); } catch (Exception ex) { Log.Warn($"Open WebView2 download page: {ex.Message}"); }
             Close();
             return;
@@ -154,11 +154,11 @@ public partial class MainWindow : Window
             if (!gpuOff)
             {
                 try { File.WriteAllText(GpuOffFlag, "1"); } catch (Exception wex) { Log.Warn($"Write GPU-off flag: {wex.Message}"); }
-                MessageBox.Show(this, "MouadDVB could not start its interface. It will use safe graphics mode next time — please start MouadDVB again.", "MouadDVB");
+                MessageBox.Show(this, "YOURINADVB could not start its interface. It will use safe graphics mode next time — please start YOURINADVB again.", "YOURINADVB");
             }
             else
             {
-                MessageBox.Show(this, "MouadDVB could not start its interface (WebView2). Please reinstall the Microsoft Edge WebView2 Runtime, then try again.", "MouadDVB");
+                MessageBox.Show(this, "YOURINADVB could not start its interface (WebView2). Please reinstall the Microsoft Edge WebView2 Runtime, then try again.", "YOURINADVB");
             }
             Close();
             return;
@@ -274,7 +274,7 @@ public partial class MainWindow : Window
 
     /// <summary>
     /// Subtitle size, position and file encoding from Settings. LibVLC takes them when it starts, so a change
-    /// applies from the next start of MouadDVB (the Settings page says so).
+    /// applies from the next start of YOURINADVB (the Settings page says so).
     /// </summary>
     private List<string> SubtitleArgs()
     {
@@ -298,7 +298,7 @@ public partial class MainWindow : Window
     /// <summary>The user picks a subtitle file for what plays now.</summary>
     private void PickSubtitleFile()
     {
-        var dlg = new OpenFileDialog { Filter = "Subtitles (*.srt;*.ass;*.ssa;*.vtt;*.sub;*.smi)|*.srt;*.ass;*.ssa;*.vtt;*.sub;*.smi|All files|*.*", Title = "MouadDVB" };
+        var dlg = new OpenFileDialog { Filter = "Subtitles (*.srt;*.ass;*.ssa;*.vtt;*.sub;*.smi)|*.srt;*.ass;*.ssa;*.vtt;*.sub;*.smi|All files|*.*", Title = "YOURINADVB" };
         if (dlg.ShowDialog(this) != true) return;
         bool ok = _player?.AddSubtitleFile(dlg.FileName) ?? false;
         Log.Info($"Subtitle file {(ok ? "added" : "refused")}: {Path.GetFileName(dlg.FileName)}");
@@ -381,7 +381,7 @@ public partial class MainWindow : Window
         if (!File.Exists(GpuOffFlag) && Environment.GetEnvironmentVariable("MOUADDVB_DISABLE_GPU") != "1")
         {
             try { File.WriteAllText(GpuOffFlag, "1"); } catch (Exception ex) { Log.Warn($"Write GPU-off flag: {ex.Message}"); }
-            MessageBox.Show(this, "The MouadDVB interface did not load (this can be a graphics problem). Safe graphics mode has been enabled — please close and reopen MouadDVB.", "MouadDVB");
+            MessageBox.Show(this, "The YOURINADVB interface did not load (this can be a graphics problem). Safe graphics mode has been enabled — please close and reopen YOURINADVB.", "YOURINADVB");
         }
     }
 
@@ -906,8 +906,9 @@ public partial class MainWindow : Window
             if (key != null)
             {
                 var exe = Environment.ProcessPath ?? "";
-                if (on && exe.Length > 0) key.SetValue("MouadDVB", $"\"{exe}\"");
-                else key.DeleteValue("MouadDVB", throwOnMissingValue: false);
+                key.DeleteValue("MouadDVB", throwOnMissingValue: false);          // the entry of the old name
+                if (on && exe.Length > 0) key.SetValue("YOURINADVB", $"\"{exe}\"");
+                else key.DeleteValue("YOURINADVB", throwOnMissingValue: false);
                 ok = true;
             }
         }
@@ -1003,7 +1004,7 @@ public partial class MainWindow : Window
     private static HttpClient CreateHttp()
     {
         var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("MouadDVB/1.1");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("YOURINADVB/1.1");
         return http;
     }
 
@@ -1181,7 +1182,7 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Plugins live in %LOCALAPPDATA%\MouadDVB\addons, one folder each with plugin.json and main.js.
+    /// Plugins live in %LOCALAPPDATA%\YOURINADVB\addons, one folder each with plugin.json and main.js.
     /// The interface runs them; this only reads the files. A guide is placed in the folder the first time.
     /// </summary>
     private void ListPlugins()
@@ -1314,7 +1315,7 @@ public partial class MainWindow : Window
     /// <summary>The user picks a player program by hand.</summary>
     private void ExtBrowse()
     {
-        var dlg = new OpenFileDialog { Filter = "Programs (*.exe)|*.exe", Title = "MouadDVB" };
+        var dlg = new OpenFileDialog { Filter = "Programs (*.exe)|*.exe", Title = "YOURINADVB" };
         var reply = new JsonObject { ["evt"] = "extBrowse" };
         if (dlg.ShowDialog(this) == true) reply["path"] = dlg.FileName;
         Post(reply.ToJsonString());
@@ -1494,7 +1495,7 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Screenshot of the picture on screen (LibVLC), as PNG in the chosen folder or Pictures\MouadDVB, named after
+    /// Screenshot of the picture on screen (LibVLC), as PNG in the chosen folder or Pictures\YOURINADVB, named after
     /// the channel and the time. LibVLC writes the file a moment after the call; the reply follows once it exists.
     /// </summary>
     private void TakeSnapshot(JsonObject m)
@@ -1503,11 +1504,11 @@ public partial class MainWindow : Window
         try
         {
             string folder = ((string?)m["folder"] ?? "").Trim();
-            if (folder.Length == 0) folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "MouadDVB");
+            if (folder.Length == 0) folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "YOURINADVB");
             Directory.CreateDirectory(folder);
-            string name = (string?)m["name"] ?? "MouadDVB";
+            string name = (string?)m["name"] ?? "YOURINADVB";
             foreach (char c in Path.GetInvalidFileNameChars()) name = name.Replace(c, '_');
-            name = name.Trim().Length == 0 ? "MouadDVB" : name.Trim();
+            name = name.Trim().Length == 0 ? "YOURINADVB" : name.Trim();
             string path = Path.Combine(folder, $"{name}_{DateTime.Now:yyyyMMdd_HHmmss}.png");
             if (_lav?.IsPlaying == true) { reply["error"] = "lav"; Post(reply.ToJsonString()); return; }
             if (_player is null || !_player.Snapshot(path)) { reply["error"] = "noPicture"; Post(reply.ToJsonString()); return; }
@@ -1722,6 +1723,6 @@ public partial class MainWindow : Window
         _radio?.Dispose();
         _engine.Dispose();
         _store.Dispose();                // waits for state and guide writes still in the background
-        Log.Info("MouadDVB closed");
+        Log.Info("YOURINADVB closed");
     }
 }

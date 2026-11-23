@@ -25,11 +25,11 @@ namespace MouadDVB.Plugins
         }
     }
 
-    /// <summary>Folders used by the plugin system. User data lives in %LOCALAPPDATA%\MouadDVB (writable, kept on updates).</summary>
+    /// <summary>Folders used by the plugin system. User data lives in %LOCALAPPDATA%\YOURINADVB (writable, kept on updates).</summary>
     public static class AppPaths
     {
         public static string AppDir { get; private set; } = AppContext.BaseDirectory.TrimEnd('\\', '/');
-        public static string Data { get; private set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MouadDVB");
+        public static string Data { get; private set; } = NOVA.Logging.DataFolder.Path;
         /// <summary>MD-API plugins (each may sit in its own sub-folder with its ini / key files, like AltDVB's Plugins\Av0).</summary>
         public static string Plugins { get { return Ensure(Path.Combine(Data, "Plugins")); } }
         /// <summary>FFDecsa.dll (32-bit) goes here.</summary>

@@ -1,6 +1,6 @@
 /* Plugins. Each one is a folder with plugin.json (id, name, version, permissions, settings, actions)
    and main.js, which receives a "nova" object and may use only what its permissions allow.
-   Built-in plugins ship with MouadDVB; others go in %LOCALAPPDATA%\MouadDVB\addons.
+   Built-in plugins ship with YOURINADVB; others go in %LOCALAPPDATA%\YOURINADVB\addons.
    All are off until turned on in Settings, Plugins. See plugins-guide.md for the full interface. */
 const APP_VERSION = '0.3.0';
 Object.assign(ICONS, {
@@ -32,7 +32,7 @@ function perr(p, e) {
   p.error = String(e?.message || e);
   plog(p, `${t('Error')}: ${p.error}`);
 }
-/* Runs plugin code so that a mistake in one plugin never stops MouadDVB or another plugin. */
+/* Runs plugin code so that a mistake in one plugin never stops YOURINADVB or another plugin. */
 function guard(p, fn, ...args) {
   try {
     const r = fn(...args);
@@ -141,7 +141,7 @@ function pluginEmit(ev, data) {
   for (const p of PL.list) if (p.running) for (const [e, fn] of p.rt.subs) if (e === ev) guard(p, fn, data);
 }
 
-/* Reads a manifest and checks the fields MouadDVB relies on. */
+/* Reads a manifest and checks the fields YOURINADVB relies on. */
 function readManifest(raw) {
   const m = typeof raw === 'string' ? JSON.parse(raw) : raw;
   if (!m || !/^[a-z0-9][a-z0-9._-]{1,59}$/.test(m.id || '')) throw new Error(t('plugin.json needs an id of lower-case letters, digits, dots or dashes'));
@@ -206,7 +206,7 @@ function plugCard(p) {
       ${!p.builtin && NATIVE ? `<button class="btn sm danger" data-act="plug-remove" data-v="${esc(p.dir || m.id)}">${ic('trash')}${t('Remove')}</button>` : ''}</div>
   </article>`;
 }
-CAT_BODY.plugins = () => `<div class="ib-sample">${ic('plug')}<span>${t('Plugins add features to MouadDVB. Each one asks only for what it needs, and stays off until you turn it on.')}</span></div>
+CAT_BODY.plugins = () => `<div class="ib-sample">${ic('plug')}<span>${t('Plugins add features to YOURINADVB. Each one asks only for what it needs, and stays off until you turn it on.')}</span></div>
   <div class="row">${NATIVE ? `<button class="btn sm primary" data-act="plug-install">${ic('upload')}${t('Install plugin (.zip)')}</button><button class="btn sm" data-act="plug-folder">${ic('folder')}${t('Open plugins folder')}</button><button class="btn sm" data-act="plug-reload">${ic('refresh')}${t('Reload plugins')}</button>` : `<span class="hint">${t('Plugins from a folder load in the Windows app.')}</span>`}<button class="btn sm" data-act="plug-guide">${ic('text')}${t('How to write a plugin')}</button></div>
   <div class="plugs">${PL.list.map(plugCard).join('') || `<div class="empty">${ic('plug')}<span>${t('No plugins')}</span></div>`}</div>`;
 CATS.splice(CATS.findIndex(c => c[0] === 'picons') + 1, 0, ['plugins', 'plug', 'Plugins']);
@@ -225,7 +225,7 @@ CHG['plug-on'] = el => {
   if (!risky.length) { setPluginOn(p, true); return; }
   el.checked = false;
   confirmBox({ title: `${t('Turn on')} ${t(p.manifest.name)}?`,
-    msg: `${t('This plugin asks to')}: ${risky.map(k => t(PERMS[k][1])).join(', ')}. ${t(p.builtin ? 'It comes with MouadDVB.' : 'Turn it on only if you trust where it came from.')}`,
+    msg: `${t('This plugin asks to')}: ${risky.map(k => t(PERMS[k][1])).join(', ')}. ${t(p.builtin ? 'It comes with YOURINADVB.' : 'Turn it on only if you trust where it came from.')}`,
     yes: t('Turn on'), danger: false, onYes: () => setPluginOn(p, true) });
 };
 CHG['plug-set'] = el => {
@@ -258,7 +258,7 @@ A['plug-install'] = async () => {
   if (r.ok) toast(`${t('Plugin installed')}: ${r.dir}. ${t('Turn it on below.')}`, 'good');
   else toast(`${t('The plugin could not be installed')}: ${r.error || ''}`, 'bad');
 };
-A['plug-guide'] = () => openModal({ title: t('How to write a plugin'), width: 640, body: `<p class="sub">${t('Make a folder in the plugins folder with two files. MouadDVB lists it after Reload plugins.')}</p>
+A['plug-guide'] = () => openModal({ title: t('How to write a plugin'), width: 640, body: `<p class="sub">${t('Make a folder in the plugins folder with two files. YOURINADVB lists it after Reload plugins.')}</p>
   <pre class="plug-log" dir="ltr">plugin.json
 {
   "id": "my-plugin",

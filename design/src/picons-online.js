@@ -1,6 +1,6 @@
 /* Channel logos from the internet. The default source is the picons project (github.com/picons/picons),
    which publishes logos with two indexes: srp.index maps a service reference (SID_TSID_ONID_NAMESPACE)
-   to a logo, and utf8snp.index maps a lower-case channel name to a logo. MouadDVB tries the service
+   to a logo, and utf8snp.index maps a lower-case channel name to a logo. YOURINADVB tries the service
    reference first, then the name. A custom server works with an address pattern such as
    https://example.com/picon/{srp}.png, where {srp} is the Enigma2 picon file name. */
 const PIC = { srp: null, snp: null, norm: null, logos: null, loading: null, busy: false, done: 0, total: 0, hit: 0 };

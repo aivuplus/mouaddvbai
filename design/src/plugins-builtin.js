@@ -1,9 +1,9 @@
-/* Plugins that come with MouadDVB. They use the same "nova" interface as plugins from the folder,
+/* Plugins that come with YOURINADVB. They use the same "nova" interface as plugins from the folder,
    so they double as working examples. */
 const BUILTIN_PLUGINS = [
   {
     manifest: {
-      id: 'nova.guide-sources', name: 'Extra guide sources', version: '1.0.0', author: 'MouadDVB', icon: 'cal',
+      id: 'nova.guide-sources', name: 'Extra guide sources', version: '1.0.0', author: 'YOURINADVB', icon: 'cal',
       description: 'Adds programs from one or more XMLTV addresses to the guide, next to the broadcast listings, and refreshes them on a schedule.',
       permissions: ['epg', 'http'],
       settings: [
@@ -34,7 +34,7 @@ const BUILTIN_PLUGINS = [
   },
   {
     manifest: {
-      id: 'nova.lan-stream', name: 'Stream to the network', version: '1.0.0', author: 'MouadDVB', icon: 'cast',
+      id: 'nova.lan-stream', name: 'Stream to the network', version: '1.0.0', author: 'YOURINADVB', icon: 'cast',
       description: 'Sends the channel on screen to other devices at home. Open the address in VLC, Kodi or a TV app. The transponder address carries every channel on it.',
       permissions: ['server', 'channels'],
       settings: [{ key: 'port', label: 'Port', type: 'number', default: 8001, help: 'Change it if another program uses this port.' }],
@@ -56,8 +56,8 @@ const BUILTIN_PLUGINS = [
   },
   {
     manifest: {
-      id: 'nova.phone-remote', name: 'Phone remote', version: '1.0.0', author: 'MouadDVB', icon: 'phone',
-      description: 'Control MouadDVB from a phone on the same network: channel list, up and down, volume, info bar and recording. The phone needs the PIN shown here.',
+      id: 'nova.phone-remote', name: 'Phone remote', version: '1.0.0', author: 'YOURINADVB', icon: 'phone',
+      description: 'Control YOURINADVB from a phone on the same network: channel list, up and down, volume, info bar and recording. The phone needs the PIN shown here.',
       permissions: ['server', 'channels', 'player'],
       settings: [
         { key: 'port', label: 'Port', type: 'number', default: 8080 },
@@ -68,7 +68,7 @@ const BUILTIN_PLUGINS = [
     main(nova) {
       const state = () => {
         const s = nova.player.state();
-        return { app: 'MouadDVB', channel: s.channel, playing: s.playing, volume: s.volume, muted: s.muted, recording: s.recording, now: s.now,
+        return { app: 'YOURINADVB', channel: s.channel, playing: s.playing, volume: s.volume, muted: s.muted, recording: s.recording, now: s.now,
           channels: nova.channels().slice(0, 800).map(c => ({ id: c.id, name: c.name, number: c.number, type: c.type })) };
       };
       const push = () => nova.server.remoteState(state());
@@ -103,7 +103,7 @@ const BUILTIN_PLUGINS = [
   },
   {
     manifest: {
-      id: 'nova.after-recording', name: 'After recording', version: '1.0.0', author: 'MouadDVB', icon: 'terminal',
+      id: 'nova.after-recording', name: 'After recording', version: '1.0.0', author: 'YOURINADVB', icon: 'terminal',
       description: 'When a recording ends, turns it into MP4 with FFmpeg (no quality loss), or runs a program of your choice on it.',
       permissions: ['exec', 'recordings'],
       settings: [

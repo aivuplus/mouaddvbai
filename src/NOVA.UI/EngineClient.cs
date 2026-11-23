@@ -21,8 +21,9 @@ internal sealed class EngineClient : IDisposable
         {
             if (_disposed || _proc is { HasExited: false }) return;
             // 32-bit engine (plugins) in its own folder: its self-contained x86 runtime cannot share the app's x64 folder
-            var exe = Path.Combine(AppContext.BaseDirectory, "engine", "MouadDVB.Engine.exe");
-            if (!File.Exists(exe)) exe = Path.Combine(AppContext.BaseDirectory, "MouadDVB.Engine.exe");
+            var exe = Path.Combine(AppContext.BaseDirectory, "engine", "YOURINADVB.Engine.exe");
+            if (!File.Exists(exe)) exe = Path.Combine(AppContext.BaseDirectory, "YOURINADVB.Engine.exe");
+            if (!File.Exists(exe)) exe = Path.Combine(AppContext.BaseDirectory, "engine", "MouadDVB.Engine.exe");   // an older build beside it
             var pipe = $"nova-ts-{Environment.ProcessId}-{Environment.TickCount64}";
             _proc = new Process
             {

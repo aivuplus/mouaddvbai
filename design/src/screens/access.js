@@ -18,7 +18,7 @@ Object.assign(AR, {
   'Server profiles are stored only. A plugin connects to a server with its own configuration file.': 'ملفات السيرفرات محفوظة فقط. الإضافة تتصل بالسيرفر عبر ملف إعداداتها الخاص.',
   'MD-API plugins': 'إضافات MD-API', 'Plugins run in the Windows app.': 'الإضافات تعمل في تطبيق Windows فقط.', 'Waiting for the engine...': 'في انتظار المحرك...',
   'Loading plugins...': 'جارٍ تحميل الإضافات...', 'No plugin found.': 'لا توجد إضافات.', 'Open plugins folder': 'فتح مجلد الإضافات', 'Open Csa folder': 'فتح مجلد Csa',
-  'Put 32-bit MD-API plugins (with their ini and key files, each in its own sub-folder if you like) in the plugins folder, and FFDecsa.dll in the Csa folder, then restart MouadDVB.': 'ضع إضافات MD-API بنسخة 32-bit مع ملفات ini والمفاتيح الخاصة بها (يمكن وضع كل إضافة في مجلد فرعي) في مجلد الإضافات، وضع FFDecsa.dll في مجلد Csa، ثم أعد تشغيل MouadDVB.',
+  'Put 32-bit MD-API plugins (with their ini and key files, each in its own sub-folder if you like) in the plugins folder, and FFDecsa.dll in the Csa folder, then restart YOURINADVB.': 'ضع إضافات MD-API بنسخة 32-bit مع ملفات ini والمفاتيح الخاصة بها (يمكن وضع كل إضافة في مجلد فرعي) في مجلد الإضافات، وضع FFDecsa.dll في مجلد Csa، ثم أعد تشغيل YOURINADVB.',
   'filters': 'فلاتر', 'data blocks': 'كتل بيانات', 'Open': 'فتح', 'Decryption (CSA)': 'فك التشفير (CSA)', 'Loaded': 'محمّل', 'Not loaded': 'غير محمّل',
   'Even key': 'المفتاح الزوجي', 'Odd key': 'المفتاح الفردي', 'Key source': 'مصدر المفتاح', 'Keys received': 'المفاتيح المستلمة', 'Channel': 'القناة',
   'Waiting for the channel data': 'في انتظار بيانات القناة', 'No data': 'لا توجد بيانات', 'Scrambled': 'مشفرة', 'Descrambled': 'تم فك التشفير', 'Free to air': 'مفتوحة',
@@ -33,7 +33,7 @@ Object.assign(AR, {
   'Key for the T2-MI PID of this transponder (descrambled before T2-MI)': 'مفتاح لـ PID الخاص بـ T2-MI في هذا التردد (يُفك قبل T2-MI)',
   'T2-MI PID (before T2-MI)': 'PID الخاص بـ T2-MI (قبل T2-MI)', 'Scan form': 'نموذج البحث',
   'Link the key to a transponder that has T2-MI on.': 'اربط المفتاح بتردد مفعّل فيه T2-MI.',
-  'That file is not a key list (MouadDVB JSON, or lines of: SatPos Frequency Polarity PID KEY).': 'هذا الملف ليس قائمة مفاتيح (MouadDVB JSON، أو أسطر: SatPos Frequency Polarity PID KEY).',
+  'That file is not a key list (YOURINADVB JSON, or lines of: SatPos Frequency Polarity PID KEY).': 'هذا الملف ليس قائمة مفاتيح (YOURINADVB JSON، أو أسطر: SatPos Frequency Polarity PID KEY).',
   'These keys decrypt the T2-MI PID before decapsulation. Scan each transponder with T2-MI on (that PID) to receive its channels.': 'هذه المفاتيح تفك تشفير PID الخاص بـ T2-MI قبل فك التغليف. ابحث في كل تردد مع تفعيل T2-MI (بذلك الـ PID) لاستقبال قنواته.', 'Not applied: the engine refused the key': 'لم يُطبَّق: المحرك رفض المفتاح', 'Replaced by plugin keys': 'استُبدل بمفاتيح الإضافة', 'No BISS key for this channel': 'لا يوجد مفتاح BISS لهذه القناة',
   'A BISS key is linked, but FFDecsa.dll is not loaded (CAM page).': 'يوجد مفتاح BISS مرتبط، لكن FFDecsa.dll غير محمّل (صفحة CAM).',
   'Two different BISS keys match this channel. None was applied: fix the links in BISS Manager.': 'مفتاحا BISS مختلفان يطابقان هذه القناة. لم يُطبَّق أي منهما: صحّح الربط في إدارة BISS.',
@@ -63,7 +63,7 @@ function plugPane() {
     ${P.crashed ? `<div class="note">${ic('alert')}<div>${t('A plugin was disabled because it crashed the engine')}: <b class="ltr">${esc(P.crashed)}</b></div></div>` : ''}
     <div style="display:grid;gap:8px">${list}</div>
     <div class="row" style="margin:10px 0 4px"><button class="btn sm" data-act="md-folder" data-v="plugins">${ic('folder')}${t('Open plugins folder')}</button><button class="btn sm" data-act="md-folder" data-v="csa">${ic('folder')}${t('Open Csa folder')}</button></div>
-    <p class="hint">${t('Put 32-bit MD-API plugins (with their ini and key files, each in its own sub-folder if you like) in the plugins folder, and FFDecsa.dll in the Csa folder, then restart MouadDVB.')}</p>
+    <p class="hint">${t('Put 32-bit MD-API plugins (with their ini and key files, each in its own sub-folder if you like) in the plugins folder, and FFDecsa.dll in the Csa folder, then restart YOURINADVB.')}</p>
     <div class="card-head" style="margin-top:8px">${ic('key')}<h2>${t('Decryption (CSA)')}</h2></div>
     <div class="set-row"><div><b>FFDecsa</b><small class="ltr" style="word-break:break-all">${esc(c.loaded ? c.path || '' : c.error || '')}</small></div>${stateTag(c.loaded ? 'good' : 'bad', c.loaded ? 'Loaded' : 'Not loaded')}</div>
     <div class="set-row"><div><b>${t('Channel')}</b><small class="ltr">${g ? `${esc(g.name)} &nbsp;•&nbsp; SID ${g.sid}${g.ca ? ` &nbsp;•&nbsp; CA ${esc(g.ca)}` : ''}` : t('No channel playing')}</small></div>${ps ? stateTag(ps[0], ps[1]) : ''}</div>
@@ -119,15 +119,15 @@ Object.assign(AR, {
   'This key is already stored with the same link.': 'هذا المفتاح محفوظ مسبقاً بنفس الربط.',
   'Another key is already linked here': 'يوجد مفتاح آخر مرتبط هنا', 'Edit or delete that key first.': 'عدّل ذلك المفتاح أو احذفه أولاً.',
   'The same key is also stored as': 'نفس المفتاح محفوظ أيضاً باسم',
-  'This is a 32-digit BISS2 (AES-128) key. MouadDVB descrambles DVB-CSA only (FFDecsa.dll), so it cannot use this key.': 'هذا مفتاح BISS2 (AES-128) من 32 رقماً. MouadDVB يفك تشفير DVB-CSA فقط (FFDecsa.dll)، لذلك لا يمكنه استعمال هذا المفتاح.',
+  'This is a 32-digit BISS2 (AES-128) key. YOURINADVB descrambles DVB-CSA only (FFDecsa.dll), so it cannot use this key.': 'هذا مفتاح BISS2 (AES-128) من 32 رقماً. YOURINADVB يفك تشفير DVB-CSA فقط (FFDecsa.dll)، لذلك لا يمكنه استعمال هذا المفتاح.',
   'Enter a key.': 'أدخل مفتاحاً.', 'Use only 0-9 and A-F.': 'استعمل فقط 0-9 و A-F.', 'A BISS key has 12 or 16 hex digits.': 'مفتاح BISS يتكون من 12 أو 16 رقماً ست عشرياً.',
   'Format and checksum are valid.': 'الصيغة ومجموع التحقق صحيحان.', 'Checksum bytes added.': 'تمت إضافة بايتات مجموع التحقق.',
   'Format is valid, but the checksum bytes do not match. Check the key.': 'الصيغة صحيحة لكن بايتات مجموع التحقق غير متطابقة. راجع المفتاح.',
   'Key import': 'استيراد المفاتيح', 'imported': 'تم استيرادها', 'duplicates skipped': 'مكررة تم تجاوزها', 'already linked to another key': 'مرتبطة مسبقاً بمفتاح آخر',
   'invalid': 'غير صالحة', 'unsupported (BISS2 / AES)': 'غير مدعومة (BISS2 / AES)', 'Not a key record.': 'ليس سجل مفتاح.',
-  'That file is not a key list (MouadDVB JSON: { "biss": [ ... ] } or a list of keys).': 'هذا الملف ليس قائمة مفاتيح (MouadDVB JSON: { "biss": [ ... ] } أو قائمة مفاتيح).',
+  'That file is not a key list (YOURINADVB JSON: { "biss": [ ... ] } or a list of keys).': 'هذا الملف ليس قائمة مفاتيح (YOURINADVB JSON: { "biss": [ ... ] } أو قائمة مفاتيح).',
   'That file could not be read as JSON.': 'تعذرت قراءة الملف بصيغة JSON.',
-  'MouadDVB checks the key format and finds the channel here. In the Windows app a matched key is applied with FFDecsa.dll when its channel plays, and the status shows whether the picture was really descrambled.': 'يتحقق MouadDVB هنا من صيغة المفتاح ويجد القناة المطابقة. في تطبيق Windows يُطبَّق المفتاح المطابق بواسطة FFDecsa.dll عند تشغيل قناته، وتُظهر الحالة هل تم فك التشفير فعلاً.',
+  'YOURINADVB checks the key format and finds the channel here. In the Windows app a matched key is applied with FFDecsa.dll when its channel plays, and the status shows whether the picture was really descrambled.': 'يتحقق YOURINADVB هنا من صيغة المفتاح ويجد القناة المطابقة. في تطبيق Windows يُطبَّق المفتاح المطابق بواسطة FFDecsa.dll عند تشغيل قناته، وتُظهر الحالة هل تم فك التشفير فعلاً.',
   'A key is applied with FFDecsa.dll (DVB-CSA) when its channel plays. "Descrambling verified" appears only after the engine found valid video or audio data in the descrambled stream. BISS2 (AES) and BISS-E with an injected ID are not supported.': 'يُطبَّق المفتاح بواسطة FFDecsa.dll (DVB-CSA) عند تشغيل قناته. لا تظهر «تم التحقق من فك التشفير» إلا بعد أن يجد المحرك بيانات صوت أو صورة صالحة في البث بعد فك التشفير. BISS2 (AES) و BISS-E بمعرّف مُدخَل غير مدعومين.',
 });
 const maskKey = k => `${k.slice(0, 2)}•• •••• •••• ••${k.slice(-2)}`;
@@ -170,7 +170,7 @@ SCREENS.biss = () => {
       <td>${stateTag(st[0], st[1])}${res.warn ? ' ' + stateTag('warn', 'Check key') : ''}${b.verifiedAt && !bissLive(b) ? `<small class="sub ltr" style="display:block">${esc(fmtDayShort(b.verifiedAt))} ${esc(fmtTime(b.verifiedAt))}${b.verifiedOn ? ` · ${esc(b.verifiedOn)}` : ''}</small>` : ''}</td>
       <td><div class="acts"><button class="icon-btn" data-act="biss-show" data-v="${b.id}" aria-label="${t(shown.has(b.id) ? 'Hide key' : 'Show key')}" data-tip="${t(shown.has(b.id) ? 'Hide key' : 'Show key')}">${ic(shown.has(b.id) ? 'eyeoff' : 'eye')}</button><button class="icon-btn" data-act="biss-edit" data-v="${b.id}" aria-label="${t('Edit')}" data-tip="${t('Edit')}">${ic('edit')}</button><button class="icon-btn" data-act="biss-del" data-v="${b.id}" aria-label="${t('Delete')}" data-tip="${t('Delete')}">${ic('trash')}</button></div></td></tr>`; }).join('')}</tbody></table>
     ${S.biss.length ? (list.length ? '' : `<div class="empty">${ic('search')}<span>${t('No key matches this filter.')}</span></div>`) : `<div class="empty">${ic('key')}<span>${t('No keys yet.')}</span></div>`}</div>
-    <div class="note">${ic('shield')}<div>${t(NATIVE ? 'A key is applied with FFDecsa.dll (DVB-CSA) when its channel plays. "Descrambling verified" appears only after the engine found valid video or audio data in the descrambled stream. BISS2 (AES) and BISS-E with an injected ID are not supported.' : 'MouadDVB checks the key format and finds the channel here. In the Windows app a matched key is applied with FFDecsa.dll when its channel plays, and the status shows whether the picture was really descrambled.')}</div></div></section></div>`;
+    <div class="note">${ic('shield')}<div>${t(NATIVE ? 'A key is applied with FFDecsa.dll (DVB-CSA) when its channel plays. "Descrambling verified" appears only after the engine found valid video or audio data in the descrambled stream. BISS2 (AES) and BISS-E with an injected ID are not supported.' : 'YOURINADVB checks the key format and finds the channel here. In the Windows app a matched key is applied with FFDecsa.dll when its channel plays, and the status shows whether the picture was really descrambled.')}</div></div></section></div>`;
 };
 /* Set in native.js: re-sends the key of the channel that is playing after keys changed (no restart of the picture). */
 let bissApplyNow = () => {};
@@ -228,10 +228,10 @@ A['biss-import'] = async () => {
   if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
     let d;
     try { d = JSON.parse(text); } catch (e) { toast(t('That file could not be read as JSON.'), 'bad'); return; }
-    try { r = bissImport(d, S.biss, uid); } catch (e) { toast(t('That file is not a key list (MouadDVB JSON: { "biss": [ ... ] } or a list of keys).'), 'bad'); return; }
+    try { r = bissImport(d, S.biss, uid); } catch (e) { toast(t('That file is not a key list (YOURINADVB JSON: { "biss": [ ... ] } or a list of keys).'), 'bad'); return; }
   } else {
     /* SoftCam-style "fixed keys before T2-MI" text file */
-    try { r = bissImportKeyFile(text, S.biss, uid); kind = 't2mi'; } catch (e) { toast(t('That file is not a key list (MouadDVB JSON, or lines of: SatPos Frequency Polarity PID KEY).'), 'bad'); return; }
+    try { r = bissImportKeyFile(text, S.biss, uid); kind = 't2mi'; } catch (e) { toast(t('That file is not a key list (YOURINADVB JSON, or lines of: SatPos Frequency Polarity PID KEY).'), 'bad'); return; }
   }
   S.biss.push(...r.added);
   save(); refresh(); bissApplyNow();
@@ -257,7 +257,7 @@ SCREENS.picons = () => {
   const list = (PM.filter === 'missing' ? missing : all).filter(c => c.name.toLowerCase().includes(PM.q.toLowerCase()));
   const src = S.settings.piconSource === 'custom' ? t('your own server') : 'picons (github.com/picons/picons)';
   return `<div class="page">${pageHead('pic', 'Picon Manager', 'Channel logos from the internet or from your own files. PNG and SVG, transparent backgrounds supported.', `<button class="btn" data-act="pic-bulk" ${all.length ? '' : 'disabled'}>${ic('upload')}${t('Import logo set')}</button>${NATIVE ? `<button class="btn" data-act="pic-clear">${ic('trash')}${t('Clear logo cache')}</button>` : ''}<button class="btn primary" data-act="pic-online" ${all.length && !PIC.busy ? '' : 'disabled'}>${ic('download')}${t('Download logos')}</button>`)}
-    <div class="note">${ic('globe')}<div>${t('Logo source')}: <b class="ltr">${esc(src)}</b>. ${t('MouadDVB matches each channel by its service reference, then by its name.')} <button class="link" data-act="pic-site">${t('Open the picons website')}</button> <button class="link" data-act="open-settings" data-v="picons">${t('Logo settings')}</button></div></div>
+    <div class="note">${ic('globe')}<div>${t('Logo source')}: <b class="ltr">${esc(src)}</b>. ${t('YOURINADVB matches each channel by its service reference, then by its name.')} <button class="link" data-act="pic-site">${t('Open the picons website')}</button> <button class="link" data-act="open-settings" data-v="picons">${t('Logo settings')}</button></div></div>
     ${PIC.busy ? `<div class="pic-progress"><span>${t('Downloading logos')}: ${PIC.done} / ${PIC.total}</span><span class="bar"><i style="width:${PIC.total ? PIC.done / PIC.total * 100 : 0}%"></i></span></div>` : ''}
     <section class="card pane" style="flex:1"><div class="row">
       <div class="seg" style="width:240px"><button data-act="pic-f" data-v="all" aria-pressed="${PM.filter === 'all'}">${t('All')} (${all.length})</button><button data-act="pic-f" data-v="missing" aria-pressed="${PM.filter === 'missing'}">${t('Missing')} (${missing.length})</button></div>

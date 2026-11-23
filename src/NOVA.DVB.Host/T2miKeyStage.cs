@@ -61,8 +61,7 @@ internal sealed unsafe class T2miKeyStage : IDisposable
         lock (_dumpLock)
         {
             _dump?.Dispose(); _dump = null; _dumpWritten = 0; _dumpArm = true;
-            _dumpPath = System.IO.Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MouadDVB", $"t2mi-dump-{pid}.bin");
+            _dumpPath = System.IO.Path.Combine(DataFolder.Path, $"t2mi-dump-{pid}.bin");
         }
         _pid = pid;
         Log.Info($"[BISS] Key {Plug.CsaDescrambler.MaskKey(key)} ({label}) set for T2-MI PID {pid}" +
@@ -181,6 +180,7 @@ internal sealed unsafe class T2miKeyStage : IDisposable
         {
             ["id"] = KeyId, ["label"] = Label, ["pid"] = _pid, ["state"] = state,
             ["packets"] = packets, ["scrambled"] = scr, ["notDescrambled"] = still, ["t2miPackets"] = t2Ok,
+            ["csaLoaded"] = _csa.Loaded, ["csaError"] = _csa.Loaded ? null : (_csa.LoadError ?? "FFDecsa.dll was not found"),
         };
     }
 

@@ -1,4 +1,4 @@
-/* Trial and license (the Windows app asks the MouadDVB license server; see license-server/).
+/* Trial and license (the Windows app asks the YOURINADVB license server; see license-server/).
    The app itself refuses to play without a valid trial or license (MainWindow.LicenseBlocked); this page shows
    the state, takes a license key and gives the owner's contact. User data is never touched by an expiry. */
 const OWNER = { name: 'Mouad', copyright: '© Mouad — All Rights Reserved', telegram: 'https://t.me/Kingsharing1', handle: '@Kingsharing1' };
@@ -34,7 +34,7 @@ function licenseGate() {
   if ($('#lic-gate')) { $('#lic-gate .lic-slot').innerHTML = licenseBody(); return; }
   const el = document.createElement('div');
   el.id = 'lic-gate'; el.className = 'lic-gate'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
-  el.innerHTML = `<div class="lic-card"><div class="lic-brand">${typeof DISH === 'string' ? DISH : ''}<b>MouadDVB</b></div>
+  el.innerHTML = `<div class="lic-card"><div class="lic-brand">${typeof DISH === 'string' ? DISH : ''}<b>YOURINADVB</b></div>
     <h2>${t(LIC.state === 'expired' ? 'The free trial has ended' : 'A license is needed')}</h2>
     <div class="lic-slot">${licenseBody()}</div></div>`;
   document.body.append(el);
@@ -64,7 +64,7 @@ if (NATIVE) {
       licenseGate();
     } else if (m.evt === 'licenseResult') {
       LIC.busy = false;
-      const err = { invalid_key: 'This license key is not valid.', other_device: 'This key is already used on another PC. A device change request was sent to the owner.', revoked: 'This license key was cancelled.', offline: 'The license server cannot be reached. Check the internet connection.', signature: 'The answer did not come from the MouadDVB license server.', unconfigured: 'Licensing is not set up in this build' }[m.error];
+      const err = { invalid_key: 'This license key is not valid.', other_device: 'This key is already used on another PC. A device change request was sent to the owner.', revoked: 'This license key was cancelled.', offline: 'The license server cannot be reached. Check the internet connection.', signature: 'The answer did not come from the YOURINADVB license server.', unconfigured: 'Licensing is not set up in this build' }[m.error];
       toast(m.ok ? t('License activated. Thank you!') : t(err || 'The key could not be activated.'), m.ok ? 'good' : 'bad');
       licenseRefreshViews();
     }
@@ -83,7 +83,7 @@ A['lic-telegram'] = () => { if (NATIVE) window.chrome.webview.postMessage({ cmd:
 /* Settings: License; About: copyright and owner */
 CATS.splice(CATS.findIndex(c => c[0] === 'language') + 1, 0, ['license', 'key', 'License']);
 CAT_BODY.license = () => `<div class="card" style="padding:14px" id="lic-box">${licenseBody(true)}</div>
-  <div class="set-h">${t('About MouadDVB')}</div><div class="card" style="padding:14px"><p><b>MouadDVB</b> — ${t('by')} ${OWNER.name}</p><p>${esc(OWNER.copyright)}</p><p><a href="#" data-act="lic-telegram">${OWNER.telegram}</a></p></div>`;
+  <div class="set-h">${t('About YOURINADVB')}</div><div class="card" style="padding:14px"><p><b>YOURINADVB</b> — ${t('by')} ${OWNER.name}</p><p>${esc(OWNER.copyright)}</p><p><a href="#" data-act="lic-telegram">${OWNER.telegram}</a></p></div>`;
 {
   const baseAbout = A.about;
   A.about = () => {

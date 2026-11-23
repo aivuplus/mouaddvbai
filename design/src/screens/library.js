@@ -106,7 +106,7 @@ A['cm-dedupe'] = () => {
 };
 A['cm-export'] = () => {
   const used = new Set(S.channels.map(c => c.sat));
-  saveFile('mouaddvb-channels.json', JSON.stringify({ app: 'MouadDVB', kind: 'channels', version: 2, channels: S.channels, groups: S.groups, sats: S.sats.filter(s => used.has(s.id)) }, null, 2));
+  saveFile('yourinadvb-channels.json', JSON.stringify({ app: 'YOURINADVB', kind: 'channels', version: 2, channels: S.channels, groups: S.groups, sats: S.sats.filter(s => used.has(s.id)) }, null, 2));
 };
 /* A channel record from a file: only known fields, numbers checked. Returns null when it cannot be used. */
 function cleanChannel(c, satIds) {
@@ -120,7 +120,7 @@ A['cm-import'] = async () => {
   const [f] = await pickFiles('.json,application/json'); if (!f) return;
   let d;
   try { d = JSON.parse(await readText(f)); if (!Array.isArray(d.channels)) throw new Error('shape'); }
-  catch (e) { toast(t('That file is not a MouadDVB channel list.'), 'bad'); return; }
+  catch (e) { toast(t('That file is not a YOURINADVB channel list.'), 'bad'); return; }
   const satIds = Array.isArray(d.sats) ? importSats(d.sats).ids : new Map();
   const list = d.channels.map(c => cleanChannel(c, satIds)).filter(Boolean), skipped = d.channels.length - list.length;
   if (!list.length) { toast(t('No channel in that file can be used: their satellites are missing.'), 'bad'); return; }
@@ -222,7 +222,7 @@ SCREENS.recordings = () => {
       <div class="stat"><small>${t('Free space')}</small><b class="ltr" style="text-align:start">${diskFree()} GB</b>${NATIVE ? '' : `<span class="bar"><i style="width:${(1 - DISK.free / DISK.total) * 100}%;background:var(--grad)"></i></span>`}</div>
       <div class="stat"><small>${t('Used by recordings')}</small><b class="ltr" style="text-align:start">${used.toFixed(1)} GB</b></div>
       <div class="stat"><small>${t('Recorded programs')}</small><b>${S.recordings.length}</b></div><div class="stat"><small>${t('Scheduled')}</small><b>${S.timers.length}</b></div></div>
-      <div class="row hint">${ic('folder')}<span class="ltr">${esc(S.settings.recFolder)}</span><span class="sp"></span><span>${t(NATIVE ? 'Scheduled recordings start by themselves while MouadDVB is open.' : 'Sample figures in this preview')}</span></div></section>
+      <div class="row hint">${ic('folder')}<span class="ltr">${esc(S.settings.recFolder)}</span><span class="sp"></span><span>${t(NATIVE ? 'Scheduled recordings start by themselves while YOURINADVB is open.' : 'Sample figures in this preview')}</span></div></section>
     <div class="panes" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
       <section class="card pane"><div class="card-head">${ic('film')}<h2>${t('Recorded')}</h2></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('Program')}</th><th>${t('Channel')}</th><th>${t('Date')}</th><th>${t('Length')}</th><th>${t('Size')}</th><th></th></tr></thead><tbody>
         ${S.recordings.map(r => `<tr><td>${esc(r.title)}</td><td>${esc(chById(r.ch)?.name || '—')}</td><td>${fmtDayShort(r.at)}</td><td>${r.mins} ${t('min')}</td><td class="ltr">${r.gb} GB</td><td><div class="acts"><button class="icon-btn" data-act="rec-play" data-v="${r.id}" aria-label="${t('Play')}" data-tip="${t('Play')}">${ic('play')}</button><button class="icon-btn" data-act="rec-del" data-v="${r.id}" aria-label="${t('Delete')}" data-tip="${t('Delete')}">${ic('trash')}</button></div></td></tr>`).join('')}</tbody></table>

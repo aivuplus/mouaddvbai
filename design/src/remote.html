@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0f24">
-<title>MouadDVB Remote</title>
+<title>YOURINADVB Remote</title>
 <style>
   :root { --bg: #090d20; --card: #141a36; --line: rgba(255,255,255,.1); --fg: #eef1fb; --fg2: #9aa4c4; --accent: #7868f0; --accent2: #28b8ff; --red: #ff5a6a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -28,14 +28,14 @@
 </head>
 <body>
 <section id="login" class="pinbox" hidden>
-  <h1><b>MouadDVB</b> Remote</h1>
-  <p>Enter the PIN shown in MouadDVB, Settings, Plugins, Phone remote.</p>
+  <h1><b>YOURINADVB</b> Remote</h1>
+  <p>Enter the PIN shown in YOURINADVB, Settings, Plugins, Phone remote.</p>
   <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" aria-label="PIN">
   <button class="accent big" id="go">OK</button>
   <div class="err" id="err"></div>
 </section>
 <main id="app" hidden>
-  <div class="top"><h1><b>MouadDVB</b> Remote</h1><span class="sp"></span><span class="dot" id="dot"></span></div>
+  <div class="top"><h1><b>YOURINADVB</b> Remote</h1><span class="sp"></span><span class="dot" id="dot"></span></div>
   <div class="now"><small id="num">—</small><b id="name">—</b><span id="prog"></span> <span class="rec" id="rec" hidden>● REC</span></div>
   <div class="pad">
     <button data-a="mute" aria-label="Mute">🔇</button><button class="big" data-a="up" aria-label="Channel up">▲</button><button data-a="info" aria-label="Info bar">ⓘ</button>

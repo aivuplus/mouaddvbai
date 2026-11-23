@@ -11,7 +11,7 @@ namespace MouadDVB.PluginTests
     public static partial class TestCases
     {
         /// <summary>
-        /// The engine path as MouadDVB uses it: the interface sends "program" (SID, name, frequency), the engine finds
+        /// The engine path as YOURINADVB uses it: the interface sends "program" (SID, name, frequency), the engine finds
         /// the PMT through the PAT, hands the CA list to the plugin (On_Channel_Change), switches the output to the
         /// program's packets only, and applies a BISS key. Works without the native plugin too (then only the stream part).
         /// </summary>

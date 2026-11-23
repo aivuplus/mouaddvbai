@@ -83,7 +83,7 @@ public sealed class Store : IDisposable
             using (var c = src.CreateCommand())
             {
                 c.CommandText = "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='kv'";
-                if (Convert.ToInt32(c.ExecuteScalar()) != 1) throw new InvalidDataException("Not a MouadDVB database");
+                if (Convert.ToInt32(c.ExecuteScalar()) != 1) throw new InvalidDataException("Not a YOURINADVB database");
             }
             DropPending();
             Backup("before-restore");

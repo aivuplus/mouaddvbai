@@ -20,7 +20,7 @@ namespace MouadDVB.PluginTests
 
     /// <summary>
     /// MouadDVB.PluginTests.exe [--plugin mdtest.dll] [--plugin64 mdtest64.dll] [--diag MdApiDiag.dll] [--report file]
-    /// Exit code = number of failed tests. Runs as a 32-bit process, like the MouadDVB engine.
+    /// Exit code = number of failed tests. Runs as a 32-bit process, like the YOURINADVB engine.
     /// </summary>
     public static class Program
     {
@@ -42,7 +42,7 @@ namespace MouadDVB.PluginTests
             MouadDVB.Plugins.AppPaths.SetRoots(AppContext.BaseDirectory.TrimEnd('\\', '/'), root);
             NOVA.Logging.Log.Init(root, "plugin-tests");
             MouadDVB.Plugins.Log.DebugEnabled = true;
-            Out("MouadDVB plugin host tests - " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " (" + (Environment.Is64BitProcess ? "64" : "32") + "-bit process)");
+            Out("YOURINADVB plugin host tests - " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " (" + (Environment.Is64BitProcess ? "64" : "32") + "-bit process)");
             Out("");
 
             var tests = new List<KeyValuePair<string, Action>>

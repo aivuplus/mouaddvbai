@@ -1,6 +1,6 @@
-# MouadDVB JavaScript add-ons
+# YOURINADVB JavaScript add-ons
 
-These are the JavaScript add-ons inherited from MouadDVB 0.3.0 (folder `%LOCALAPPDATA%\MouadDVB\addons`).
+These are the JavaScript add-ons inherited from YOURINADVB 0.3.0 (folder `%LOCALAPPDATA%\YOURINADVB\addons`).
 MD-API decryption plugins (DLL files) are different: see `MDAPI-PLUGINS.md`.
 
 Put each plugin in its own folder here, with two files:
@@ -12,7 +12,7 @@ plugins\
     main.js
 ```
 
-Then open MouadDVB, Settings, Plugins, and press **Reload plugins**. A plugin is off until you turn it on.
+Then open YOURINADVB, Settings, Plugins, and press **Reload plugins**. A plugin is off until you turn it on.
 You can also install a `.zip` that holds these files with **Install plugin (.zip)**.
 
 ## plugin.json
@@ -38,7 +38,7 @@ You can also install a `.zip` that holds these files with **Install plugin (.zip
 ```
 
 `id` uses lower-case letters, digits, dots and dashes. Settings appear under the plugin in Settings
-and are saved by MouadDVB. Actions appear as buttons.
+and are saved by YOURINADVB. Actions appear as buttons.
 
 ## Permissions
 
@@ -52,7 +52,7 @@ and are saved by MouadDVB. Actions appear as buttons.
 | `server`     | `nova.server.*`: network stream and phone remote (Windows app) |
 | `exec`       | `nova.exec()`: run a program on this computer (Windows app) |
 
-MouadDVB asks before turning on a plugin that wants `server` or `exec`.
+YOURINADVB asks before turning on a plugin that wants `server` or `exec`.
 
 ## main.js
 
@@ -80,7 +80,7 @@ nova.on('stop', () => nova.log('Turned off'));
 - `nova.status(text)` — text shown under the plugin in Settings (addresses, results).
 - `nova.toast(text, kind)` — `kind` is `good`, `warn` or `bad`.
 - `nova.log(...)` — the plugin's activity list in Settings.
-- `nova.t(text)` — MouadDVB's translation of an English text, if it has one.
+- `nova.t(text)` — YOURINADVB's translation of an English text, if it has one.
 
 ### With permissions
 
@@ -96,8 +96,8 @@ nova.on('stop', () => nova.log('Turned off'));
 - `await nova.server.remote(on, port, pin)` → `{ urls }`, and `nova.server.remoteState(object)` for what
   the phone page shows
 
-A mistake in a plugin is shown under it in Settings and does not stop MouadDVB or other plugins.
-Plugins run with the same rights as MouadDVB itself, so install only plugins you trust.
+A mistake in a plugin is shown under it in Settings and does not stop YOURINADVB or other plugins.
+Plugins run with the same rights as YOURINADVB itself, so install only plugins you trust.
 
 ## Built-in plugins
 
@@ -106,5 +106,5 @@ Plugins run with the same rights as MouadDVB itself, so install only plugins you
 - **Phone remote** — open `http://<this PC>:8080/` on a phone on the same network and enter the PIN.
 - **After recording** — MP4 copy with FFmpeg, or your own program, when a recording ends.
 
-The installer allows MouadDVB through Windows Firewall on private networks only. On a network marked
+The installer allows YOURINADVB through Windows Firewall on private networks only. On a network marked
 public, Windows blocks the stream and the remote.

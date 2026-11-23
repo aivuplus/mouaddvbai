@@ -44,10 +44,11 @@ internal static class Program
     [MTAThread]
     private static int Main(string[] args)
     {
-        var dataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MouadDVB");
+        var dataDir = DataFolder.Path;                     // the same folder the interface uses
+        Plug.AppPaths.SetRoots(null!, dataDir);             // Plugins and Csa (FFDecsa.dll) live in it
         Log.Init(dataDir, "engine");
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Error("Unhandled", e.ExceptionObject as Exception);
-        Log.Info($"MouadDVB engine starting ({(Environment.Is64BitProcess ? "64" : "32")}-bit process)");
+        Log.Info($"YOURINADVB engine starting ({(Environment.Is64BitProcess ? "64" : "32")}-bit process)");
         if (Environment.Is64BitProcess) Log.Warn("The engine runs as 64-bit: 32-bit MD-API plugins and FFDecsa.dll cannot load");
 
         _mock = args.Contains("--mock");
@@ -558,12 +559,18 @@ internal static class Program
         if (r.T2mi) Log.Info($"T2-MI: PID {r.T2miPid}, PLP {(r.T2miPlp >= 0 ? r.T2miPlp.ToString() : "first found")}{(T2miKey.Active ? ", PID descrambled with a BISS key first" : "")}");
     }
 
-    private static JsonObject T2miState(T2miDemux t) => new()
+    private static JsonObject T2miState(T2miDemux t)
     {
-        ["pid"] = t.Pid, ["plp"] = t.Plp, ["plps"] = new JsonArray(t.Plps.Select(x => (JsonNode)x).ToArray()),
-        ["packets"] = t.T2miPackets, ["frames"] = t.BasebandFrames, ["ts"] = t.TsPackets, ["crcErrors"] = t.CrcErrors,
-        ["key"] = T2miKey.State(t),
-    };
+        // TS - T2 (double encapsulation): the PLPs and frames are those of the T2-MI found inside the TS-in-TS
+        var n = t.Nested ?? t;
+        return new()
+        {
+            ["pid"] = t.Pid, ["plp"] = n.Plp, ["plps"] = new JsonArray(n.Plps.Select(x => (JsonNode)x).ToArray()),
+            ["packets"] = n.T2miPackets, ["frames"] = n.BasebandFrames, ["ts"] = t.TsPackets, ["crcErrors"] = n.CrcErrors,
+            ["mode"] = t.Nested != null ? $"TS-in-TS + T2-MI (PID {t.Nested.Pid})" : t.DirectDecap ? (t.NestState == "deciding" ? "TS-in-TS (looking for T2-MI inside)" : "TS-in-TS") : "T2-MI",
+            ["key"] = T2miKey.State(t),
+        };
+    }
 
     /// <summary>Sends guide events read since the last call, in pieces small enough for one message.</summary>
     private static void FlushEpg()

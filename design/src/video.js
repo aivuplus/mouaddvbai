@@ -35,7 +35,7 @@ const Video = (() => {
       l.addColorStop(0, '#2333b8'); l.addColorStop(.5, '#3e6be8'); l.addColorStop(1, '#5a2fd0');
       g.fillStyle = l; g.fillRect(0, y, W, h);
       g.fillStyle = 'rgba(255,255,255,.92)'; g.font = `600 ${size}px Outfit, Inter, sans-serif`; g.textBaseline = 'middle';
-      for (let x = 12; x < W; x += size * 15) g.fillText('MouadDVB DEMO FEED', x, y + h / 2 + 1);
+      for (let x = 12; x < W; x += size * 15) g.fillText('YOURINADVB DEMO FEED', x, y + h / 2 + 1);
     };
     led(134, 16, 11); led(298, 22, 15);
     /* roof line and floodlights */

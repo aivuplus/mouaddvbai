@@ -192,7 +192,7 @@ internal sealed class LicenseService
             var status = LicenseLogic.Accept(payload, sig, _publicKey, MachineId, nonce);
             if (status is null)
             {
-                Log.Warn("License: the server answer is not signed by MouadDVB's key, ignored");
+                Log.Warn("License: the server answer is not signed by the license key, ignored");
                 return (null, "signature");
             }
             WriteCache(payload, sig);

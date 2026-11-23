@@ -11,7 +11,7 @@ const epgKey3 = (onid, tsid, sid) => (Number(onid) > 0 ? `${Number(onid)}:${tsid
 function epgIngest(key, events) {
   let m = EPGD.map.get(key);
   if (!m) EPGD.map.set(key, m = new Map());
-  /* ONID:TSID:SID is also found from TSID:SID: channels scanned by MouadDVB 1.0 have no network id */
+  /* ONID:TSID:SID is also found from TSID:SID: channels scanned by YOURINADVB 1.0 have no network id */
   const k3 = /^(\d+):(\d+):(\d+)$/.exec(key);
   if (k3) { const a = `${k3[2]}:${k3[3]}`; if (!EPGD.alias.has(a)) EPGD.alias.set(a, new Set()); EPGD.alias.get(a).add(key); }
   for (const e of events) {

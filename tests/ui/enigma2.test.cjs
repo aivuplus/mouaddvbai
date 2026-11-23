@@ -32,5 +32,10 @@ ok(E.e2MovieUrl({ host: '192.168.1.20', port: 80, user: 'root', pass: 'x y' }, '
 const sats = E.e2ParseSatellites(JSON.stringify({ satellites: [{ service: '1:7:1:0:0:0:0:0:0:0:(type == 1) FROM SATELLITES WHERE satellitePosition == 3300', name: 'Hispasat (30.0W)' }] }));
 ok(sats.length === 1 && sats[0].dir && /3300/.test(sats[0].ref) && E.e2ParseSatellites('x').length === 0, '/api/getsatellites as folders; bad answer gives nothing');
 
+ok(E.e2Name('<n/a>', '1:7:1:0:0:0:0:0:0:0:(type == 1) FROM SATELLITES WHERE satellitePosition == 3300 ORDER BY name') === '30.0°W'
+  && E.e2Name('<n/a>', '1:7:1:0:0:0:0:0:0:0:(type == 1) FROM SATELLITES WHERE satellitePosition == 130') === '13.0°E'
+  && E.e2Name('<n/a>', '1:7:1:0:0:0:0:0:0:0:(type == 1) FROM PROVIDERS WHERE provider_name == "Abertis" ORDER BY name') === 'Abertis'
+  && E.e2Name('SIC', '1:0:1:1:1:1:1:0:0:0:') === 'SIC', 'unnamed folders named from their reference');
+
 console.log(`Passed ${pass}, failed ${fail.length}`);
 if (fail.length) process.exitCode = 1;

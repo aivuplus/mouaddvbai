@@ -57,7 +57,10 @@ public sealed class StreamAnalyzer
     // T2-MI packet types (ETSI TS 102 773, table 1)
     private static readonly HashSet<byte> T2Types = [0x00, 0x01, 0x02, 0x10, 0x11, 0x12, 0x20, 0x21, 0x30, 0x31, 0x32, 0x33];
 
-    public StreamAnalyzer() => _aligner = new TsAligner(OnPacket);
+    private readonly bool _nestProbes;
+    public StreamAnalyzer() : this(true) { }
+    /// <param name="nestProbes">Whether a TS-in-TS probe may look for T2-MI inside (off for the look inside itself).</param>
+    public StreamAnalyzer(bool nestProbes) { _nestProbes = nestProbes; _aligner = new TsAligner(OnPacket); }
 
     public void Feed(byte[] data, int length)
     {
@@ -110,14 +113,14 @@ public sealed class StreamAnalyzer
         var pr = new Probe { Demux = new T2miDemux(pid, -1, (b, len) =>
         {
             for (int i = 0; i + TsAligner.PacketSize <= len; i += TsAligner.PacketSize) { Count(_probes[pid].Inner, b, i); _probes[pid].InnerPackets++; }
-        }) };
+        }, _nestProbes) };
         _probes[pid] = pr;
         Buffer.BlockCopy(p, o, _copy, 0, TsAligner.PacketSize);
         pr.Demux.Feed(_copy, TsAligner.PacketSize);
     }
 
     /// <summary>Probes still deciding (no T2-MI and no inner TS proven yet): the scan may give them a moment.</summary>
-    public bool Undecided => _probes.Values.Any(pr => pr.Demux.T2miPackets < ConfirmPackets && pr.InnerPackets < 50);
+    public bool Undecided => _probes.Values.Any(pr => (pr.Demux.T2miPackets < ConfirmPackets && pr.InnerPackets < 50) || pr.Demux.NestState == "deciding");
 
     /// <summary>PIDs seen, busiest first.</summary>
     public List<PidStat> Pids() => [.. _pids.Values.OrderByDescending(x => x.Packets)];

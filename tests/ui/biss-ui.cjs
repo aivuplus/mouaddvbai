@@ -110,7 +110,7 @@ let b;
   await p.click('[data-act="biss-export"]');
   const ex = JSON.parse((await last('saveFile')).text);
   const e1 = ex.biss.find(x => x.id === 'f1');
-  ok(ex.app === 'MouadDVB' && ex.kind === 'biss' && ex.biss.length === 4, 'export shape (readable by older versions)');
+  ok(ex.app === 'YOURINADVB' && ex.kind === 'biss' && ex.biss.length === 4, 'export shape (readable by older versions)');
   ok(e1 && e1.satpos === 3300 && e1.pid === undefined && e1.sid === 2 && e1.note === 'kept' && Object.keys(e1)[0] === 'id', 'export keeps file fields, unknown fields and order');
 
   /* 7. saved state survives a restart */

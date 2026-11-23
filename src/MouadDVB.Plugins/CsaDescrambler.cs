@@ -71,7 +71,7 @@ namespace MouadDVB.Plugins
                 {
                     Path.Combine(AppPaths.Csa, "FFDecsa.dll"),
                     Path.Combine(AppPaths.AppDir, "FFDecsa.dll"),
-                    Path.GetFullPath(Path.Combine(AppPaths.AppDir, "..", "FFDecsa.dll")),     // next to MouadDVB.exe (the engine is in "engine")
+                    Path.GetFullPath(Path.Combine(AppPaths.AppDir, "..", "FFDecsa.dll")),     // next to YOURINADVB.exe (the engine is in "engine")
                     Path.Combine(AppPaths.AppDir, "Devices", "FFDecsa.dll")
                 };
                 string error = null;

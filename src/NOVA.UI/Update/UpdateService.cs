@@ -56,7 +56,7 @@ internal sealed class UpdateService
             string? text = File.Exists(beside) ? File.ReadAllText(beside) : null;
             if (text is null)
             {
-                using var s = typeof(UpdateService).Assembly.GetManifestResourceStream("MouadDVB.update.json");
+                using var s = typeof(UpdateService).Assembly.GetManifestResourceStream("YOURINADVB.update.json");
                 if (s != null) { using var r = new StreamReader(s); text = r.ReadToEnd(); }
             }
             if (text is null) return ("", true);
@@ -125,9 +125,9 @@ internal sealed class UpdateService
         Set("downloading");
         try
         {
-            string dir = Path.Combine(Path.GetTempPath(), "MouadDVB-update");
+            string dir = Path.Combine(Path.GetTempPath(), "YOURINADVB-update");
             Directory.CreateDirectory(dir);
-            string file = Path.Combine(dir, $"MouadDVB-Setup-{Safe(_latest.Version)}.exe");
+            string file = Path.Combine(dir, $"YOURINADVB-Setup-{Safe(_latest.Version)}.exe");
             await DownloadToAsync(_latest.Url, file).ConfigureAwait(false);
 
             if (_latest.Sha256.Length > 0 && !VerifySha256(file, _latest.Sha256))

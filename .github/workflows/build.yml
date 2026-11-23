@@ -1,4 +1,4 @@
-name: Build MouadDVB
+name: Build YOURINADVB
 
 on:
   push:
@@ -94,7 +94,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
           dotnet publish tests/MouadDVB.PluginTests/MouadDVB.PluginTests.csproj -c Release -r win-x86 --self-contained true -o plugintests
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          Get-Item publish/MouadDVB.exe, publish/engine/MouadDVB.Engine.exe | Format-Table Name, Length
+          Get-Item publish/YOURINADVB.exe, publish/engine/YOURINADVB.Engine.exe | Format-Table Name, Length
 
       - name: Make sure LibVLC is in the release folder
         shell: pwsh
@@ -125,7 +125,7 @@ jobs:
       - name: Add LAV Filters (optional DirectShow engine, GPL, official 64-bit release)
         shell: pwsh
         # Downloaded from the LAV Filters releases at build time; a failed download only leaves the engine out
-        # (MouadDVB then uses installed LAV Filters if there are any, otherwise LibVLC).
+        # (YOURINADVB then uses installed LAV Filters if there are any, otherwise LibVLC).
         run: |
           $ver = '0.83'
           $zip = "LAVFilters-$ver-x64.zip"
@@ -146,13 +146,13 @@ jobs:
       - name: Check engine is 32-bit
         shell: pwsh
         run: |
-          $b = [IO.File]::ReadAllBytes("publish/engine/MouadDVB.Engine.exe")
+          $b = [IO.File]::ReadAllBytes("publish/engine/YOURINADVB.Engine.exe")
           $pe = [BitConverter]::ToInt32($b, 0x3C)
           $machine = [BitConverter]::ToUInt16($b, $pe + 4)
           Write-Host ("engine machine: 0x{0:X4}" -f $machine)
           if ($machine -ne 0x014C) { Write-Error "the engine must be x86 (0x014C) to load 32-bit plugins"; exit 1 }
           # like AltDVB.exe: no NX_COMPAT flag, so DEP can be turned off for old plugins (setting MdApiDep, default like AltDVB)
-          ./build/ClearNxCompat.ps1 -Path publish/engine/MouadDVB.Engine.exe
+          ./build/ClearNxCompat.ps1 -Path publish/engine/YOURINADVB.Engine.exe
 
       - name: Set up MSVC x86
         uses: ilammy/msvc-dev-cmd@v1
@@ -203,15 +203,15 @@ jobs:
           Copy-Item build/README-Release.txt publish/README.txt
           # the release folder: one exe per process, native files and folders beside them
           Get-ChildItem publish | Sort-Object PSIsContainer, Name | Format-Table Mode, Name, Length
-          foreach ($need in 'MouadDVB.exe', 'engine/MouadDVB.Engine.exe', 'libvlc/win-x64/libvlc.dll', 'wwwroot/index.html') { if (-not (Test-Path (Join-Path publish $need))) { Write-Error "missing in the release folder: $need"; exit 1 } }
+          foreach ($need in 'YOURINADVB.exe', 'engine/YOURINADVB.Engine.exe', 'libvlc/win-x64/libvlc.dll', 'wwwroot/index.html') { if (-not (Test-Path (Join-Path publish $need))) { Write-Error "missing in the release folder: $need"; exit 1 } }
           New-Item -ItemType Directory -Force -Path artifacts | Out-Null
-          Compress-Archive -Path publish/* -DestinationPath artifacts/MouadDVB-portable.zip -Force
+          Compress-Archive -Path publish/* -DestinationPath artifacts/YOURINADVB-portable.zip -Force
 
       - name: Build installer
         shell: pwsh
         run: |
           choco install innosetup --no-progress -y
-          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\mouaddvb.iss
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\yourinadvb.iss
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Test report in the run summary
@@ -232,13 +232,13 @@ jobs:
         run: |
           $ver = $env:MOUADDVB_VERSION
           $tag = "v$ver"
-          $exe = (Get-ChildItem artifacts/MouadDVB-Setup-*.exe | Select-Object -First 1)
+          $exe = (Get-ChildItem artifacts/YOURINADVB-Setup-*.exe | Select-Object -First 1)
           if (-not $exe) { Write-Error "installer not found"; exit 1 }
           $sha = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
           # The manifest the app reads. 'url' is this release's installer asset; 'page' is the release page.
           $manifest = [ordered]@{
             version   = $ver
-            notes     = "MouadDVB $ver"
+            notes     = "YOURINADVB $ver"
             url       = "https://github.com/$env:REPO/releases/download/$tag/$($exe.Name)"
             sha256    = $sha
             mandatory = $false
@@ -246,7 +246,7 @@ jobs:
           }
           $manifest | ConvertTo-Json | Set-Content -Encoding utf8 artifacts/update.json
           # A non-prerelease release so 'releases/latest/download/update.json' resolves to it.
-          gh release create $tag $exe.FullName artifacts/update.json --title "MouadDVB $ver" --notes "MouadDVB $ver" --target $env:GITHUB_SHA
+          gh release create $tag $exe.FullName artifacts/update.json --title "YOURINADVB $ver" --notes "YOURINADVB $ver" --target $env:GITHUB_SHA
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Publish the build as a release
@@ -256,9 +256,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = "build-$env:GITHUB_RUN_NUMBER"
-          $files = @((Get-ChildItem artifacts/*.exe).FullName) + (Resolve-Path artifacts/MouadDVB-portable.zip).Path
-          $notes = "MouadDVB built from $env:GITHUB_SHA. All tests passed (interface, unit, plugin host). MouadDVB-Setup installs it; MouadDVB-portable runs without installing."
-          gh release create $tag @files --title "MouadDVB build $env:GITHUB_RUN_NUMBER" --notes $notes --prerelease --target $env:GITHUB_SHA
+          $files = @((Get-ChildItem artifacts/*.exe).FullName) + (Resolve-Path artifacts/YOURINADVB-portable.zip).Path
+          $notes = "YOURINADVB built from $env:GITHUB_SHA. All tests passed (interface, unit, plugin host). YOURINADVB-Setup installs it; YOURINADVB-portable runs without installing."
+          gh release create $tag @files --title "YOURINADVB build $env:GITHUB_RUN_NUMBER" --notes $notes --prerelease --target $env:GITHUB_SHA
           if ($LASTEXITCODE -ne 0) { exit 1 }
           $old = gh release list --limit 100 --json tagName --jq '.[].tagName' | Where-Object { $_ -like 'build-*' } | Sort-Object { [int]($_ -replace 'build-', '') } -Descending | Select-Object -Skip 3
           foreach ($t in $old) { gh release delete $t --yes --cleanup-tag }
@@ -267,7 +267,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
-          name: MouadDVB-Setup
+          name: YOURINADVB-Setup
           path: artifacts/*.exe
           if-no-files-found: error
           retention-days: 3
@@ -276,8 +276,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
-          name: MouadDVB-portable
-          path: artifacts/MouadDVB-portable.zip
+          name: YOURINADVB-portable
+          path: artifacts/YOURINADVB-portable.zip
           retention-days: 3
           compression-level: 0
 

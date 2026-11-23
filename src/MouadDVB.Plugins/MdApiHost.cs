@@ -440,7 +440,7 @@ namespace MouadDVB.Plugins
             {
                 _host = host;
                 _plugin = plugin;
-                CreateHandle(new CreateParams { Caption = plugin == null ? "MouadDVB MD-API" : "MD-API " + plugin.FileName, ClassName = null, Style = 0, ExStyle = 0x80 /* WS_EX_TOOLWINDOW */ });
+                CreateHandle(new CreateParams { Caption = plugin == null ? "YOURINADVB MD-API" : "MD-API " + plugin.FileName, ClassName = null, Style = 0, ExStyle = 0x80 /* WS_EX_TOOLWINDOW */ });
             }
 
             protected override void WndProc(ref Message m)
@@ -612,7 +612,7 @@ namespace MouadDVB.Plugins
                 if (!pe.Is32Bit)
                 {
                     pl.Enabled = false;
-                    pl.SetState(PluginState.Incompatible, "Incompatible: " + pe.MachineText + " DLL, the MouadDVB engine is 32-bit");
+                    pl.SetState(PluginState.Incompatible, "Incompatible: " + pe.MachineText + " DLL, the YOURINADVB engine is 32-bit");
                     Log.Warn("MD-API", pl.FileName + ": " + pl.Status);
                     continue;
                 }
@@ -1170,7 +1170,7 @@ namespace MouadDVB.Plugins
                 {
                     if (_cwWithoutCsa++ % 50 == 0)
                         Log.Warn("MD-API", "Control word received from the plugin (" + _cwWithoutCsa + " so far) but FFDecsa.dll is not loaded - the channel cannot be descrambled. " +
-                                           "Copy FFDecsa.dll (32-bit, e.g. from AltDVB\\Devices) in the Csa folder of MouadDVB");
+                                           "Copy FFDecsa.dll (32-bit, e.g. from AltDVB\\Devices) in the Csa folder of YOURINADVB");
                     return 0;
                 }
                 Log.Debug("MD-API", "CW " + (parity == 0 ? "even" : "odd") + " " + CsaDescrambler.Hex(cw));

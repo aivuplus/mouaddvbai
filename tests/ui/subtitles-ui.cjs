@@ -32,7 +32,7 @@ const ok = (c, n) => { if (c) pass++; else { fail.push(n); console.log('FAIL', n
   ok(await p.locator('#set-subSize').count() === 1 && await p.locator('#set-subMargin').count() === 1 && await p.locator('#set-subEnc').count() === 1, 'size, position and encoding settings');
   await p.selectOption('#set-subEnc', 'Windows-1256');
   ok(await p.evaluate(() => S.settings.subEnc === 'Windows-1256'), 'encoding saved for the app to read at start');
-  ok((await p.textContent('.main')).includes('next start of MouadDVB'), 'the page says when these settings apply');
+  ok((await p.textContent('.main')).includes('next start of YOURINADVB'), 'the page says when these settings apply');
   ok(!errs.length, 'no script errors: ' + errs.join(' | '));
   await b.close();
   console.log(`\nPassed ${pass}, failed ${fail.length}`);

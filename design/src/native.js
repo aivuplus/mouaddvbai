@@ -1,4 +1,4 @@
-/* Windows app mode. Runs only inside the MouadDVB window, where the page talks to the real engine.
+/* Windows app mode. Runs only inside the YOURINADVB window, where the page talks to the real engine.
    In a browser this file does nothing and the demo stays as it was reviewed. */
 const Engine = { tuners: [], opened: false, name: '', caps: null, signal: null, stats: {}, lastTune: null, lockWait: 0, retryAt: 0, recording: false, recStart: 0, satipServers: [], satipScanning: false, enigma2Services: [], enigma2Loading: false };
 if (NATIVE) (() => {
@@ -203,7 +203,7 @@ if (NATIVE) (() => {
   Object.assign(ICONS, { camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle>' });
   A.snapshot = () => {
     const c = curCh(), name = S.view === 'iptv' && typeof IP !== 'undefined' && IP.cur ? IP.cur.name : c?.name;
-    post({ cmd: 'snapshot', name: name || 'MouadDVB', folder: String(S.settings.snapFolder || '').trim() });
+    post({ cmd: 'snapshot', name: name || 'YOURINADVB', folder: String(S.settings.snapFolder || '').trim() });
   };
   A['snapshot-show'] = () => post({ cmd: 'showSnapshot' });
   /* the list is open: show the new state (the player bar may have been redrawn, so find its button again) */
@@ -233,7 +233,7 @@ if (NATIVE) (() => {
       const r = applySatXml(m.text);
       if (S.view === 'satellites' || S.view === 'scan') refresh();
       toast(`${r.sats} ${t('satellites')}, ${r.tps} ${t('transponders')}`, 'good');
-    } catch (e) { toast(t('That file is not a MouadDVB satellite list.'), 'bad'); }
+    } catch (e) { toast(t('That file is not a YOURINADVB satellite list.'), 'bad'); }
   }
   A.detect = el => { if (el?.disabled !== undefined) el.disabled = true; engine('list'); };
   A.detect2 = () => engine('list');
@@ -355,6 +355,8 @@ if (NATIVE) (() => {
     /* videoMs: a short moment more for clear video headers, so HD/SD comes from the real picture size */
     const timing = fast ? { timeoutMs: 7000, lockMs: 1800, psiSettleMs: 1500, pollMs: 60, noCarrierMs: 1000, videoMs: 1200 } : { timeoutMs: 9000, lockMs: 3000, psiSettleMs: 3500, pollMs: 150, noCarrierMs: 0, videoMs: 1600 };
     const tp = scan.tps[scan.i], sat = satById(scan.sat);
+    /* inside an encapsulation (descramble, TS-in-TS, then T2-MI) the channel tables arrive later: wait longer */
+    if (tp.t2mi) Object.assign(timing, { timeoutMs: fast ? 14000 : 18000, lockMs: Math.max(timing.lockMs, 4000), psiSettleMs: Math.max(timing.psiSettleMs, 3000), noCarrierMs: 0 });
     /* Auto T2-MI (Abertis): every T2-MI PID the key list has a key for on this frequency is scanned inside, each
        right after this transponder (which is still scanned normally). PIDs from the keys, never guessed. */
     const keyed = tp.t2mi ? [] : t2miKeysForTp(S.biss, tp, sat);
@@ -411,8 +413,10 @@ if (NATIVE) (() => {
     (scan.done ||= []).push({ tp: p, ok: !!(m.locked && m.complete && (m.services || []).length), sids: (m.services || []).map(sv => sv.sid) });
     const sl = typeof streamLabel === 'function' ? streamLabel(p) : '';
     const K = m.t2mi?.key;
-    const kst = K ? `  ${t('Key')}: ${K.packets || 0} ${t('packets')}, ${K.scrambled || 0} ${t('scrambled')}, ${K.notDescrambled || 0} ${t('not descrambled')} → ${({ verified: t('Descrambling verified'), failed: t('No T2-MI packets after descrambling: wrong key or wrong PID.'), nocsa: t('FFDecsa.dll did not descramble'), waiting: t('no packets on this PID') })[K.state] || K.state}` : '';
-    const t2 = m.t2mi ? `  T2-MI: ${m.t2mi.frames ? `PLP ${m.t2mi.plp} (${t('found')}: ${(m.t2mi.plps || []).join(', ')})` : t('no T2-MI packets on this PID')}${kst}` : '';
+    /* FFDecsa not loaded at all (missing / wrong DLL) is told apart from a loaded FFDecsa that left packets scrambled */
+    const nocsa = K && K.csaLoaded === false ? `${t('FFDecsa.dll is not loaded')}: ${K.csaError || ''} — ${t('copy the 32-bit FFDecsa.dll beside YOURINADVB')}` : t('FFDecsa.dll did not descramble');
+    const kst = K ? `  ${t('Key')}: ${K.packets || 0} ${t('packets')}, ${K.scrambled || 0} ${t('scrambled')}, ${K.notDescrambled || 0} ${t('not descrambled')} → ${({ verified: t('Descrambling verified'), failed: t('No T2-MI packets after descrambling: wrong key or wrong PID.'), nocsa, waiting: t('no packets on this PID') })[K.state] || K.state}` : '';
+    const t2 = m.t2mi ? `  ${m.t2mi.mode || 'T2-MI'}: ${m.t2mi.frames ? `PLP ${m.t2mi.plp} (${t('found')}: ${(m.t2mi.plps || []).join(', ')})` : m.t2mi.ts ? `${m.t2mi.ts} ${t('inner TS packets')}` : t('no T2-MI packets on this PID')}${kst}` : '';
     const st = m.stream === 'unsupported' ? `  ${t('the driver has no stream ID setting')}` : /^refused/.test(m.stream || '') ? `  ${t('the driver refused the stream ID')}` : '';
     scan.log.unshift(`${p.freq} ${p.pol} ${p.sr}${sl ? ` [${esc(sl)}]` : ''}  ${m.locked ? '<b>lock</b>' : 'no lock'}${m.locked && !m.complete ? ' (incomplete)' : ''}  +${added}${esc(t2)}${esc(st)}`);
     /* Network search: the NIT lists the other transponders of the network on this satellite. */
@@ -577,7 +581,7 @@ if (NATIVE) (() => {
   };
 
   /* ---------- Scheduled recordings ----------
-     Checked every few seconds while MouadDVB is open. A due schedule tunes its channel, records from the
+     Checked every few seconds while YOURINADVB is open. A due schedule tunes its channel, records from the
      early margin to the late margin, then repeats daily or weekly, or is removed. */
   const Sched = { active: null };
   function finishTimer(k) {
@@ -618,10 +622,10 @@ if (NATIVE) (() => {
   A['win-max'] = () => post({ cmd: 'windowMax' });
   const reallyClose = () => { clearTimeout(saveTimer); epgPersist(true); post({ cmd: 'saveState', json: JSON.stringify(S, secretFilter) }); post({ cmd: 'windowClose' }); };
   A['win-close'] = () => {
-    if (S.settings.confirmExit) confirmBox({ title: t('Close MouadDVB?'), msg: Engine.recording ? t('A recording is running. Closing stops it.') : S.timers.length ? t('Scheduled recordings run only while MouadDVB is open.') : t('Playback stops and the tuner is released.'), yes: t('Close'), onYes: reallyClose });
+    if (S.settings.confirmExit) confirmBox({ title: t('Close YOURINADVB?'), msg: Engine.recording ? t('A recording is running. Closing stops it.') : S.timers.length ? t('Scheduled recordings run only while YOURINADVB is open.') : t('Playback stops and the tuner is released.'), yes: t('Close'), onYes: reallyClose });
     else reallyClose();
   };
-  A.about = () => openModal({ title: 'MouadDVB', width: 480, body: `<dl class="kv dl-plain"><dt>${t('Version')}</dt><dd class="ltr">${esc(Engine.appVersion || '1.3.0')} &nbsp;•&nbsp; NOVA DVB Studio 0.3.0</dd><dt>${t('Tuner')}</dt><dd>${esc(Engine.name || t('No tuner'))}</dd><dt>${t('Extension')}</dt><dd>${esc(Engine.caps?.extension || '—')}</dd><dt>${t('Icons')}</dt><dd>Lucide (ISC)</dd><dt>${t('Video')}</dt><dd>LibVLC (LGPL)</dd><dt>${t('Logos')}</dt><dd>picons project (github.com/picons/picons)</dd></dl>`, foot: `<button class="btn" data-act="logs">${t('Open log folder')}</button><button class="btn primary" data-act="modal-close">${t('Close')}</button>` });
+  A.about = () => openModal({ title: 'YOURINADVB', width: 480, body: `<dl class="kv dl-plain"><dt>${t('Version')}</dt><dd class="ltr">${esc(Engine.appVersion || '1.3.0')} &nbsp;•&nbsp; NOVA DVB Studio 0.3.0</dd><dt>${t('Tuner')}</dt><dd>${esc(Engine.name || t('No tuner'))}</dd><dt>${t('Extension')}</dt><dd>${esc(Engine.caps?.extension || '—')}</dd><dt>${t('Icons')}</dt><dd>Lucide (ISC)</dd><dt>${t('Video')}</dt><dd>LibVLC (LGPL)</dd><dt>${t('Logos')}</dt><dd>picons project (github.com/picons/picons)</dd></dl>`, foot: `<button class="btn" data-act="logs">${t('Open log folder')}</button><button class="btn primary" data-act="modal-close">${t('Close')}</button>` });
   A.logs = () => post({ cmd: 'openLogs' });
   saveFile = async (filename, text) => post({ cmd: 'saveFile', name: filename, text });
   A['pick-folder'] = el => post({ cmd: 'pickFolder', key: el.dataset.v });
@@ -651,7 +655,7 @@ if (NATIVE) (() => {
     ['networkts', 'globe', 'Network-TS', 'A transport stream over the network (UDP, multicast, RTP or HTTP).', true],
     ['satip', 'sat', 'SAT>IP', 'A SAT>IP server on your network (discovered automatically or added by hand).', true],
     ['enigma2', 'tv', 'Enigma2', 'A receiver running an Enigma2 image — its channels stream over the network (OpenWebif).', true],
-    ['streamreader', 'zap', 'StreamReader (TBS, TeVii…)', 'Your card through CrazyCat\'s StreamReader.dll: SNR in dB, blind scan (BLScan2) and RF spectrum. Copy the 32-bit StreamReader.dll beside MouadDVB.', true]
+    ['streamreader', 'zap', 'StreamReader (TBS, TeVii…)', 'Your card through CrazyCat\'s StreamReader.dll: SNR in dB, blind scan (BLScan2) and RF spectrum. Copy the 32-bit StreamReader.dll beside YOURINADVB.', true]
   ];
   const TSsr = () => { const s = TS(); return (s.sr ||= { index: 0 }); };
   function streamreaderPanel() {
@@ -659,7 +663,7 @@ if (NATIVE) (() => {
     const devs = info?.devices || [];
     let h = `<div class="set-h">${t('StreamReader.dll')}</div>`;
     if (!info) h += `<p class="hint">${t('Looking for StreamReader.dll…')}</p>`;
-    else if (!info.path) h += `<div class="note warn">${ic('alert')}<div>${t('StreamReader.dll was not found. Copy the 32-bit StreamReader.dll (and its StreamReader.ini) into the MouadDVB folder or its engine folder, then look again.')}</div></div>`;
+    else if (!info.path) h += `<div class="note warn">${ic('alert')}<div>${t('StreamReader.dll was not found. Copy the 32-bit StreamReader.dll (and its StreamReader.ini) into the YOURINADVB folder or its engine folder, then look again.')}</div></div>`;
     else h += `<p class="hint ltr">${esc(info.path)}</p>` + (info.error && !devs.length ? `<div class="note warn">${ic('alert')}<div>${esc(info.error)}</div></div>` : '');
     if (devs.length) h += `<div style="display:grid;gap:4px">${devs.map(d => `<div class="row nw" style="min-height:34px"><span class="sp">${esc(d.name)}</span>${live && Number(TSsr().index) === d.index ? stateTag('good', 'In use', 'circle') : `<button class="btn sm primary" data-act="sr-open" data-v="${d.index}">${t('Use this card')}</button>`}</div>`).join('')}</div>`;
     h += `<div class="row"><button class="btn sm" data-act="sr-list">${ic('refresh')}${t('Look again')}</button></div>`;
@@ -838,7 +842,7 @@ if (NATIVE) (() => {
         <span class="ts-src-h">${ic(icon)}<b>${t(label)}</b>${tag}</span>
         <span class="sub">${t(desc)}</span></button>`;
     }).join('');
-    let body = `<p class="sub">${t('Choose where MouadDVB reads the transport stream from. The local DVB card stays the default and keeps working as before.')}</p>
+    let body = `<p class="sub">${t('Choose where YOURINADVB reads the transport stream from. The local DVB card stays the default and keeps working as before.')}</p>
       <div class="ts-grid">${cards}</div>`;
     if (picked === 'networkts') body += netForm() + `<div class="set-h">${t('Live monitor')}</div><div class="ts-card" id="ts-monitor">${netMonitorBody()}</div>`;
     else if (picked === 'satip') body += satipPanel();
@@ -962,7 +966,7 @@ if (NATIVE) (() => {
     } else if (state === 'downloading') {
       body += `<div class="ts-card"><div class="meter"><div class="bar"><i style="width:${u.pct || 0}%"></i></div><b class="ltr">${u.pct || 0}%</b></div></div>`;
     } else if (state === 'ready') {
-      body += `<p class="hint">${t('The installer is starting. MouadDVB will close and reopen on the new version.')}</p>`;
+      body += `<p class="hint">${t('The installer is starting. YOURINADVB will close and reopen on the new version.')}</p>`;
     } else if (state === 'error') {
       body += `<p class="hint">${t('Could not check for updates.')}${u.error ? ` <span class="ltr">(${esc(u.error)})</span>` : ''}</p>`;
     }
@@ -1069,7 +1073,7 @@ if (NATIVE) (() => {
       toast(t('The card was locked but sent no data. Tuning the transponder again.'), 'warn');
     } else if (!Engine.watchWarned) {
       Engine.watchWarned = true;
-      toast(t('The card keeps stopping the stream. Unplug and reconnect it, or restart MouadDVB.'), 'bad');
+      toast(t('The card keeps stopping the stream. Unplug and reconnect it, or restart YOURINADVB.'), 'bad');
     }
   }
   function updateSignalView(reset = false) {
@@ -1148,7 +1152,7 @@ if (NATIVE) (() => {
         if (S.view === 'preferences') refresh();
         break;
       case 'lav':
-        if (m.state === 'missing') toast(t('LAV Filters were not found, so LibVLC plays the channel. Install LAV Filters or put them in the LAV folder beside MouadDVB.'), 'warn');
+        if (m.state === 'missing') toast(t('LAV Filters were not found, so LibVLC plays the channel. Install LAV Filters or put them in the LAV folder beside YOURINADVB.'), 'warn');
         else if (m.state === 'error') toast(`${t('LAV could not play this channel, so LibVLC plays it.')}${m.error ? ` (${m.error})` : ''}`, 'warn');
         break;
       case 'snapshot':
@@ -1213,7 +1217,7 @@ if (NATIVE) (() => {
       case 'engineExit': Engine.opening = false; Engine.opened = false; Engine.lastTune = null; setMode('nodevice'); toast(t('The tuner engine stopped. Restarting it.'), 'bad'); setTimeout(() => engine('list'), 1500); break;
       case 'error': if (m.cmd === 'open' && Engine.srOpening) {
           Engine.srOpening = false; Engine.opening = false;
-          toast(`${t('StreamReader could not open the card, so MouadDVB uses BDA.')} (${m.message || ''})`, 'warn');
+          toast(`${t('StreamReader could not open the card, so YOURINADVB uses BDA.')} (${m.message || ''})`, 'warn');
           const want = Number(S.settings.device) || 0; Engine.opening = true; engine('open', { index: want });
           break;
         }

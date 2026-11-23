@@ -38,8 +38,23 @@ public sealed class T2miDemux
     private long _outerBytes;
     private const int DecideBytes = 16384;
 
-    public T2miDemux(int pid, int plp, Action<byte[], int> output)
+    // Double encapsulation "TS - T2" (the new Abertis feeds on Hispasat 30°W): the descrambled PID is a TS-in-TS, and
+    // that inner transport stream carries T2-MI on one of its own PIDs. The first inner packets are looked at (not
+    // passed on) until it is clear whether a T2-MI PID is inside; then either a second T2-MI demux rebuilds the
+    // final stream, or the inner TS goes on as it is. Only the outer demux does this (no deeper nesting).
+    private readonly bool _nestAllowed;
+    private StreamAnalyzer? _nestProbe;
+    private T2miDemux? _nested;
+    private int _nestState;                              // 0 deciding, 1 T2-MI inside, 2 plain inner TS
+    private long _nestSeen;
+    private readonly byte[] _nestPkt = new byte[TsAligner.PacketSize];
+    private const int NestDecidePackets = 5000, NestCheckEvery = 400;
+
+    public T2miDemux(int pid, int plp, Action<byte[], int> output) : this(pid, plp, output, true) { }
+
+    public T2miDemux(int pid, int plp, Action<byte[], int> output, bool nest)
     {
+        _nestAllowed = nest;
         _pid = pid is > 0 and < 0x1FFF ? pid : DefaultPid;
         _plp = plp is >= 0 and <= 255 ? plp : -1;
         _output = output;
@@ -49,6 +64,10 @@ public sealed class T2miDemux
 
     /// <summary>True once the demux decided the PID carries a plain inner TS (TS-in-TS), not T2-MI.</summary>
     public bool DirectDecap => _direct;
+    /// <summary>TS-in-TS whose inner stream carries T2-MI: the second demux (null until found).</summary>
+    public T2miDemux? Nested => _nested;
+    /// <summary>"", "deciding", "t2mi" (TS - T2 double encapsulation) or "plain" (TS-in-TS only).</summary>
+    public string NestState => !_direct ? "" : _nestState switch { 1 => "t2mi", 2 => "plain", _ => _nestAllowed ? "deciding" : "plain" };
 
     /// <summary>PID that carries the T2-MI packets.</summary>
     public int Pid => _pid;
@@ -135,9 +154,29 @@ public sealed class T2miDemux
 
     private void OnInnerPacket(byte[] p, int o)
     {
+        TsPackets++;
+        if (!_nestAllowed || _nestState == 2) { EmitInner(p, o); return; }
+        Buffer.BlockCopy(p, o, _nestPkt, 0, TsAligner.PacketSize);
+        if (_nestState == 1) { _nested!.Feed(_nestPkt, TsAligner.PacketSize); return; }
+        // deciding: look for a T2-MI PID inside the inner stream
+        _nestProbe ??= new StreamAnalyzer(nestProbes: false);
+        _nestProbe.Feed(_nestPkt, TsAligner.PacketSize);
+        if (++_nestSeen % NestCheckEvery != 0) return;
+        var f = _nestProbe.T2mi().Where(x => !x.Direct).OrderByDescending(x => x.InnerPackets).FirstOrDefault();
+        if (f != null)
+        {
+            _nested = new T2miDemux(f.Pid, _plp, (b, len) => { for (int i = 0; i + TsAligner.PacketSize <= len; i += TsAligner.PacketSize) EmitInner(b, i); }, false);
+            _nestState = 1;
+            _nestProbe = null;
+            return;
+        }
+        if (_nestSeen >= NestDecidePackets) { _nestState = 2; _nestProbe = null; }   // no T2-MI inside: plain TS-in-TS
+    }
+
+    private void EmitInner(byte[] p, int o)
+    {
         Buffer.BlockCopy(p, o, _out, _outLen, TsAligner.PacketSize);
         _outLen += TsAligner.PacketSize;
-        TsPackets++;
         if (_outLen == _out.Length) Flush();
     }
 

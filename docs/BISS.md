@@ -1,4 +1,4 @@
-# BISS in MouadDVB
+# BISS in YOURINADVB
 
 Use only keys for feeds you are authorized to receive.
 
@@ -11,7 +11,7 @@ Use only keys for feeds you are authorized to receive.
 | BISS-E encrypted session word + injected ID | 16 + ID | No | the app does not decrypt ESW with an ID |
 | BISS2 (AES-128) | 32 | No | FFDecsa.dll is DVB-CSA only; the key is refused and shown as "Unsupported" |
 
-Descrambling needs a **32-bit FFDecsa.dll** in the Csa folder (CAM page → Open Csa folder). MouadDVB does not ship it.
+Descrambling needs a **32-bit FFDecsa.dll** in the Csa folder (CAM page → Open Csa folder). YOURINADVB does not ship it.
 Only TS-level scrambling (scrambling bits in the TS header) is handled; PES-level scrambling is not.
 
 ## Key file (JSON)
@@ -19,19 +19,19 @@ Only TS-level scrambling (scrambling bits in the TS header) is handled; PES-leve
 Export writes, and import reads:
 
 ```json
-{ "app": "MouadDVB", "kind": "biss", "version": 2, "biss": [
+{ "app": "YOURINADVB", "kind": "biss", "version": 2, "biss": [
   { "id": "b1", "status": "unverified", "label": "My feed", "key": "11223366445566FF",
     "target": "", "satpos": 3300, "frequency": 11013, "polarity": "H", "pid": 256, "sid": 2 }
 ] }
 ```
 
 - Import also accepts `{ "keys": [ ... ] }` and a plain array `[ ... ]`. Files from older versions import unchanged.
-- Every field of a record is kept, including fields MouadDVB does not know, and written back on export.
+- Every field of a record is kept, including fields YOURINADVB does not know, and written back on export.
 - Keys may be upper or lower case, with spaces, `-` or `:` between digits. They are stored as 16 upper-case digits.
 - `status`: `disabled`, `off`, `inactive`, `false` or `0` switch a key off. Any other value is kept as it is.
 - Skipped on import, with a list of names and reasons: invalid keys, non-record entries, BISS2 keys, exact duplicates
   (same key and same link), and keys that would compete with another key for the same channel.
-- `link` is written by MouadDVB when you link a key to a channel or transponder (its SID, ONID, TSID, frequency,
+- `link` is written by YOURINADVB when you link a key to a channel or transponder (its SID, ONID, TSID, frequency,
   polarization and orbital position). The link then survives a rescan or channel re-import that changes channel ids.
 - `verifiedAt` / `verifiedOn` are written only when the engine has measured that the key descrambles.
 

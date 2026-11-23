@@ -54,7 +54,7 @@ const EPG_TITLES = {
 };
 const EPG_DESC = 'Sample listing for the design review. Real listings come from the broadcast EIT tables or an EPG source you authorize.';
 
-/* True only inside the MouadDVB Windows app. */
+/* True only inside the YOURINADVB Windows app. */
 const NATIVE = !!window.chrome?.webview;
 
 function seedChannels() {
@@ -107,12 +107,12 @@ function seedState() {
       voltage: 'Auto', tone: 'Auto', diseqc: 'None', port: 'A', uncommitted: 'None', motor: 'Off', usals: false, lat: 33.57, lon: -7.59, stepSize: 1,
       decoder: 'Auto', hwAccel: true, deinterlace: 'Auto', picBri: 100, picCon: 100, picSat: 100, picGam: 100, picHue: 0, stereo: 'stereo', udpHost: '127.0.0.1', udpPort: 1234, udpWhole: false, udpOn: false, buffer: 500, reconnect: true, reconnectSec: 5, aspect: 'Fill',
       audioDevice: 'System default', passthrough: false, downmix: 'Stereo', audioLang: 'Arabic', normalize: false,
-      subLang: 'Off', subSize: 100, subMargin: '0', osdStyle: 'nova', subEnc: '', recFolder: 'C:\\MouadDVB Recordings', recFormat: 'TS', recPad: 2, recPost: 5, recEpgName: true,
+      subLang: 'Off', subSize: 100, subMargin: '0', osdStyle: 'nova', subEnc: '', recFolder: 'C:\\YOURINADVB Recordings', recFormat: 'TS', recPad: 2, recPost: 5, recEpgName: true,
       epgSource: 'Broadcast (EIT)', epgDays: 7, epgUpdate: 'While tuned', epgUrl: '',
-      piconFolder: 'C:\\ProgramData\\MouadDVB\\Picons', piconFormat: 'PNG and SVG',
+      piconFolder: 'C:\\ProgramData\\YOURINADVB\\Picons', piconFormat: 'PNG and SVG',
       piconSource: 'picons', piconBase: 'https://raw.githubusercontent.com/picons/picons/master/build-source/', piconCustom: '', piconStyle: 'default', piconAuto: true,
       osdZap: true, osdSec: '5', osdSize: 'full', osdSizeV: 3, osdMouse: true, epgLang: 'ara,eng,fre,fra',
-      dbPath: 'C:\\ProgramData\\MouadDVB\\nova.db', logDays: 14, logLevel: 'Information', camEncrypt: true, camAuto: false, bissEncrypt: true, updateCheck: true,
+      dbPath: 'C:\\ProgramData\\YOURINADVB\\nova.db', logDays: 14, logLevel: 'Information', camEncrypt: true, camAuto: false, bissEncrypt: true, updateCheck: true,
     },
   };
   /* The Windows app starts empty: nothing here pretends to come from a tuner. */

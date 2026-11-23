@@ -146,7 +146,7 @@
 [data-density="compact"] { --pad: 11px; --row: 30px; }
 [data-density="comfy"] { --pad: 20px; --row: 42px; }
 
-/* MouadDVB Modern: graphite with an emerald accent, flatter glass and tighter corners */
+/* YOURINADVB Modern: graphite with an emerald accent, flatter glass and tighter corners */
 [data-nova-theme="modern"] {
   --bg-0: #0b0d10; --bg-1: #101317; --bg-2: #161a20;
   --surface: rgba(24, 28, 34, .9); --surface-2: rgba(34, 39, 47, .85); --surface-3: rgba(46, 52, 62, .82);
@@ -163,7 +163,7 @@
   --r-card: 10px; --r-ctl: 7px;
 }
 
-/* MouadDVB Cinema: black like a dark hall, gold accent and a little red, no glass */
+/* YOURINADVB Cinema: black like a dark hall, gold accent and a little red, no glass */
 [data-nova-theme="cinema"] {
   --bg-0: #000000; --bg-1: #050505; --bg-2: #0b0a09;
   --surface: rgba(16, 14, 12, .94); --surface-2: rgba(26, 23, 19, .92); --surface-3: rgba(38, 33, 27, .9);
@@ -179,7 +179,7 @@
   --fg: #f4efe6; --fg-2: #b8ad9c; --fg-3: #8d8374;
 }
 
-/* MouadDVB Classic: the look of a satellite receiver menu, steel blue and silver, square corners, no glow */
+/* YOURINADVB Classic: the look of a satellite receiver menu, steel blue and silver, square corners, no glow */
 [data-nova-theme="classic"] {
   --bg-0: #0c1a2c; --bg-1: #10233a; --bg-2: #15304d;
   --surface: rgba(20, 44, 72, .95); --surface-2: rgba(28, 58, 92, .93); --surface-3: rgba(40, 74, 114, .9);

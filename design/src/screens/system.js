@@ -1,14 +1,14 @@
 /* Skins and Themes, Settings, Backup and Restore */
 const THEMES = [
-  ['dark', 'MouadDVB Dark', '#0b1020', '#16203d', '#7868f0', '#28b8ff', 'Default. Navy glass with purple and blue light.'],
-  ['purple', 'MouadDVB Purple', '#130b22', '#27173f', '#a56bff', '#e879f9', 'Violet ground with warm magenta edges.'],
-  ['blue', 'MouadDVB Blue', '#081426', '#12284a', '#2f9bff', '#25d9d0', 'Control-room blue with cyan meters.'],
-  ['neon', 'MouadDVB Neon', '#070814', '#12142c', '#00e5d8', '#ff3cc8', 'The boldest look. Cyan and magenta on black.'],
-  ['light', 'MouadDVB Light', '#eef0f9', '#ffffff', '#5a45e0', '#0b7fc4', 'Daylight rooms. Same layout on cool paper.'],
-  ['midnight', 'MouadDVB Midnight', '#080b14', '#141928', '#8d9dd6', '#7fa8d9', 'Dark rooms. Almost no glow.'],
-  ['modern', 'MouadDVB Modern', '#101317', '#1a1e24', '#1cc896', '#5aaaff', 'Graphite with an emerald accent. Flat and sharp.'],
-  ['cinema', 'MouadDVB Cinema', '#050505', '#12100d', '#e5b24c', '#e04452', 'Black like a cinema hall, with gold light.'],
-  ['classic', 'MouadDVB Classic', '#10233a', '#173556', '#f0b429', '#8fc7ff', 'Steel blue and gold, like a receiver menu.'],
+  ['dark', 'YOURINADVB Dark', '#0b1020', '#16203d', '#7868f0', '#28b8ff', 'Default. Navy glass with purple and blue light.'],
+  ['purple', 'YOURINADVB Purple', '#130b22', '#27173f', '#a56bff', '#e879f9', 'Violet ground with warm magenta edges.'],
+  ['blue', 'YOURINADVB Blue', '#081426', '#12284a', '#2f9bff', '#25d9d0', 'Control-room blue with cyan meters.'],
+  ['neon', 'YOURINADVB Neon', '#070814', '#12142c', '#00e5d8', '#ff3cc8', 'The boldest look. Cyan and magenta on black.'],
+  ['light', 'YOURINADVB Light', '#eef0f9', '#ffffff', '#5a45e0', '#0b7fc4', 'Daylight rooms. Same layout on cool paper.'],
+  ['midnight', 'YOURINADVB Midnight', '#080b14', '#141928', '#8d9dd6', '#7fa8d9', 'Dark rooms. Almost no glow.'],
+  ['modern', 'YOURINADVB Modern', '#101317', '#1a1e24', '#1cc896', '#5aaaff', 'Graphite with an emerald accent. Flat and sharp.'],
+  ['cinema', 'YOURINADVB Cinema', '#050505', '#12100d', '#e5b24c', '#e04452', 'Black like a cinema hall, with gold light.'],
+  ['classic', 'YOURINADVB Classic', '#10233a', '#173556', '#f0b429', '#8fc7ff', 'Steel blue and gold, like a receiver menu.'],
 ];
 const ACCENTS = ['', '#7868f0', '#28b8ff', '#25d9d0', '#2fdc9a', '#ffb648', '#ff5f8f', '#e879f9'];
 const draft = () => preview || S.theme;
@@ -80,7 +80,7 @@ A['skin-accent'] = el => setPreview({ accent: el.dataset.v });
 CHG['skin-font'] = el => { preview = { ...draft(), font: Number(el.value) }; applyTheme(preview); renderSkinBar(); el.style.setProperty('--val', (el.value - 90) / 60 * 100 + '%'); el.closest('.field').querySelector('span').textContent = `${t('Text size')}: ${el.value}%`; };
 A['skin-apply'] = () => { S.theme = preview; preview = null; save(); renderSkinBar(); renderAll(); toast(t('Theme applied'), 'good'); };
 A['skin-cancel'] = () => { preview = null; renderSkinBar(); renderAll(); };
-A['skin-export'] = () => { const d = draft(), name = allThemes().find(x => x[0] === (d.sid || d.id))?.[1] || 'My MouadDVB theme'; saveFile('mouaddvb-theme.json', JSON.stringify({ app: 'MouadDVB', kind: 'theme', name, base: d.id, accent: d.accent || '', colors: d.colors || undefined, bg: d.bg, cards: d.cards, icons: d.icons, density: d.density, font: d.font }, null, 2)); };
+A['skin-export'] = () => { const d = draft(), name = allThemes().find(x => x[0] === (d.sid || d.id))?.[1] || 'My YOURINADVB theme'; saveFile('mouaddvb-theme.json', JSON.stringify({ app: 'YOURINADVB', kind: 'theme', name, base: d.id, accent: d.accent || '', colors: d.colors || undefined, bg: d.bg, cards: d.cards, icons: d.icons, density: d.density, font: d.font }, null, 2)); };
 A['skin-install'] = async () => {
   const [f] = await pickFiles('.json,application/json'); if (!f) return;
   try {
@@ -91,7 +91,7 @@ A['skin-install'] = async () => {
     const colors = okColors ? Object.fromEntries(MAKER.map(([k]) => [k, HEX6.test(d.colors[k] || '') ? d.colors[k] : undefined]).filter(([, v]) => v)) : undefined;
     S.customThemes = [...(S.customThemes || []), { sid: uid('th'), name: String(d.name || 'Custom theme').slice(0, 40), base: b[0], accent: HEX6.test(d.accent || '') ? d.accent : (colors?.accent || ''), colors, c1: colors?.bg || b[2], c2: colors?.panel || b[3], c3: colors?.accent2 || b[5] }];
     save(); refresh(); toast(t('Theme installed'), 'good');
-  } catch (e) { toast(t('That file is not a MouadDVB theme.'), 'bad'); }
+  } catch (e) { toast(t('That file is not a YOURINADVB theme.'), 'bad'); }
 };
 
 /* ---------- Settings ---------- */
@@ -113,7 +113,7 @@ const extPlayerSettings = () => {
 /* Playback engine: LibVLC (default) or DirectShow with LAV Filters, the decoders MPC-HC uses. */
 const engineSettings = () => {
   const src = typeof Engine !== 'undefined' ? Engine.lavSource : undefined;
-  const state = src === 'portable' ? t('LAV Filters found beside MouadDVB.') : src === 'installed' ? t('Installed LAV Filters found.') : src === '' ? t('LAV Filters not found: LibVLC is used.') : '';
+  const state = src === 'portable' ? t('LAV Filters found beside YOURINADVB.') : src === 'installed' ? t('Installed LAV Filters found.') : src === '' ? t('LAV Filters not found: LibVLC is used.') : '';
   return sSel('engine', 'Playback engine', [['vlc', 'LibVLC (default)'], ['lav', 'DirectShow + LAV Filters (like MPC-HC)']],
     'LAV often plays H.264 4:2:2 feeds more smoothly. If LAV cannot open a channel, LibVLC plays it. Picture adjustment, audio and subtitle track choice work with LibVLC only. Applies from the next channel change.')
     + (state ? `<p class="hint">${state}</p>` : '');
@@ -153,14 +153,14 @@ A['pic-reset'] = () => { for (const [k] of PICADJ) S.settings[k] = k === 'picHue
 const sSel = (k, label, opts, sub, dis) => sRow(label, sub, `<select class="sel" id="set-${k}" data-chg="set" data-k="${k}" aria-label="${t(label)}" ${dis ? 'disabled' : ''}>${opts.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}" ${String(S.settings[k]) === String(v) ? 'selected' : ''}>${esc(t(l))}</option>`; }).join('')}</select>`);
 const sTxt = (k, label, sub, extra = '') => sRow(label, sub, `<span class="field" style="width:100%"><input id="set-${k}" data-chg="set" data-k="${k}" value="${esc(S.settings[k])}" aria-label="${t(label)}" ${extra}></span>`);
 const CAT_BODY = {
-  general: () => sSel('startup', 'When MouadDVB starts', [['last', 'Play the last channel'], ['list', 'Open the channel list'], ['none', 'Do nothing']]) + (NATIVE ? sSw('autostart', 'Start with Windows') : '') + sSw('confirmExit', 'Ask before closing') + sTxt('parentalPin', 'Parental PIN', 'Used for locked channels.', 'type="password" inputmode="numeric" maxlength="8"'),
+  general: () => sSel('startup', 'When YOURINADVB starts', [['last', 'Play the last channel'], ['list', 'Open the channel list'], ['none', 'Do nothing']]) + (NATIVE ? sSw('autostart', 'Start with Windows') : '') + sSw('confirmExit', 'Ask before closing') + sTxt('parentalPin', 'Parental PIN', 'Used for locked channels.', 'type="password" inputmode="numeric" maxlength="8"'),
   devices: () => `${hasDevice() ? `<div class="stat" style="gap:6px"><div class="row nw"><b class="sp">${t('Simulated tuner (design preview)')}</b>${stateTag('warn', 'Simulated')}</div><span class="sub">${t('This entry is not hardware. Real cards appear here with the name and maker reported by the driver.')}</span></div>` : `<div class="empty">${ic('unplug')}<b>${t('No DVB devices found')}</b><span>${t('Connect a card and install its BDA driver, then detect again.')}</span><button class="btn sm" data-act="detect2">${ic('refresh')}${t('Detect again')}</button></div>`}
     <div class="set-h">${t('What a real card must report')}</div>
-    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('Capability')}</th><th>${t('How MouadDVB reads it')}</th><th>${t('Status')}</th></tr></thead><tbody>${[['DVB-S', 'Standard BDA tuning'], ['DVB-S2', 'Standard BDA tuning, plus maker extensions on some cards'], ['DVB-S2X', 'Only if the driver supports it'], ['DiSEqC 1.0 and 1.1', 'BDA or maker extension'], ['DiSEqC 1.2 and USALS', 'Maker extension on most cards'], ['Blind scan', 'Maker SDK on most cards'], ['Signal, SNR, BER', 'Whatever the driver reports']].map(([a, b]) => `<tr><td>${t(a)}</td><td style="white-space:normal">${t(b)}</td><td>${stateTag('idle', 'Not tested')}</td></tr>`).join('')}</tbody></table></div>`,
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('Capability')}</th><th>${t('How YOURINADVB reads it')}</th><th>${t('Status')}</th></tr></thead><tbody>${[['DVB-S', 'Standard BDA tuning'], ['DVB-S2', 'Standard BDA tuning, plus maker extensions on some cards'], ['DVB-S2X', 'Only if the driver supports it'], ['DiSEqC 1.0 and 1.1', 'BDA or maker extension'], ['DiSEqC 1.2 and USALS', 'Maker extension on most cards'], ['Blind scan', 'Maker SDK on most cards'], ['Signal, SNR, BER', 'Whatever the driver reports']].map(([a, b]) => `<tr><td>${t(a)}</td><td style="white-space:normal">${t(b)}</td><td>${stateTag('idle', 'Not tested')}</td></tr>`).join('')}</tbody></table></div>`,
   satellite: () => sSel('lnbType', 'LNB type', ['Universal', 'Single', 'C-Band', 'Custom'], 'Choosing a type fills in its oscillator values. Polarization voltage and the 22 kHz tone follow the transponder and the switch frequency.') + sTxt('lof1', 'Low oscillator (MHz)', '', 'inputmode="numeric"') + sTxt('lof2', 'High oscillator (MHz)', '', 'inputmode="numeric"') + sTxt('lofSw', 'Switch frequency (MHz)', 'Use 0 for an LNB with one oscillator.', 'inputmode="numeric"'),
   diseqc: () => `${sSel('diseqc', 'DiSEqC mode', ['None', '1.0', '1.1', '1.2'], 'Ports and motor positions are set per satellite in Satellite Manager.')}
     <div class="set-h">${t('Move dish')}</div><div class="row">${[['West', 'Move west'], ['Stop', 'Stop motor'], ['East', 'Move east'], ['Reference', 'Go to reference'], ['Store', 'Store position']].map(([k, l]) => `<button class="btn sm" data-act="motor" data-v="${l}" ${hasDevice() ? '' : 'disabled'}>${t(l)}</button>`).join('')}</div>${hasDevice() ? '' : `<p class="hint">${t('Motor commands need a connected tuner.')}</p>`}`,
-  playback: () => (NATIVE ? engineSettings() + sTxt('snapFolder', 'Screenshot folder', 'Empty: Pictures\\MouadDVB. Press S or the camera button on the player bar.', 'dir="ltr" placeholder="Pictures\\MouadDVB"') : '') + sSw('hwAccel', 'Hardware decoding when available', 'Applies from the next channel change.') + sTxt('buffer', 'Stream buffer (ms)', 'From 100 to 5000. Higher is steadier, lower changes channel faster. Applies from the next channel change.', 'inputmode="numeric"') + sSw('reconnect', 'Reconnect after signal loss') + sTxt('reconnectSec', 'Retry every (seconds)', '', 'inputmode="numeric"') + (NATIVE ? sSw('streamWatch', 'Restart the tuner when data stops', 'Some drivers stay locked but stop sending the stream. After 10 seconds without data the transponder is tuned again, at most 3 times in 10 minutes.') : '') + (NATIVE ? extPlayerSettings() : ''),
+  playback: () => (NATIVE ? engineSettings() + sTxt('snapFolder', 'Screenshot folder', 'Empty: Pictures\\YOURINADVB. Press S or the camera button on the player bar.', 'dir="ltr" placeholder="Pictures\\YOURINADVB"') : '') + sSw('hwAccel', 'Hardware decoding when available', 'Applies from the next channel change.') + sTxt('buffer', 'Stream buffer (ms)', 'From 100 to 5000. Higher is steadier, lower changes channel faster. Applies from the next channel change.', 'inputmode="numeric"') + sSw('reconnect', 'Reconnect after signal loss') + sTxt('reconnectSec', 'Retry every (seconds)', '', 'inputmode="numeric"') + (NATIVE ? sSw('streamWatch', 'Restart the tuner when data stops', 'Some drivers stay locked but stop sending the stream. After 10 seconds without data the transponder is tuned again, at most 3 times in 10 minutes.') : '') + (NATIVE ? extPlayerSettings() : ''),
   osd: () => sTxt('copyTpl', 'Channel info pattern', 'Used by Copy channel info in Stream information. Fields: {name} {provider} {sat} {freq} {pol} {sr} {std} {mod} {fec} {sid} {vpid} {apid} {tsid} {onid} {crypt} {lcn}', `dir="ltr" placeholder="${esc(COPY_TPL_DEFAULT)}"`) + `<div class="ib-sample">${ic('info')}<span>${t('The info bar appears over the picture when you change channel. Press I to show or hide it.')}</span></div>`
     + sSw('osdZap', 'Show on channel change') + sSel('osdSec', 'Show for', [['3', '3 seconds'], ['5', '5 seconds'], ['8', '8 seconds'], ['12', '12 seconds'], ['0', 'Until I hide it']])
     + sSel('osdStyle', 'Design', [['nova', 'Neon (purple glow)'], ['glass', 'Glass (see-through)'], ['classic', 'Gold (black and gold)'], ['light', 'Light (white and blue)'], ['minimal', 'Slim (one line)'], ['enigma2', 'Enigma2 (like a receiver skin)']], 'Applies to the info bar over the picture at once.')
@@ -170,8 +170,8 @@ const CAT_BODY = {
   video: () => sSel('deinterlace', 'Deinterlacing', ['Auto', 'Off', 'Bob', 'Yadif', ['Yadif2x', 'Yadif 2x (double frame rate, for sports)']], 'Applies from the next channel change.') + (NATIVE ? pictureSettings() : '') + sSel('aspect', 'Default aspect ratio', ['Fill', '16:9', '4:3', '21:9']) + sSel('subLang', 'Preferred subtitles', ['Off', 'Arabic', 'English', 'French'], 'LibVLC picks this subtitle language when the channel has it.')
     + (NATIVE ? `<div class="set-h">${t('Subtitle text')}</div>` + sSel('subSize', 'Subtitle size (%)', ['75', '100', '125', '150', '200'])
       + sSel('subMargin', 'Subtitle position', [['0', 'At the bottom'], ['40', 'A little higher'], ['90', 'Higher']])
-      + sSel('subEnc', 'Subtitle file encoding', [['', 'Automatic (UTF-8)'], ['Windows-1256', 'Arabic (Windows-1256)'], ['Windows-1252', 'Western (Windows-1252)']], 'For SRT files that show wrong letters. Size, position and encoding apply from the next start of MouadDVB, for text subtitles (SRT and similar); picture subtitles from the broadcast keep their own size.') : ''),
-  cam: () => `<p class="hint">${t('Descrambling works through MD-API plugins and FFDecsa.dll (CAM page). MouadDVB itself does not connect to card-sharing servers.')}</p><div class="row"><button class="btn sm" data-act="go" data-v="cam">${t('Open CAM Manager')}</button></div>`,
+      + sSel('subEnc', 'Subtitle file encoding', [['', 'Automatic (UTF-8)'], ['Windows-1256', 'Arabic (Windows-1256)'], ['Windows-1252', 'Western (Windows-1252)']], 'For SRT files that show wrong letters. Size, position and encoding apply from the next start of YOURINADVB, for text subtitles (SRT and similar); picture subtitles from the broadcast keep their own size.') : ''),
+  cam: () => `<p class="hint">${t('Descrambling works through MD-API plugins and FFDecsa.dll (CAM page). YOURINADVB itself does not connect to card-sharing servers.')}</p><div class="row"><button class="btn sm" data-act="go" data-v="cam">${t('Open CAM Manager')}</button></div>`,
   biss: () => `<div class="row"><button class="btn sm" data-act="go" data-v="biss">${t('Open BISS Manager')}</button></div>`,
   recording: () => (NATIVE ? sRow('Recording folder', S.settings.recFolder, `<button class="btn sm" data-act="pick-folder" data-v="recFolder">${ic('folder')}${t('Choose')}</button>`, true) : sTxt('recFolder', 'Recording folder', 'The desktop app opens a folder picker here.', 'dir="ltr"')) + sRow('File format', 'The transport stream is saved as received.', '<b class="ltr">TS</b>', true) + sTxt('recPad', 'Start early (minutes)', '', 'inputmode="numeric"') + sTxt('recPost', 'End late (minutes)', '', 'inputmode="numeric"') + sSw('recEpgName', 'Name files from the program guide'),
   epg: () => sSel('epgSource', 'Listings source', ['Broadcast (EIT)', 'XMLTV file', 'XMLTV address'], 'Broadcast listings are read from the tuned transponder. Many satellites also carry the guide for other transponders.')
@@ -180,7 +180,7 @@ const CAT_BODY = {
     + sTxt('epgUrl', 'XMLTV address', 'Use a source you are allowed to use. Gzip files work too.', 'dir="ltr" placeholder="https://"') + sTxt('epgDays', 'Days to keep', '', 'inputmode="numeric"') + sSel('epgUpdate', 'Update listings', ['While tuned', 'On a schedule', 'Manually'])
     + `<div class="row"><button class="btn sm" data-act="epg-xmltv-url">${ic('download')}${t('Load from address')}</button><button class="btn sm" data-act="epg-xmltv-file">${ic('upload')}${t('Load XMLTV file')}</button><button class="btn sm danger" data-act="epg-clear">${ic('trash')}${t('Clear listings')}</button></div>`,
   picons: () => `<div class="set-h">${t('Download logos from the internet')}</div>`
-    + sSel('piconSource', 'Logo source', [['picons', 'picons project (GitHub)'], ['custom', 'My own server']], 'MouadDVB matches each channel by its service reference, then by its name.')
+    + sSel('piconSource', 'Logo source', [['picons', 'picons project (GitHub)'], ['custom', 'My own server']], 'YOURINADVB matches each channel by its service reference, then by its name.')
     + (S.settings.piconSource === 'custom' ? sTxt('piconCustom', 'Address pattern', 'Use {srp} for the Enigma2 picon name (1_0_19_...), {snp} for the simplified name, {name} for the channel name.', 'dir="ltr" placeholder="https://example.com/picon/{srp}.png"')
       : sTxt('piconBase', 'Project address', 'Change only if you use a copy of the picons project.', 'dir="ltr"') + sSel('piconStyle', 'Logo style', [['default', 'Default'], ['light', 'Light (for dark backgrounds)'], ['dark', 'Dark (for light backgrounds)']]))
     + sSw('piconAuto', 'Download logos for new channels after a scan')
@@ -189,7 +189,7 @@ const CAT_BODY = {
     + (NATIVE ? sRow('Logo folder', 'Downloaded logos are kept here and reused, so a logo is downloaded once.', `<button class="btn sm" data-act="pic-folder">${ic('folder')}${t('Open folder')}</button><button class="btn sm danger" data-act="pic-clear">${ic('trash')}${t('Clear logo cache')}</button>`, true) : '')
     + `<div class="row"><button class="btn sm" data-act="go" data-v="picons">${t('Open Picon Manager')}</button></div>`,
   themes: () => `<p class="sub">${t('Themes live in their own screen so you can preview them across the app.')}</p><div class="row"><button class="btn sm" data-act="go" data-v="skins">${t('Open Skins & Themes')}</button></div>`,
-  storage: () => sRow('Database file', 'Channels, satellites and settings. A copy is made before each schema upgrade.', `<span class="ltr mono" style="font-size:12px">%LOCALAPPDATA%\\MouadDVB\\nova.db</span>${NATIVE ? `<button class="btn sm" data-act="open-data">${ic('folder')}${t('Open folder')}</button>` : ''}`, true) + sTxt('logDays', 'Keep logs for (days)', 'Older log files are deleted.', 'inputmode="numeric"'),
+  storage: () => sRow('Database file', 'Channels, satellites and settings. A copy is made before each schema upgrade.', `<span class="ltr mono" style="font-size:12px">%LOCALAPPDATA%\\YOURINADVB\\nova.db</span>${NATIVE ? `<button class="btn sm" data-act="open-data">${ic('folder')}${t('Open folder')}</button>` : ''}`, true) + sTxt('logDays', 'Keep logs for (days)', 'Older log files are deleted.', 'inputmode="numeric"'),
   backup: () => `<p class="sub">${t('Create and restore backups from the Backup & Restore screen.')}</p><div class="row"><button class="btn sm" data-act="go" data-v="backup">${t('Open Backup & Restore')}</button></div>`,
   language: () => sRow('Language', 'Arabic switches the app to right-to-left.', `<select class="sel" id="set-lang" data-chg="lang" aria-label="${t('Language')}"><option value="en" ${S.lang === 'en' ? 'selected' : ''}>English</option><option value="ar" ${S.lang === 'ar' ? 'selected' : ''}>العربية</option></select>`),
 };
@@ -229,7 +229,7 @@ A['set-reset'] = () => {
 const BK = { settings: true, channels: true, sats: true, favorites: true, themes: true, picons: false };
 const BK_ITEMS = [['settings', 'Settings', 'All preferences, without passwords.'], ['channels', 'Channels', 'List, order, names, locks.'], ['sats', 'Satellites and transponders', 'Your full satellite database.'], ['favorites', 'Favorites', 'Groups and their channels.'], ['themes', 'Themes', 'Current look and installed themes.'], ['picons', 'Picons', 'Logos you added. Can be large.']];
 function buildBackup(scope) {
-  const d = { app: 'MouadDVB', kind: 'backup', version: 1, at: new Date().toISOString(), scope: Object.keys(scope).filter(k => scope[k]) };
+  const d = { app: 'YOURINADVB', kind: 'backup', version: 1, at: new Date().toISOString(), scope: Object.keys(scope).filter(k => scope[k]) };
   if (scope.settings) { d.settings = { ...S.settings }; delete d.settings.parentalPin; d.layout = S.layout; d.lang = S.lang; }
   if (scope.channels) d.channels = S.channels;
   if (scope.sats) d.sats = S.sats;
@@ -246,7 +246,7 @@ SCREENS.backup = () => `<div class="page">${pageHead('disk', 'Backup & Restore',
       ${S.backups.map(b => `<div class="list-item">${ic('archive')}<div><b>${fmtDayShort(b.at)} <span class="ltr">${fmtTime(b.at)}</span></b><small>${b.scope.map(x => t(BK_ITEMS.find(i => i[0] === x)?.[1] || x)).join(', ')}</small></div><button class="icon-btn" data-act="bk-down" data-v="${b.id}" aria-label="${t('Export')}" data-tip="${t('Export')}">${ic('download')}</button><button class="icon-btn" data-act="bk-del" data-v="${b.id}" aria-label="${t('Delete')}" data-tip="${t('Delete')}">${ic('trash')}</button></div>`).join('') || `<div class="empty">${ic('archive')}<span>${t('No backups yet.')}</span></div>`}</div>
       ${NATIVE ? '' : `<div class="row"><span class="sp"></span><button class="btn sm danger" data-act="bk-reset">${ic('trash')}${t('Reset all preview data')}</button></div>`}</section></div>
   ${NATIVE ? `<section class="card pane" style="flex:none"><div class="card-head">${ic('disk')}<h2>${t('Database copies')}</h2><span class="sp"></span><button class="btn sm" data-act="db-now">${ic('archive')}${t('Copy now')}</button><button class="btn sm" data-act="db-folder">${ic('folder')}${t('Open folder')}</button></div>
-    <p class="hint">${t('MouadDVB copies its database once a day, before an upgrade and before a restore, and keeps the last ten copies. Restoring puts a copy back into the database; nothing is deleted.')}</p>
+    <p class="hint">${t('YOURINADVB copies its database once a day, before an upgrade and before a restore, and keeps the last ten copies. Restoring puts a copy back into the database; nothing is deleted.')}</p>
     <div style="display:grid;gap:2px">${DBK.list === null ? `<div class="hint">${t('Loading...')}</div>` : DBK.list.map(b => `<div class="list-item">${ic('archive')}<div><b>${fmtDayShort(b.at)} <span class="ltr">${fmtTime(b.at)}</span></b><small class="ltr" style="text-align:start">${esc(b.name)} · ${(b.size / 1024).toFixed(0)} KB</small></div><button class="btn sm" data-act="db-restore" data-v="${esc(b.name)}">${ic('restore')}${t('Restore')}</button></div>`).join('') || `<div class="empty">${ic('disk')}<span>${t('No copies yet.')}</span></div>`}</div></section>` : ''}</div>`;
 CHG.bk = el => { BK[el.dataset.k] = el.checked; };
 /* Database copies made by the Windows app */
@@ -285,8 +285,8 @@ A['bk-restore'] = async () => {
   const [f] = await pickFiles('.json,application/json'); if (!f) return;
   try {
     const d = JSON.parse(await readText(f));
-    if ((d.app !== 'MouadDVB' && d.app !== 'NOVA DVB Studio') || d.kind !== 'backup') throw new Error('shape');
+    if (!['YOURINADVB', 'MouadDVB', 'NOVA DVB Studio'].includes(d.app) || d.kind !== 'backup') throw new Error('shape');
     confirmBox({ title: t('Restore this backup?'), msg: `${t('This replaces:')} ${d.scope.map(x => t(BK_ITEMS.find(i => i[0] === x)?.[1] || x)).join(', ')}`, yes: t('Restore'), onYes: () => { applyBackup(d); toast(t('Backup restored'), 'good'); } });
-  } catch (e) { toast(t('That file is not a MouadDVB backup.'), 'bad'); }
+  } catch (e) { toast(t('That file is not a YOURINADVB backup.'), 'bad'); }
 };
 A['bk-reset'] = () => confirmBox({ title: t('Reset all preview data?'), msg: t('Everything you changed in this preview returns to the starting sample data.'), yes: t('Reset'), onYes: () => { const mode = S.mode; S = seedState(); S.mode = mode; S.view = 'backup'; preview = null; liveBuilt = false; $('#view-live').innerHTML = ''; save(); renderAll(); toast(t('Preview data reset'), 'good'); } });

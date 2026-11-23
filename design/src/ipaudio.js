@@ -177,7 +177,7 @@ SIDE.splice(SIDE.findIndex(x => x[0] === 'recordings'), 0, ['ipaudio', 'radio', 
 VIEWS.push('ipaudio');
 
 if (NATIVE) {
-  /* MouadDVB 1.1 muted the TV while a station played: a mute left from then is undone once */
+  /* YOURINADVB 1.1 muted the TV while a station played: a mute left from then is undone once */
   if (IPA().restoreMute != null) { S.player.muted = !!IPA().restoreMute; delete IPA().restoreMute; }
   /* channel change: a linked station starts; one started by a link stops on another channel. A station the
      viewer started keeps playing over the new channel, whose sound stays off (the app keeps one sound). */

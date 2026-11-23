@@ -7,21 +7,22 @@ namespace NOVA.UI;
 
 public partial class App : Application
 {
-    public static string DataDir { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MouadDVB");
+    public static string DataDir { get; } = DataFolder.Path;   // %LOCALAPPDATA%\YOURINADVB (moved from MouadDVB once)
 
     protected override void OnStartup(StartupEventArgs e)
     {
         string? migrated = MigrateFromNova();
         Directory.CreateDirectory(DataDir);
         Log.Init(DataDir, "app");
-        Log.Info("MouadDVB starting");
+        Log.Info("YOURINADVB starting");
+        if (DataFolder.Note.Length > 0) Log.Info(DataFolder.Note);
         if (migrated != null) Log.Info(migrated);
         DispatcherUnhandledException += OnUiError;
         AppDomain.CurrentDomain.UnhandledException += (_, a) => Log.Error("Unhandled", a.ExceptionObject as Exception);
         base.OnStartup(e);
     }
 
-    /// <summary>First start of MouadDVB on a PC that ran NOVA DVB Studio: channels, satellites and settings are copied over.</summary>
+    /// <summary>First start on a PC that ran NOVA DVB Studio: channels, satellites and settings are copied over.</summary>
     private static string? MigrateFromNova()
     {
         try

@@ -1,4 +1,4 @@
-/* Arabic text for features added by MouadDVB on top of NOVA DVB Studio. */
+/* Arabic text for features added by YOURINADVB on top of NOVA DVB Studio. */
 Object.assign(AR, {
   'New': 'جديد', 'Updated': 'محدّث', 'Removed': 'محذوف', 'Duplicates prevented': 'تكرار ممنوع', 'Kept (favorite or renamed)': 'محفوظ (مفضلة أو اسم يدوي)', 'Last save': 'آخر حفظ',
   'The scan results could not be merged. Your channel list was not changed.': 'تعذر دمج نتائج الفحص. لم تتغير قائمة قنواتك.',
@@ -11,7 +11,7 @@ Object.assign(AR, {
   'LibVLC picks this language when the channel has it. Applies from the next channel change.': 'يختار LibVLC هذه اللغة إن كانت في القناة. يُطبَّق من تغيير القناة التالي.',
   'LibVLC picks this subtitle language when the channel has it.': 'يختار LibVLC لغة الترجمة هذه إن كانت في القناة.',
   'Audio delay is set per channel from the player (Audio and subtitles button) and saved with the channel.': 'تأخير الصوت يُضبط لكل قناة من المشغل (زر الصوت والترجمة) ويُحفظ مع القناة.',
-  'Descrambling works through MD-API plugins and FFDecsa.dll (CAM page). MouadDVB itself does not connect to card-sharing servers.': 'فك التشفير يتم عبر إضافات MD-API وملف FFDecsa.dll (صفحة CAM). MouadDVB نفسه لا يتصل بسيرفرات مشاركة الكروت.',
+  'Descrambling works through MD-API plugins and FFDecsa.dll (CAM page). YOURINADVB itself does not connect to card-sharing servers.': 'فك التشفير يتم عبر إضافات MD-API وملف FFDecsa.dll (صفحة CAM). YOURINADVB نفسه لا يتصل بسيرفرات مشاركة الكروت.',
   'The transport stream is saved as received.': 'يُحفظ البث (TS) كما يصل.', 'File format': 'صيغة الملف',
   'Channels, satellites and settings. A copy is made before each schema upgrade.': 'القنوات والأقمار والإعدادات. تُنسخ احتياطياً قبل كل ترقية لبنية القاعدة.',
   'Older log files are deleted.': 'تُحذف ملفات السجل الأقدم.', 'Open folder': 'فتح المجلد',
@@ -49,7 +49,7 @@ Object.assign(AR, {
   'Record': 'تسجيل', 'Stop recording': 'إيقاف التسجيل',
   'Scan': 'الفحص',
   'Database copies': 'نسخ قاعدة البيانات', 'Copy now': 'نسخ الآن', 'Loading...': 'جارٍ التحميل...', 'No copies yet.': 'لا توجد نسخ بعد.',
-  'MouadDVB copies its database once a day, before an upgrade and before a restore, and keeps the last ten copies. Restoring puts a copy back into the database; nothing is deleted.': 'ينسخ MouadDVB قاعدة بياناته مرة يومياً وقبل كل ترقية وقبل كل استعادة، ويحتفظ بآخر عشر نسخ. الاستعادة تعيد نسخة إلى القاعدة دون حذف أي شيء.',
+  'YOURINADVB copies its database once a day, before an upgrade and before a restore, and keeps the last ten copies. Restoring puts a copy back into the database; nothing is deleted.': 'ينسخ YOURINADVB قاعدة بياناته مرة يومياً وقبل كل ترقية وقبل كل استعادة، ويحتفظ بآخر عشر نسخ. الاستعادة تعيد نسخة إلى القاعدة دون حذف أي شيء.',
   'The copy could not be restored. Your database was not changed.': 'تعذرت استعادة النسخة. لم تتغير قاعدة بياناتك.', 'Restore this database copy?': 'استعادة نسخة قاعدة البيانات هذه؟',
   'Channels, satellites, settings and the guide go back to how they were in that copy. The current state is copied first, so this can be undone.': 'القنوات والأقمار والإعدادات والدليل تعود كما كانت في تلك النسخة. تُنسخ الحالة الحالية أولاً، لذلك يمكن التراجع.',
   'Restoring...': 'جارٍ الاستعادة...',
@@ -71,8 +71,8 @@ Object.assign(AR, {
   'The trial or license has ended. You can keep watching now; a license key will be needed at the next start.': 'انتهت التجربة أو الترخيص. يمكنك متابعة المشاهدة الآن؛ سيُطلب مفتاح ترخيص في التشغيل القادم.',
   'This license key is not valid.': 'مفتاح الترخيص غير صالح.', 'This key is already used on another PC. A device change request was sent to the owner.': 'هذا المفتاح مستعمل على جهاز آخر. أُرسل طلب تغيير الجهاز إلى صاحب البرنامج.',
   'This license key was cancelled.': 'تم إلغاء هذا المفتاح.', 'The license server cannot be reached. Check the internet connection.': 'تعذر الوصول إلى خادم الترخيص. تحقق من الاتصال بالإنترنت.',
-  'The answer did not come from the MouadDVB license server.': 'الرد لم يأتِ من خادم ترخيص MouadDVB.', 'License activated. Thank you!': 'تم تفعيل الترخيص. شكراً لك!', 'The key could not be activated.': 'تعذر تفعيل المفتاح.',
-  'License': 'الترخيص', 'About MouadDVB': 'حول MouadDVB', 'by': 'من تطوير',
+  'The answer did not come from the YOURINADVB license server.': 'الرد لم يأتِ من خادم ترخيص YOURINADVB.', 'License activated. Thank you!': 'تم تفعيل الترخيص. شكراً لك!', 'The key could not be activated.': 'تعذر تفعيل المفتاح.',
+  'License': 'الترخيص', 'About YOURINADVB': 'حول YOURINADVB', 'by': 'من تطوير',
   /* IPTV */
   'IPTV': 'IPTV', 'Xtream Codes': 'Xtream Codes', 'Your own IPTV subscriptions: M3U lists and Xtream Codes. Passwords stay encrypted on this PC.': 'اشتراكات IPTV الخاصة بك: قوائم M3U و Xtream Codes. كلمات المرور تبقى مشفّرة على هذا الجهاز.',
   'Add subscription': 'إضافة اشتراك', 'Edit subscription': 'تعديل الاشتراك', 'Delete subscription': 'حذف الاشتراك', 'Subscription': 'الاشتراك', 'Subscription ended': 'انتهى الاشتراك',
@@ -114,11 +114,11 @@ Object.assign(AR, {
   'Load subtitle file (SRT)…': 'تحميل ملف ترجمة (SRT)…', 'The player could not use that subtitle file. Start playing first, then load it.': 'تعذر على المشغّل استخدام ملف الترجمة. شغّل المحتوى أولاً ثم حمّل الملف.',
   'Subtitle text': 'نص الترجمة', 'Subtitle position': 'موضع الترجمة', 'At the bottom': 'في الأسفل', 'A little higher': 'أعلى قليلاً', 'Higher': 'أعلى',
   'Subtitle file encoding': 'ترميز ملف الترجمة', 'Automatic (UTF-8)': 'تلقائي (UTF-8)', 'Arabic (Windows-1256)': 'عربي (Windows-1256)', 'Western (Windows-1252)': 'غربي (Windows-1252)',
-  'For SRT files that show wrong letters. Size, position and encoding apply from the next start of MouadDVB, for text subtitles (SRT and similar); picture subtitles from the broadcast keep their own size.': 'لملفات SRT التي تظهر حروفها خاطئة. الحجم والموضع والترميز تُطبّق من التشغيل التالي لـ MouadDVB، على الترجمة النصية (SRT وما يشبهها)؛ أما الترجمة المصوّرة من البث فتحتفظ بحجمها.',
+  'For SRT files that show wrong letters. Size, position and encoding apply from the next start of YOURINADVB, for text subtitles (SRT and similar); picture subtitles from the broadcast keep their own size.': 'لملفات SRT التي تظهر حروفها خاطئة. الحجم والموضع والترميز تُطبّق من التشغيل التالي لـ YOURINADVB، على الترجمة النصية (SRT وما يشبهها)؛ أما الترجمة المصوّرة من البث فتحتفظ بحجمها.',
   /* Themes */
   'Graphite with an emerald accent. Flat and sharp.': 'رمادي داكن مع لون زمردي. مسطح وحاد.', 'Black like a cinema hall, with gold light.': 'أسود كقاعة سينما مع إضاءة ذهبية.', 'Steel blue and gold, like a receiver menu.': 'أزرق فولاذي وذهبي، مثل قوائم أجهزة الاستقبال.',
   /* Info bar designs */
-  'Design': 'التصميم', 'MouadDVB (glowing frame)': 'MouadDVB (إطار مضيء)', 'Glass (dark, no glow)': 'زجاجي (داكن بدون توهج)', 'Classic receiver (blue and gold)': 'رسيفر كلاسيكي (أزرق وذهبي)',
+  'Design': 'التصميم', 'YOURINADVB (glowing frame)': 'YOURINADVB (إطار مضيء)', 'Glass (dark, no glow)': 'زجاجي (داكن بدون توهج)', 'Classic receiver (blue and gold)': 'رسيفر كلاسيكي (أزرق وذهبي)',
   'Minimal (name and programme only)': 'مبسّط (الاسم والبرنامج فقط)', 'Applies to the info bar over the picture at once.': 'يُطبَّق على شريط المعلومات فوق الصورة مباشرة.',
   /* Info bar 2.0 */
   'Neon (purple glow)': 'نيون (توهج بنفسجي)', 'Glass (see-through)': 'زجاجي (شفاف)', 'Gold (black and gold)': 'ذهبي (أسود وذهبي)', 'Light (white and blue)': 'فاتح (أبيض وأزرق)', 'Slim (one line)': 'نحيف (سطر واحد)',
@@ -126,7 +126,7 @@ Object.assign(AR, {
   'CH': 'قناة', 'Bitrate': 'معدل البث', 'Fav': 'المفضلة', 'Subtitle': 'الترجمة', 'Guide': 'الدليل',
   /* Multistream and T2-MI */
   'Multistream and T2-MI': 'Multistream و T2-MI', 'Stream ID (ISI)': 'رقم البث (ISI)', 'PLS mode': 'نوع PLS', 'PLS code': 'رمز PLS', 'T2-MI PID': 'PID لـ T2-MI', 'PLP': 'PLP',
-  'For multistream transponders (several streams on one frequency) enter the stream ID, and the PLS mode and code when the feed uses them. T2-MI: the transponder carries a DVB-T2 feed; MouadDVB rebuilds its channels from the T2-MI PID and PLP. Leave everything empty for an ordinary transponder.': 'للترددات متعددة البث (عدة بثوث على تردد واحد) أدخل رقم البث، ونوع PLS ورمزه إذا كان البث يستعملهما. T2-MI: التردد يحمل بث DVB-T2؛ يعيد MouadDVB بناء قنواته من PID الخاص بـ T2-MI ومن PLP. اترك الحقول فارغة للتردد العادي.',
+  'For multistream transponders (several streams on one frequency) enter the stream ID, and the PLS mode and code when the feed uses them. T2-MI: the transponder carries a DVB-T2 feed; YOURINADVB rebuilds its channels from the T2-MI PID and PLP. Leave everything empty for an ordinary transponder.': 'للترددات متعددة البث (عدة بثوث على تردد واحد) أدخل رقم البث، ونوع PLS ورمزه إذا كان البث يستعملهما. T2-MI: التردد يحمل بث DVB-T2؛ يعيد YOURINADVB بناء قنواته من PID الخاص بـ T2-MI ومن PLP. اترك الحقول فارغة للتردد العادي.',
   'Stream ID is a number from 0 to 255, or empty.': 'رقم البث من 0 إلى 255، أو فارغ.', 'PLS code is a number from 0 to 262143, or empty.': 'رمز PLS من 0 إلى 262143، أو فارغ.',
   'PLP is a number from 0 to 255, or empty for the first one found.': 'PLP من 0 إلى 255، أو فارغ لأول PLP يُعثر عليه.', 'T2-MI PID is a number from 32 to 8190 (usually 4096).': 'PID لـ T2-MI من 32 إلى 8190 (عادة 4096).',
   'found': 'الموجود', 'no T2-MI packets on this PID': 'لا توجد حزم T2-MI على هذا PID', 'the driver has no stream ID setting': 'التعريف لا يوفر إعداد رقم البث', 'the driver refused the stream ID': 'التعريف رفض رقم البث',
@@ -137,7 +137,7 @@ Object.assign(AR, {
   'Stream analysis': 'تحليل البث', 'Locked': 'قفل', 'T2-MI found': 'تم العثور على T2-MI', 'No T2-MI found in this stream': 'لا يوجد T2-MI في هذا البث', 'confirmed on PID': 'مؤكد على PID', 'Inner stream (PLP': 'البث الداخلي (PLP', 'Scan the inner stream': 'فحص البث الداخلي', 'FEC': 'FEC',
   /* Phase 2.1 – Tuner source selection */
   'Tuner source': 'مصدر الموالِف',
-  'Choose where MouadDVB reads the transport stream from. The local DVB card stays the default and keeps working as before.': 'اختر من أين يقرأ MouadDVB تدفق النقل. تبقى بطاقة DVB المحلية هي الافتراضية وتعمل كما كانت.',
+  'Choose where YOURINADVB reads the transport stream from. The local DVB card stays the default and keeps working as before.': 'اختر من أين يقرأ YOURINADVB تدفق النقل. تبقى بطاقة DVB المحلية هي الافتراضية وتعمل كما كانت.',
   'BDA – Local DVB card': 'BDA – بطاقة DVB المحلية', 'The DVB card in this computer. Default and always available.': 'بطاقة DVB في هذا الجهاز. افتراضية ومتاحة دائماً.',
   'Network-TS': 'تدفق عبر الشبكة (Network-TS)', 'A transport stream over the network (UDP, multicast, RTP or HTTP).': 'تدفق نقل عبر الشبكة (UDP أو بث متعدد أو RTP أو HTTP).',
   'SAT>IP': 'SAT>IP', 'A SAT>IP server on your network.': 'خادم SAT>IP على شبكتك.',
@@ -184,7 +184,7 @@ Object.assign(AR, {
   'Update available': 'يتوفّر تحديث', 'Downloading…': 'جارٍ التنزيل…', 'Installing…': 'جارٍ التثبيت…', 'Check failed': 'فشل التحقق',
   'Automatic updates are not set up in this build.': 'التحديث التلقائي غير مُعدّ في هذه النسخة.',
   'New version': 'نسخة جديدة', 'Download and install': 'تنزيل وتثبيت', 'Release page': 'صفحة الإصدار', 'This update is required.': 'هذا التحديث إلزامي.',
-  'The installer is starting. MouadDVB will close and reopen on the new version.': 'يبدأ المثبّت الآن. سيُغلق MouadDVB ويُعاد فتحه على النسخة الجديدة.',
+  'The installer is starting. YOURINADVB will close and reopen on the new version.': 'يبدأ المثبّت الآن. سيُغلق YOURINADVB ويُعاد فتحه على النسخة الجديدة.',
   'Could not check for updates.': 'تعذّر التحقق من التحديثات.', 'Check for updates': 'التحقق من التحديثات', 'Checking for updates…': 'جارٍ التحقق من التحديثات…',
   'BISS keys will be removed from this computer. This cannot be undone.': 'مفاتيح BISS ستُحذف من هذا الجهاز. لا يمكن التراجع.',
   'All BISS keys were deleted.': 'تم حذف كل مفاتيح BISS.',

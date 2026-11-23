@@ -1,17 +1,17 @@
-MouadDVB 1.3.0
+YOURINADVB 1.3.0
 © Mouad — All Rights Reserved
 Telegram: @Kingsharing1 — https://t.me/Kingsharing1
 
 Folder contents
-  MouadDVB.exe            the program (64-bit): interface, player, IPTV, IP Audio, weather
-  engine\MouadDVB.Engine.exe
+  YOURINADVB.exe            the program (64-bit): interface, player, IPTV, IP Audio, weather
+  engine\YOURINADVB.Engine.exe
                           the DVB engine (32-bit): tuner, DiSEqC, MD-API plugins, FFDecsa
   libvlc\                 the LibVLC player (do not remove)
   LAV\                    LAV Filters (optional DirectShow engine: Settings, Playback, Playback engine).
                           GNU GPL v2, source at https://github.com/Nevcairiel/LAVFilters . Deleting this
                           folder only removes that engine; LibVLC keeps playing.
   wwwroot\                the interface pages and fonts
-  *.dll beside MouadDVB.exe  native parts of Windows Presentation Foundation and WebView2
+  *.dll beside YOURINADVB.exe  native parts of Windows Presentation Foundation and WebView2
   Tools\MdApiDiag\        diagnostic plugin for MD-API problems
   StreamReader.dll        (not included, optional) CrazyCat's StreamReaderEx library, 32-bit. Copy it here
                           (with its StreamReader.ini) to use Settings, Tuner source, StreamReader: SNR in dB,
@@ -20,8 +20,8 @@ Folder contents
 
 Your data
   Channels, settings, IPTV subscriptions (passwords encrypted for your Windows user), IP Audio stations,
-  plugins and logs are kept in %LOCALAPPDATA%\MouadDVB, not in this folder. Updating or uninstalling
-  MouadDVB keeps them.
+  plugins and logs are kept in %LOCALAPPDATA%\YOURINADVB, not in this folder. Updating or uninstalling
+  YOURINADVB keeps them.
 
 Requirements
   Windows 10 or 11 (64-bit), Microsoft Edge WebView2 Runtime (included in Windows 11), a DVB-S/S2 card
@@ -31,7 +31,7 @@ Requirements
   x86 .NET is needed). The media engine (LibVLC) is bundled in the libvlc folder, so no VLC install is required.
 
 -----------------------------------------------------------------------------------------------
-MouadDVB 1.3.0 — © Mouad — جميع الحقوق محفوظة — تيليجرام: https://t.me/Kingsharing1
+YOURINADVB 1.3.0 — © Mouad — جميع الحقوق محفوظة — تيليجرام: https://t.me/Kingsharing1
 
 بياناتك (القنوات، الإعدادات، اشتراكات IPTV بكلمات مرور مشفّرة لمستخدم Windows، محطات الصوت، الإضافات
-والسجلات) محفوظة في %LOCALAPPDATA%\MouadDVB وليست في هذا المجلد، لذلك لا تُحذف عند التحديث أو إزالة البرنامج.
+والسجلات) محفوظة في %LOCALAPPDATA%\YOURINADVB وليست في هذا المجلد، لذلك لا تُحذف عند التحديث أو إزالة البرنامج.

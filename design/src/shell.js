@@ -11,7 +11,7 @@ const SCREENS = {};  /* filled by screens/*.js: name -> render() returning HTML 
 const VIEWS = ['live', 'satellites', 'scan', 'channels', 'epg', 'recordings', 'cam', 'biss', 'picons', 'skins', 'preferences', 'backup'];
 let preview = null;  /* skin being previewed before it is applied */
 
-/* MouadDVB icon (design/brand/mouaddvb-icon.svg; the Windows icon is made from the same drawing) */
+/* YOURINADVB icon (design/brand/mouaddvb-icon.svg; the Windows icon is made from the same drawing) */
 const LOGO = `<svg class="brand-mark" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="mbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#24166f"/><stop offset=".5" stop-color="#4a2bd0"/><stop offset="1" stop-color="#1287e6"/></linearGradient><radialGradient id="mgl" cx=".28" cy=".2" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="mdish" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d3ff"/></linearGradient></defs><rect x="8" y="8" width="240" height="240" rx="58" fill="url(#mbg)"/><rect x="8" y="8" width="240" height="240" rx="58" fill="url(#mgl)"/><rect x="9.5" y="9.5" width="237" height="237" rx="56.5" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3"/><ellipse cx="132" cy="122" rx="100" ry="40" transform="rotate(-30 132 122)" fill="none" stroke="#ffc531" stroke-width="8" stroke-linecap="round" stroke-dasharray="470 60" stroke-dashoffset="-40"/><g transform="translate(190 62) rotate(-30)"><rect x="-30" y="-6" width="18" height="12" rx="2" fill="#8fe6ff"/><rect x="12" y="-6" width="18" height="12" rx="2" fill="#8fe6ff"/><rect x="-10" y="-10" width="20" height="20" rx="4" fill="#ffffff"/></g><path d="M150 118 q14 -14 28 -28" fill="none" stroke="#8fe6ff" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 14"/><path d="M52 112 A70 70 0 0 0 144 204 Z" fill="url(#mdish)"/><path d="M98 158 L146 118" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/><circle cx="148" cy="116" r="11" fill="#ffc531"/><path d="M86 196 L74 226 M56 228 H104" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/></svg>`;
 const DISH = `<svg class="dish" viewBox="0 0 220 190" aria-hidden="true"><defs>
   <radialGradient id="dA" cx=".62" cy=".42" r=".72"><stop offset="0" stop-color="#e9ecff"/><stop offset=".42" stop-color="#9aa5e4"/><stop offset=".8" stop-color="#5a44c8"/><stop offset="1" stop-color="#2a2170"/></radialGradient>
@@ -41,7 +41,7 @@ function renderChrome() {
   document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
   $('#app').className = `app ${S.layout.sidebar ? '' : 'no-side'} ${theater ? 'theater' : ''}`;
   $('#top').innerHTML = `${TOPART}
-    <button class="brand" data-act="go" data-v="live" aria-label="MouadDVB">${LOGO}<span class="brand-word"><b>Mouad</b><span>DVB</span><small>${t('Professional Satellite TV Solution')}</small></span></button>
+    <button class="brand" data-act="go" data-v="live" aria-label="YOURINADVB">${LOGO}<span class="brand-word"><b>YOURINA<i>DVB</i></b><small>${t('Professional Satellite TV Solution')}</small></span></button>
     <nav class="nav" aria-label="${t('Main sections')}">${NAV.map(([v, i, l]) => `<button data-act="go" data-v="${v}" ${S.view === v ? 'aria-current="page"' : ''} aria-label="${t(l)}" data-tip="${t(l)}">${ic(i)}<span>${t(l)}</span></button>`).join('')}</nav>
     <div class="top-end"><div class="winbar">
       <button data-act="about" aria-label="${t('About')}" data-tip="${t('About')}">${ic('info')}</button>
@@ -50,7 +50,7 @@ function renderChrome() {
       <button class="x" data-act="win-close" aria-label="${t('Close')}" data-tip="${t('Close')}">${ic('x')}</button>
     </div><div class="clock ltr" id="clock"></div><div class="date" id="date"></div></div>`;
   $('#side').innerHTML = `<nav class="side-nav" aria-label="${t('Sections')}">${SIDE.map(([v, i, l]) => `<button data-act="go" data-v="${v}" ${S.view === v ? 'aria-current="page"' : ''} data-tip="${t(l)}">${ic(i)}<span>${t(l)}</span>${ic('chev', 'chev')}</button>`).join('')}</nav>
-    <div class="side-foot">${DISH}<b>MouadDVB</b><small>v1.3.0 &nbsp;•&nbsp; ${t('Professional Edition')}</small></div>`;
+    <div class="side-foot">${DISH}<b>YOURINADVB</b><small>v1.3.0 &nbsp;•&nbsp; ${t('Professional Edition')}</small></div>`;
   renderStatus();
   tickClock();
   requestAnimationFrame(fitNav);
@@ -65,7 +65,7 @@ function fitNav() {
   const n = document.querySelector('#top .nav'); if (!n) return;
   n.classList.remove('compact', 'tight');
   if (n.scrollWidth > n.clientWidth + 2) n.classList.add('compact');
-  if (n.scrollWidth > n.clientWidth + 2) n.classList.add('tight');
+  if (n.scrollWidth > n.clientWidth + 2) n.classList.add('tight');      /* two rows, names kept */
   n.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
 }
 addEventListener('resize', () => { clearTimeout(fitNav.t); fitNav.t = setTimeout(fitNav, 60); });
@@ -191,13 +191,13 @@ function renderPlayer() {
     <div class="osd-tr">${recording ? `<span class="tag rec"><i></i>REC</span>` : ''}<span class="tag demo">${t('DEMO')}</span>${showLive ? `<span class="tag live">${t('LIVE')}</span>` : ''}</div>` : '';
   let over = '';
   if (!hasDevice()) over = `<div class="overlay solid"><div>${ic('unplug').replace('class="i ', 'style="font-size:40px;color:#7868F0" class="i ')}<h3>${t('No satellite tuner found')}</h3>
-    <p>${t('Connect a DVB-S/S2 card with a BDA driver, then detect it again. MouadDVB shows only what the driver reports.')}</p>
+    <p>${t('Connect a DVB-S/S2 card with a BDA driver, then detect it again. YOURINADVB shows only what the driver reports.')}</p>
     <div class="row"><button class="btn primary" data-act="detect">${ic('refresh')}${t('Detect again')}</button><button class="btn" data-act="open-settings" data-v="devices">${t('Device settings')}</button></div></div></div>`;
   else if (m === 'ready' || !ch) over = `<div class="overlay solid"><div>${ic('dish').replace('class="i ', 'style="font-size:40px;color:#7868F0" class="i ')}<h3>${t('Tuner ready')}</h3>
     <p>${t(ch ? 'Pick a channel from the list.' : 'Set your LNB and DiSEqC, then scan a satellite to fill your channel list.')}</p>
     <div class="row"><button class="btn primary" data-act="go" data-v="scan">${t('Open Transponder Scan')}</button></div></div></div>`;
   else if (m === 'lost') over = `<div class="overlay solid"><div><div class="radar"></div><h3>${t('Signal lost')}</h3>
-    <p>${t('The tuner lost lock on this transponder. MouadDVB keeps retrying and resumes the picture when the signal returns.')}</p>
+    <p>${t('The tuner lost lock on this transponder. YOURINADVB keeps retrying and resumes the picture when the signal returns.')}</p>
     ${NATIVE ? '' : `<div class="row"><button class="btn" data-act="set-mode" data-v="live">${t('Simulate signal back')}</button></div>`}</div></div>`;
   else if (tuning) over = `<div class="overlay"><div><div class="radar"></div><h3>${t('Tuning')}</h3><p class="ltr">${esc(tuneLine(ch))}</p></div></div>`;
   else if (!p.playing) over = `<div class="overlay"><div><button class="icon-btn" style="width:66px;height:66px;font-size:32px;border-radius:50%;background:var(--grad);color:#fff" data-act="toggle-play" aria-label="${t('Play')}">${ic('play')}</button><h3>${t('Paused')}</h3></div></div>`;
@@ -209,7 +209,7 @@ function renderPlayer() {
     <button class="icon-btn" data-act="ch-step" data-v="1" ${off ? 'disabled' : ''} aria-label="${t('Next channel')}" data-tip="${t('Next channel')}">${ic('next', 'fill')}</button>
     <button class="icon-btn" data-act="toggle-mute" aria-label="${p.muted ? t('Unmute') : t('Mute')}" data-tip="${p.muted ? t('Unmute') : t('Mute')}">${ic(p.muted ? 'mute' : 'vol')}</button>
     <span class="vol"><input id="vol" type="range" min="0" max="100" value="${p.vol}" data-chg="vol" aria-label="${t('Volume')}" style="--val:${p.vol}%"></span><span class="sp"></span>
-    ${ch ? `<button class="chip-btn solid ltr" data-act="info-pop" data-tip="${t('Stream information')}">${ch.q === 'R' ? 'AUD' : esc(ch.q)}</button>` : ''}
+    ${ch ? `<button class="chip-btn solid ltr" data-act="info-pop" data-tip="${t('Stream information')}">${ic('info')}</button>` : ''}
     <button class="icon-btn" data-act="tracks" data-tip="${t('Audio and subtitles')}" aria-label="${t('Audio and subtitles')}">${ic('cc')}</button>
     <button class="icon-btn" data-act="toggle-rec" ${off ? 'disabled' : ''} aria-pressed="${!!recording}" data-tip="${t(recording ? 'Stop recording' : 'Record')}" aria-label="${t(recording ? 'Stop recording' : 'Record')}" style="${recording ? 'color:var(--bad, #ff5a6a)' : ''}">${ic('dot', 'fill')}</button>
     <button class="icon-btn ipa-ctl ${typeof RA !== 'undefined' && RA.id ? 'on' : ''}" data-act="ipa-pick" data-tip="${t('IP Audio')}" aria-label="${t('IP Audio')}">${ic('radio')}</button>
@@ -282,7 +282,7 @@ function renderList(keepSearch) {
   $('#ch-list').innerHTML = !hasDevice() || !S.channels.length
     ? `<li class="empty">${ic('list')}<b>${t('No channels yet')}</b><span>${t('Run a scan after a tuner is connected. Your list will appear here.')}</span><button class="btn sm" data-act="go" data-v="scan">${t('Open Transponder Scan')}</button></li>`
     : list.length ? list.map((c, i) => `${f.sort === 'sat' && !f.sat && list[i - 1]?.sat !== c.sat ? `<li class="ch-group">${esc(satLabel(satById(c.sat)))}</li>` : ''}<li class="ch ${c.id === cur ? 'on' : ''}" data-act="play-ch" data-v="${c.id}" tabindex="0" role="button" aria-current="${c.id === cur}" aria-label="${esc(c.name)}">
-        ${picon(c)}${c.fta === false ? `<span class="enc" data-tip="${t('Scrambled')}" aria-label="${t('Scrambled')}">${ic('lock')}</span>` : ''}<span class="nm">${esc(c.name)}</span>${c.locked ? ic('lock') : ''}<span class="badge ltr">${c.q === 'R' ? 'FM' : esc(c.q)}</span>
+        ${picon(c)}${c.fta === false ? `<span class="enc" data-tip="${t('Scrambled')}" aria-label="${t('Scrambled')}">${ic('lock')}</span>` : ''}<span class="nm">${esc(c.name)}</span>${c.locked ? ic('lock') : ''}
         <button class="icon-btn star ${c.fav.length ? 'on' : ''}" data-act="toggle-fav" data-v="${c.id}" aria-pressed="${!!c.fav.length}" aria-label="${t('Favorite')}: ${esc(c.name)}">${ic('star')}</button></li>`).join('')
       : `<li class="empty">${ic('search')}<b>${t('No channels match')}</b><button class="btn sm" data-act="clear-filter">${t('Clear filters')}</button></li>`;
 }
@@ -514,14 +514,14 @@ A['lay-move'] = el => { const [k, d] = el.dataset.v.split('|'), o = S.layout.ord
 A['lay-reset'] = () => { S.layout = seedState().layout; layRefresh(); };
 
 /* Window buttons. In the desktop build these map to the real window. */
-A.about = () => openModal({ title: 'MouadDVB', width: 480, body: `<p class="sub">${t('Design preview 1.0. Real tuner support, decoding and the Windows installer come in later stages.')}</p>
+A.about = () => openModal({ title: 'YOURINADVB', width: 480, body: `<p class="sub">${t('Design preview 1.0. Real tuner support, decoding and the Windows installer come in later stages.')}</p>
   <dl class="kv dl-plain"><dt>${t('Stage')}</dt><dd>${t('Interface design')}</dd><dt>${t('Hardware access')}</dt><dd>${t('None in this preview')}</dd><dt>${t('Icons')}</dt><dd>Lucide (ISC)</dd></dl>`, foot: `<button class="btn primary" data-act="modal-close">${t('Close')}</button>` });
-A['win-min'] = () => { const m = document.createElement('div'); m.className = 'minimized'; m.id = 'minimized'; m.innerHTML = `<div>${LOGO}<b>MouadDVB</b><span class="sub">${t('Minimized')}</span><button class="btn primary" data-act="win-restore">${t('Restore')}</button></div>`; document.body.append(m); };
+A['win-min'] = () => { const m = document.createElement('div'); m.className = 'minimized'; m.id = 'minimized'; m.innerHTML = `<div>${LOGO}<b>YOURINADVB</b><span class="sub">${t('Minimized')}</span><button class="btn primary" data-act="win-restore">${t('Restore')}</button></div>`; document.body.append(m); };
 A['win-restore'] = () => $('#minimized')?.remove();
 A['win-max'] = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch (e) { toast(t('This preview frame cannot change window size.'), 'warn'); } };
 A['win-close'] = () => {
-  const close = () => { const m = document.createElement('div'); m.className = 'minimized'; m.id = 'minimized'; m.innerHTML = `<div>${LOGO}<b>${t('MouadDVB closed')}</b><span class="sub">${t('Your settings were saved.')}</span><button class="btn primary" data-act="win-restore">${t('Open again')}</button></div>`; document.body.append(m); };
-  if (S.settings.confirmExit) confirmBox({ title: t('Close MouadDVB?'), msg: recording ? t('A recording is running. Closing stops it.') : t('Playback stops and the tuner is released.'), yes: t('Close'), onYes: close }); else close();
+  const close = () => { const m = document.createElement('div'); m.className = 'minimized'; m.id = 'minimized'; m.innerHTML = `<div>${LOGO}<b>${t('YOURINADVB closed')}</b><span class="sub">${t('Your settings were saved.')}</span><button class="btn primary" data-act="win-restore">${t('Open again')}</button></div>`; document.body.append(m); };
+  if (S.settings.confirmExit) confirmBox({ title: t('Close YOURINADVB?'), msg: recording ? t('A recording is running. Closing stops it.') : t('Playback stops and the tuner is released.'), yes: t('Close'), onYes: close }); else close();
 };
 
 /* Global events */

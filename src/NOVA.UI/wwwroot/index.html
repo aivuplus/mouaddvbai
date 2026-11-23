@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MouadDVB</title><style>[hidden]{display:none!important}@font-face{font-family:"Figtree";src:url(fonts/Figtree.ttf);font-weight:300 900;font-display:swap}
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YOURINADVB</title><style>[hidden]{display:none!important}@font-face{font-family:"Figtree";src:url(fonts/Figtree.ttf);font-weight:300 900;font-display:swap}
 @font-face{font-family:"Outfit";src:url(fonts/Outfit.ttf);font-weight:100 900;font-display:swap}
 @font-face{font-family:"IBM Plex Sans Arabic";src:url(fonts/IBMPlexSansArabic-Regular.ttf);font-weight:400;font-display:swap}
 @font-face{font-family:"IBM Plex Sans Arabic";src:url(fonts/IBMPlexSansArabic-Medium.ttf);font-weight:500;font-display:swap}
@@ -153,7 +153,7 @@
 [data-density="compact"] { --pad: 11px; --row: 30px; }
 [data-density="comfy"] { --pad: 20px; --row: 42px; }
 
-/* MouadDVB Modern: graphite with an emerald accent, flatter glass and tighter corners */
+/* YOURINADVB Modern: graphite with an emerald accent, flatter glass and tighter corners */
 [data-nova-theme="modern"] {
   --bg-0: #0b0d10; --bg-1: #101317; --bg-2: #161a20;
   --surface: rgba(24, 28, 34, .9); --surface-2: rgba(34, 39, 47, .85); --surface-3: rgba(46, 52, 62, .82);
@@ -170,7 +170,7 @@
   --r-card: 10px; --r-ctl: 7px;
 }
 
-/* MouadDVB Cinema: black like a dark hall, gold accent and a little red, no glass */
+/* YOURINADVB Cinema: black like a dark hall, gold accent and a little red, no glass */
 [data-nova-theme="cinema"] {
   --bg-0: #000000; --bg-1: #050505; --bg-2: #0b0a09;
   --surface: rgba(16, 14, 12, .94); --surface-2: rgba(26, 23, 19, .92); --surface-3: rgba(38, 33, 27, .9);
@@ -186,7 +186,7 @@
   --fg: #f4efe6; --fg-2: #b8ad9c; --fg-3: #8d8374;
 }
 
-/* MouadDVB Classic: the look of a satellite receiver menu, steel blue and silver, square corners, no glow */
+/* YOURINADVB Classic: the look of a satellite receiver menu, steel blue and silver, square corners, no glow */
 [data-nova-theme="classic"] {
   --bg-0: #0c1a2c; --bg-1: #10233a; --bg-2: #15304d;
   --surface: rgba(20, 44, 72, .95); --surface-2: rgba(28, 58, 92, .93); --surface-3: rgba(40, 74, 114, .9);
@@ -919,11 +919,11 @@ button.link:hover { color: var(--fg); }
 .plug-foot details[open] { width: 100%; }
 .field-ta { width: 100%; min-height: 64px; resize: vertical; font: 12.5px/1.5 ui-monospace, Consolas, monospace; color: var(--fg); background: var(--surface-1, #10152e); border: 1px solid var(--line-2); border-radius: var(--r-ctl); padding: 8px 10px; }
 
-/* MouadDVB: the Signal & Tuner pop-up from the player needs room for its two columns */
+/* YOURINADVB: the Signal & Tuner pop-up from the player needs room for its two columns */
 .pop:has(.sig-pop) { max-width: min(520px, calc(100vw - 24px)); }
 .sig-pop { width: min(500px, calc(100vw - 48px)); padding: 6px 8px; }
-/* MouadDVB: IP Audio state on the info bar */
-/* MouadDVB: IP Audio button in the bottom bar and its station picker */
+/* YOURINADVB: IP Audio state on the info bar */
+/* YOURINADVB: IP Audio button in the bottom bar and its station picker */
 .st-ipa { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line, rgba(255,255,255,.14)); background: color-mix(in srgb, var(--accent) 14%, transparent); color: inherit; font: inherit; font-size: 12px; cursor: pointer; max-width: 260px; }
 .st-ipa span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .st-ipa .i { width: 15px; height: 15px; flex: none; color: var(--accent); }
@@ -938,7 +938,7 @@ button.link:hover { color: var(--fg); }
 .ipa-logo { width: 44px; height: 30px; object-fit: contain; border-radius: 6px; background: rgba(255,255,255,.06); display: inline-flex; align-items: center; justify-content: center; }
 .ipa-logo.ph .i { width: 18px; height: 18px; opacity: .7; }
 @media (max-width: 560px) { .st-ipa span { display: none; } }
-/* MouadDVB: license screen, bottom bar chip */
+/* YOURINADVB: license screen, bottom bar chip */
 .lic { display: grid; gap: 10px; }
 .lic p { margin: 0; }
 .lic-mid { gap: 10px; flex-wrap: wrap; }
@@ -1175,20 +1175,26 @@ html.ip-theater .e2-player { position: fixed; inset: 0; z-index: 900; border-rad
 html.ip-theater .e2-player > .row { display: none; }
 html.ip-theater .e2-player .ip-stage { flex: 1; height: 100%; max-height: none; aspect-ratio: auto; border-radius: 0; }
 
-/* narrow window: the top menu keeps every section visible (labels give way first, then spacing) */
+/* narrow window: every top-menu section stays visible WITH its name - first smaller icons and names, then two rows */
 .nav { justify-content: safe space-evenly; }
-.nav.compact button { min-width: 44px; padding: 8px 8px; }
-.nav.compact button span { display: none; }
-.nav.compact button svg { font-size: 25px; }
-.nav.tight { gap: 0; padding-inline: 6px 24px; justify-content: flex-start; }
-.nav.tight button { min-width: 38px; padding: 7px 6px; }
-.nav.tight button svg { font-size: 22px; }
+.nav.compact { gap: 2px; padding-inline: 8px 30px; }
+.nav.compact button { min-width: 50px; padding: 6px 5px 5px; gap: 3px; font-size: 11.5px; }
+.nav.compact button span { display: block; max-width: 70px; white-space: normal; line-height: 1.1; text-align: center; }
+.nav.compact button svg { font-size: 21px; }
+.nav.tight { flex-wrap: wrap; overflow: visible; row-gap: 2px; justify-content: center; padding-inline: 6px; }
+.nav.tight button { min-width: 46px; padding: 4px 4px 3px; font-size: 11px; }
+.nav.tight button svg { font-size: 18px; }
 
 /* Enigma2 remote: the receiver's own screen beside the remote */
 .e2-remote-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 440px); gap: 12px; align-items: start; }
 @media (max-width: 980px) { .e2-remote-wrap { grid-template-columns: minmax(0, 1fr); } }
 .e2-screen-img { display: grid; place-items: center; aspect-ratio: 16 / 9; margin: 0 10px 8px; border-radius: 10px; background: #000; overflow: hidden; }
 .e2-screen-img img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+/* the name YOURINADVB on one line (it no longer splits into two words) */
+.brand-word b { font-size: 26px; letter-spacing: .06em; white-space: nowrap; }
+.brand-word b i { font-style: normal; font-weight: 400; }
+@media (max-width: 1100px) { .brand-word b { font-size: 21px; } }
 
 </style>
 <div class="backdrop" aria-hidden="true"></div>
@@ -1262,7 +1268,7 @@ const EPG_TITLES = {
 };
 const EPG_DESC = 'Sample listing for the design review. Real listings come from the broadcast EIT tables or an EPG source you authorize.';
 
-/* True only inside the MouadDVB Windows app. */
+/* True only inside the YOURINADVB Windows app. */
 const NATIVE = !!window.chrome?.webview;
 
 function seedChannels() {
@@ -1315,12 +1321,12 @@ function seedState() {
       voltage: 'Auto', tone: 'Auto', diseqc: 'None', port: 'A', uncommitted: 'None', motor: 'Off', usals: false, lat: 33.57, lon: -7.59, stepSize: 1,
       decoder: 'Auto', hwAccel: true, deinterlace: 'Auto', picBri: 100, picCon: 100, picSat: 100, picGam: 100, picHue: 0, stereo: 'stereo', udpHost: '127.0.0.1', udpPort: 1234, udpWhole: false, udpOn: false, buffer: 500, reconnect: true, reconnectSec: 5, aspect: 'Fill',
       audioDevice: 'System default', passthrough: false, downmix: 'Stereo', audioLang: 'Arabic', normalize: false,
-      subLang: 'Off', subSize: 100, subMargin: '0', osdStyle: 'nova', subEnc: '', recFolder: 'C:\\MouadDVB Recordings', recFormat: 'TS', recPad: 2, recPost: 5, recEpgName: true,
+      subLang: 'Off', subSize: 100, subMargin: '0', osdStyle: 'nova', subEnc: '', recFolder: 'C:\\YOURINADVB Recordings', recFormat: 'TS', recPad: 2, recPost: 5, recEpgName: true,
       epgSource: 'Broadcast (EIT)', epgDays: 7, epgUpdate: 'While tuned', epgUrl: '',
-      piconFolder: 'C:\\ProgramData\\MouadDVB\\Picons', piconFormat: 'PNG and SVG',
+      piconFolder: 'C:\\ProgramData\\YOURINADVB\\Picons', piconFormat: 'PNG and SVG',
       piconSource: 'picons', piconBase: 'https://raw.githubusercontent.com/picons/picons/master/build-source/', piconCustom: '', piconStyle: 'default', piconAuto: true,
       osdZap: true, osdSec: '5', osdSize: 'full', osdSizeV: 3, osdMouse: true, epgLang: 'ara,eng,fre,fra',
-      dbPath: 'C:\\ProgramData\\MouadDVB\\nova.db', logDays: 14, logLevel: 'Information', camEncrypt: true, camAuto: false, bissEncrypt: true, updateCheck: true,
+      dbPath: 'C:\\ProgramData\\YOURINADVB\\nova.db', logDays: 14, logLevel: 'Information', camEncrypt: true, camAuto: false, bissEncrypt: true, updateCheck: true,
     },
   };
   /* The Windows app starts empty: nothing here pretends to come from a tuner. */
@@ -1338,19 +1344,19 @@ const AR = {
   'Accent color': 'لون التمييز', 'Access': 'الوصول', 'Add key': 'إضافة مفتاح', 'Add satellite': 'إضافة قمر', 'Add server': 'إضافة خادم', 'Add to favorites group': 'إضافة إلى مجموعة مفضلة', 'Add to group': 'إضافة إلى مجموعة', 'Add transponder': 'إضافة تردد', 'Add-on interface': 'واجهة الإضافات',
   'All': 'الكل', 'All satellites': 'كل الأقمار', 'Apply theme': 'تطبيق الثيم', 'Arabic switches the app to right-to-left.': 'العربية تحوّل البرنامج إلى الاتجاه من اليمين إلى اليسار.', 'Ask before closing': 'السؤال قبل الإغلاق', 'Aspect ratio': 'نسبة العرض', 'Audio': 'الصوت', 'Audio and subtitles': 'الصوت والترجمة', 'Audio track': 'مسار الصوت',
   'Background': 'الخلفية', 'Backup created': 'تم إنشاء النسخة الاحتياطية', 'Backup restored': 'تمت استعادة النسخة الاحتياطية', 'Backups leave out server passwords and the parental PIN. BISS keys are left out too, so export them separately if you need them.': 'لا تتضمن النسخ الاحتياطية كلمات مرور الخوادم ولا رمز الحماية. مفاتيح BISS غير مضمنة أيضاً، لذا صدّرها منفصلة عند الحاجة.', 'Backups made here': 'النسخ المنشأة هنا', 'Bitrate': 'معدل البت',
-  'Blind scan depends on the tuner chip and driver. MouadDVB enables it only when the card reports support.': 'البحث الأعمى يعتمد على شريحة الموالف وتعريفه. يفعّله MouadDVB فقط عندما يعلن الكارت دعمه.',
+  'Blind scan depends on the tuner chip and driver. YOURINADVB enables it only when the card reports support.': 'البحث الأعمى يعتمد على شريحة الموالف وتعريفه. يفعّله YOURINADVB فقط عندما يعلن الكارت دعمه.',
   'CA': 'مشفرة', 'CAM Manager': 'إدارة CAM', 'CI slot and CAM module': 'منفذ CI ووحدة CAM', 'Cancel': 'إلغاء', 'Cancel recording': 'إلغاء التسجيل', 'Capability': 'الميزة', 'Card shape': 'شكل البطاقات', 'Changes save as you make them.': 'تُحفظ التغييرات فور إجرائها.', 'Channel': 'القناة', 'Channel List': 'قائمة القنوات', 'Channel details': 'تفاصيل القناة', 'Channel details appear here after a tuner locks a transponder.': 'تظهر تفاصيل القناة هنا بعد التقاط الموالف للتردد.', 'Channel list': 'قائمة القنوات', 'Channel list options': 'خيارات القائمة',
   'Channel logos from your own files. PNG and SVG, transparent backgrounds supported.': 'شعارات القنوات من ملفاتك. يدعم PNG وSVG والخلفيات الشفافة.', 'Channel moved': 'تم نقل القناة', 'Channel number': 'رقم القناة', 'Channel options': 'خيارات القناة', 'Channel renamed': 'تمت إعادة التسمية', 'Channel type': 'نوع القناة', 'Channels found during the scan appear here.': 'تظهر هنا القنوات التي يعثر عليها البحث.', 'Channels on this transponder keep their records until you rescan.': 'تبقى سجلات قنوات هذا التردد حتى تعيد البحث.', 'Channels stay in your list. Only the group is removed.': 'تبقى القنوات في قائمتك. تُحذف المجموعة فقط.', 'Channels updated': 'تم تحديث القنوات', 'Channels, satellites and settings.': 'القنوات والأقمار والإعدادات.',
-  'Check for updates': 'التحقق من التحديثات', 'Check key': 'راجع المفتاح', 'Choose a PNG or SVG file.': 'اختر ملف PNG أو SVG.', 'Choose a logo file': 'اختر ملف الشعار', 'Choose a time in the future.': 'اختر وقتاً في المستقبل.', 'Choose at least one item.': 'اختر عنصراً واحداً على الأقل.', 'Choose which app state to review': 'اختر حالة البرنامج التي تريد مراجعتها', 'Clear filters': 'مسح عوامل التصفية', 'Click a theme to try it on the whole app, then apply it or cancel.': 'انقر ثيماً لتجربته على البرنامج كله، ثم طبّقه أو ألغِه.', 'Close MouadDVB?': 'إغلاق MouadDVB؟', 'Committed port': 'المنفذ Committed', 'Conflict': 'تعارض',
-  'Connect a DVB-S/S2 card with a BDA driver, then detect it again. MouadDVB shows only what the driver reports.': 'وصّل كارت DVB-S/S2 بتعريف BDA ثم أعد الاكتشاف. يعرض MouadDVB فقط ما يبلّغ عنه التعريف.', 'Connect a card and install its BDA driver, then detect again.': 'وصّل كارتاً وثبّت تعريف BDA الخاص به، ثم أعد الاكتشاف.', 'Connect enabled servers at startup': 'الاتصال بالخوادم المفعلة عند البدء', 'Connection profiles for services you are subscribed to and modules you own.': 'ملفات اتصال للخدمات المشترك بها والوحدات التي تملكها.', 'Copied to clipboard': 'تم النسخ', 'Copy': 'نسخ', 'Create and restore backups from the Backup & Restore screen.': 'أنشئ النسخ واستعدها من شاشة النسخ الاحتياطي.', 'Create backup': 'إنشاء نسخة', 'Customize': 'تخصيص', 'Customize layout': 'تخصيص الواجهة',
+  'Check for updates': 'التحقق من التحديثات', 'Check key': 'راجع المفتاح', 'Choose a PNG or SVG file.': 'اختر ملف PNG أو SVG.', 'Choose a logo file': 'اختر ملف الشعار', 'Choose a time in the future.': 'اختر وقتاً في المستقبل.', 'Choose at least one item.': 'اختر عنصراً واحداً على الأقل.', 'Choose which app state to review': 'اختر حالة البرنامج التي تريد مراجعتها', 'Clear filters': 'مسح عوامل التصفية', 'Click a theme to try it on the whole app, then apply it or cancel.': 'انقر ثيماً لتجربته على البرنامج كله، ثم طبّقه أو ألغِه.', 'Close YOURINADVB?': 'إغلاق YOURINADVB؟', 'Committed port': 'المنفذ Committed', 'Conflict': 'تعارض',
+  'Connect a DVB-S/S2 card with a BDA driver, then detect it again. YOURINADVB shows only what the driver reports.': 'وصّل كارت DVB-S/S2 بتعريف BDA ثم أعد الاكتشاف. يعرض YOURINADVB فقط ما يبلّغ عنه التعريف.', 'Connect a card and install its BDA driver, then detect again.': 'وصّل كارتاً وثبّت تعريف BDA الخاص به، ثم أعد الاكتشاف.', 'Connect enabled servers at startup': 'الاتصال بالخوادم المفعلة عند البدء', 'Connection profiles for services you are subscribed to and modules you own.': 'ملفات اتصال للخدمات المشترك بها والوحدات التي تملكها.', 'Copied to clipboard': 'تم النسخ', 'Copy': 'نسخ', 'Create and restore backups from the Backup & Restore screen.': 'أنشئ النسخ واستعدها من شاشة النسخ الاحتياطي.', 'Create backup': 'إنشاء نسخة', 'Customize': 'تخصيص', 'Customize layout': 'تخصيص الواجهة',
   'DEMO': 'تجريبي', 'Database file': 'ملف قاعدة البيانات', 'Date': 'التاريخ', 'Days to keep': 'أيام الاحتفاظ', 'Decoder': 'مفكك التشفير', 'Decoding': 'فك الترميز', 'Decoding interfaces': 'واجهات فك التشفير', 'Default aspect ratio': 'نسبة العرض الافتراضية', 'Deinterlacing': 'إزالة التشابك', 'Delete': 'حذف', 'Delete transponder?': 'حذف التردد؟', 'Demo data': 'بيانات تجريبية', 'Demo: signal lost': 'تجريبي: فقدان الإشارة', 'Density': 'كثافة الواجهة', 'Depends on the card and its driver.': 'يعتمد على الكارت وتعريفه.', 'Design preview 1.0. Real tuner support, decoding and the Windows installer come in later stages.': 'معاينة التصميم 1.0. دعم الموالف الحقيقي والتشغيل وملف التثبيت في مراحل لاحقة.', 'Details look valid. This preview cannot open a network connection, so nothing was contacted.': 'البيانات تبدو صحيحة. هذه المعاينة لا تستطيع فتح اتصال شبكة، فلم يتم الاتصال بأي خادم.', 'Details valid, not connected': 'البيانات صحيحة، دون اتصال', 'Detect again': 'إعادة الاكتشاف', 'Detecting': 'جارٍ الاكتشاف', 'Device settings': 'إعدادات الجهاز', 'DiSEqC mode': 'وضع DiSEqC', 'Direction': 'الاتجاه', 'Disabled': 'معطّل', 'Done': 'تم',
   'EPG - Program Guide': 'دليل البرامج EPG', 'East is positive.': 'الشرق موجب.', 'Edit': 'تعديل', 'Edit key': 'تعديل المفتاح', 'Edit satellite': 'تعديل القمر', 'Edit server': 'تعديل الخادم', 'Edit transponder': 'تعديل التردد', 'Enabled': 'مفعّل', 'Encrypt saved keys': 'تشفير المفاتيح المحفوظة', 'Encrypt saved passwords': 'تشفير كلمات المرور المحفوظة', 'End late (minutes)': 'إنهاء متأخر (دقائق)', 'Enter 1 to 720 minutes.': 'أدخل من 1 إلى 720 دقيقة.', 'Enter a host name or IP address.': 'أدخل اسم المضيف أو عنوان IP.', 'Enter a name for this profile.': 'أدخل اسماً لهذا الملف.', 'Enter a name.': 'أدخل اسماً.', 'Enter a port from 1 to 65535.': 'أدخل منفذاً من 1 إلى 65535.', 'Enter a position from 0 to 180 degrees.': 'أدخل موقعاً من 0 إلى 180 درجة.', 'Enter a satellite name.': 'أدخل اسم القمر.', 'Enter a symbol rate from 1000 to 67500.': 'أدخل معدل ترميز من 1000 إلى 67500.', 'Even out volume between channels': 'موازنة مستوى الصوت بين القنوات', 'Every channel has a logo.': 'كل القنوات لها شعار.', 'Everything you changed in this preview returns to the starting sample data.': 'كل ما غيّرته في هذه المعاينة سيعود إلى البيانات التجريبية الأولى.', 'Export': 'تصدير', 'Export current': 'تصدير الحالي',
   'FTA': 'مفتوحة', 'Favorite': 'مفضلة', 'Favorites': 'المفضلة', 'Favorites groups': 'مجموعات المفضلة', 'Favorites updated': 'تم تحديث المفضلة', 'File format': 'صيغة الملف', 'Filter channels': 'تصفية القنوات', 'Find TV and radio channels and save them to your channel list.': 'ابحث عن قنوات التلفزيون والراديو واحفظها في قائمتك.', 'Fixed keys for feeds you are authorized to receive.': 'مفاتيح ثابتة للبث المصرح لك باستقباله.', 'For HDMI or optical amplifiers.': 'لمكبرات HDMI أو البصرية.', 'Format valid, not tested on air': 'الصيغة صحيحة، لم يُختبر على البث', 'Formats': 'الصيغ', 'Found': 'ما تم العثور عليه', 'Free': 'متاح', 'Free space': 'المساحة المتاحة', 'Free-to-air': 'مفتوحة', 'Free-to-air only': 'القنوات المفتوحة فقط', 'Frequency': 'التردد', 'Frequency (MHz)': 'التردد (MHz)', 'Fullscreen': 'ملء الشاشة', 'Fullscreen is not allowed here. Showing video only instead.': 'ملء الشاشة غير مسموح هنا. سيُعرض الفيديو فقط بدلاً من ذلك.',
-  'HD and 4K only': 'HD و4K فقط', 'Hardware': 'العتاد', 'Hardware access': 'الوصول إلى العتاد', 'Hardware decoding when available': 'فك الترميز بالعتاد عند توفره', 'Hide': 'إخفاء', 'Hide video panel': 'إخفاء لوحة الفيديو', 'High oscillator (MHz)': 'المذبذب العالي (MHz)', 'Higher is steadier, lower changes channel faster.': 'القيمة الأعلى أكثر استقراراً، والأقل تبدّل القناة أسرع.', 'Host': 'المضيف', 'How MouadDVB reads it': 'كيف يقرأها MouadDVB',
+  'HD and 4K only': 'HD و4K فقط', 'Hardware': 'العتاد', 'Hardware access': 'الوصول إلى العتاد', 'Hardware decoding when available': 'فك الترميز بالعتاد عند توفره', 'Hide': 'إخفاء', 'Hide video panel': 'إخفاء لوحة الفيديو', 'High oscillator (MHz)': 'المذبذب العالي (MHz)', 'Higher is steadier, lower changes channel faster.': 'القيمة الأعلى أكثر استقراراً، والأقل تبدّل القناة أسرع.', 'Host': 'المضيف', 'How YOURINADVB reads it': 'كيف يقرأها YOURINADVB',
   'Icon weight': 'سماكة الأيقونات', 'Icons': 'الأيقونات', 'Import': 'استيراد', 'Import logo set': 'استيراد مجموعة شعارات', 'In use': 'قيد الاستخدام', 'Include': 'يشمل', 'Install theme': 'تثبيت ثيم', 'Interface design': 'تصميم الواجهة', 'Keep a copy of your setup or move it to another computer.': 'احتفظ بنسخة من إعدادك أو انقله إلى جهاز آخر.', 'Keep logs for (days)': 'الاحتفاظ بالسجلات (أيام)', 'Key': 'المفتاح', 'Key (12 or 16 hex digits)': 'المفتاح (12 أو 16 خانة ست عشرية)', 'Key saved': 'تم حفظ المفتاح', 'Keys for fixed-key feeds you are authorized to receive.': 'مفاتيح للبث ذي المفتاح الثابت المصرح لك باستقباله.',
   'LIVE': 'مباشر', 'LNB type': 'نوع LNB', 'LNB voltage': 'جهد LNB', 'Language': 'اللغة', 'Length': 'المدة', 'Length (minutes)': 'المدة (دقائق)', 'Link to channel or transponder': 'ربط بقناة أو تردد', 'Linked to': 'مرتبط بـ', 'Listings arrive with the broadcast once a channel is tuned.': 'يصل الدليل مع البث بعد ضبط قناة.', 'Listings source': 'مصدر الدليل', 'Lock': 'قفل', 'Locked': 'مقفلة', 'Locked channel': 'قناة مقفلة', 'Log detail': 'مستوى السجل', 'Logo folder': 'مجلد الشعارات', 'Logo removed': 'تم حذف الشعار', 'Logo updated': 'تم تحديث الشعار', 'Logos attach to channels. Scan or import channels first.': 'ترتبط الشعارات بالقنوات. ابحث عن القنوات أو استوردها أولاً.', 'Low oscillator (MHz)': 'المذبذب المنخفض (MHz)', 'Lower cards': 'البطاقات السفلية',
   'Manage': 'إدارة', 'Minimize to the notification area': 'التصغير إلى منطقة الإشعارات', 'Minimized': 'مصغّر', 'Missing': 'مفقودة', 'Modulation': 'التعديل', 'Motor commands need a connected tuner.': 'أوامر المحرك تحتاج إلى موالف متصل.', 'Motor control': 'التحكم بالمحرك', 'Move dish': 'تحريك الطبق', 'Move earlier': 'نقل للأمام', 'Move later': 'نقل للخلف', 'Mute': 'كتم',
-  'MouadDVB closed': 'تم إغلاق MouadDVB', 'MouadDVB checks the key format here. Whether a key decodes depends on an authorized descrambler in your card or CAM. The Windows app encrypts stored keys.': 'يتحقق MouadDVB هنا من صيغة المفتاح. أما فك البث فيعتمد على وحدة فك مصرح بها في الكارت أو CAM. نسخة Windows تشفّر المفاتيح المحفوظة.', 'Name': 'الاسم', 'Name files from the program guide': 'تسمية الملفات من دليل البرامج', 'New group': 'مجموعة جديدة', 'New schedule': 'جدولة جديدة', 'Next': 'التالي', 'Next channel': 'القناة التالية', 'Next day': 'اليوم التالي', 'No DVB devices found': 'لم يُعثر على أجهزة DVB', 'No backups yet.': 'لا توجد نسخ بعد.', 'No channel': 'لا توجد قناة', 'No channels match': 'لا توجد قنوات مطابقة', 'No channels yet': 'لا توجد قنوات بعد', 'No device': 'لا يوجد جهاز', 'No groups yet.': 'لا توجد مجموعات بعد.', 'No keys yet.': 'لا توجد مفاتيح بعد.', 'No lock': 'لا يوجد التقاط', 'No program data': 'لا توجد بيانات برامج', 'No programs match': 'لا توجد برامج مطابقة', 'No recordings yet.': 'لا توجد تسجيلات بعد.', 'No satellite tuner found': 'لم يُعثر على موالف ساتلايت', 'No satellites yet. Add one to begin.': 'لا توجد أقمار بعد. أضف قمراً للبدء.', 'No servers yet. Add the details your provider gave you.': 'لا توجد خوادم بعد. أضف البيانات التي زوّدك بها مزود الخدمة.', 'No signal': 'لا توجد إشارة', 'No transponders on this satellite yet.': 'لا توجد ترددات على هذا القمر بعد.', 'No tuner': 'لا يوجد موالف', 'No tuner found. This preview cannot reach hardware.': 'لم يُعثر على موالف. هذه المعاينة لا تصل إلى العتاد.', 'No tuner is connected to this preview. Demo data is invented and exists only to review the design.': 'لا يوجد موالف متصل بهذه المعاينة. البيانات التجريبية مختلقة وهدفها مراجعة التصميم فقط.', 'No tuner is connected, so a scan cannot start. Connect a card, or switch the review state to Demo data to see the scan flow.': 'لا يوجد موالف، لذا لا يمكن بدء البحث. وصّل كارتاً، أو غيّر الحالة إلى البيانات التجريبية لرؤية خطوات البحث.', 'None in this preview': 'لا يوجد في هذه المعاينة', 'North is positive.': 'الشمال موجب.', 'Not available from the driver': 'غير متاح من التعريف', 'Not tested': 'لم يُختبر', 'Nothing scheduled. Pick a program in the guide or add a schedule.': 'لا توجد جدولة. اختر برنامجاً من الدليل أو أضف جدولة.', 'Nothing tuned': 'لم يتم ضبط قناة', 'Now': 'الآن',
+  'YOURINADVB closed': 'تم إغلاق YOURINADVB', 'YOURINADVB checks the key format here. Whether a key decodes depends on an authorized descrambler in your card or CAM. The Windows app encrypts stored keys.': 'يتحقق YOURINADVB هنا من صيغة المفتاح. أما فك البث فيعتمد على وحدة فك مصرح بها في الكارت أو CAM. نسخة Windows تشفّر المفاتيح المحفوظة.', 'Name': 'الاسم', 'Name files from the program guide': 'تسمية الملفات من دليل البرامج', 'New group': 'مجموعة جديدة', 'New schedule': 'جدولة جديدة', 'Next': 'التالي', 'Next channel': 'القناة التالية', 'Next day': 'اليوم التالي', 'No DVB devices found': 'لم يُعثر على أجهزة DVB', 'No backups yet.': 'لا توجد نسخ بعد.', 'No channel': 'لا توجد قناة', 'No channels match': 'لا توجد قنوات مطابقة', 'No channels yet': 'لا توجد قنوات بعد', 'No device': 'لا يوجد جهاز', 'No groups yet.': 'لا توجد مجموعات بعد.', 'No keys yet.': 'لا توجد مفاتيح بعد.', 'No lock': 'لا يوجد التقاط', 'No program data': 'لا توجد بيانات برامج', 'No programs match': 'لا توجد برامج مطابقة', 'No recordings yet.': 'لا توجد تسجيلات بعد.', 'No satellite tuner found': 'لم يُعثر على موالف ساتلايت', 'No satellites yet. Add one to begin.': 'لا توجد أقمار بعد. أضف قمراً للبدء.', 'No servers yet. Add the details your provider gave you.': 'لا توجد خوادم بعد. أضف البيانات التي زوّدك بها مزود الخدمة.', 'No signal': 'لا توجد إشارة', 'No transponders on this satellite yet.': 'لا توجد ترددات على هذا القمر بعد.', 'No tuner': 'لا يوجد موالف', 'No tuner found. This preview cannot reach hardware.': 'لم يُعثر على موالف. هذه المعاينة لا تصل إلى العتاد.', 'No tuner is connected to this preview. Demo data is invented and exists only to review the design.': 'لا يوجد موالف متصل بهذه المعاينة. البيانات التجريبية مختلقة وهدفها مراجعة التصميم فقط.', 'No tuner is connected, so a scan cannot start. Connect a card, or switch the review state to Demo data to see the scan flow.': 'لا يوجد موالف، لذا لا يمكن بدء البحث. وصّل كارتاً، أو غيّر الحالة إلى البيانات التجريبية لرؤية خطوات البحث.', 'None in this preview': 'لا يوجد في هذه المعاينة', 'North is positive.': 'الشمال موجب.', 'Not available from the driver': 'غير متاح من التعريف', 'Not tested': 'لم يُختبر', 'Nothing scheduled. Pick a program in the guide or add a schedule.': 'لا توجد جدولة. اختر برنامجاً من الدليل أو أضف جدولة.', 'Nothing tuned': 'لم يتم ضبط قناة', 'Now': 'الآن',
   'Off': 'إيقاف', 'On': 'تشغيل', 'Open All channels to drag rows.': 'افتح «كل القنوات» لسحب الصفوف.', 'Open BISS Manager': 'فتح إدارة BISS', 'Open Backup & Restore': 'فتح النسخ الاحتياطي', 'Open CAM Manager': 'فتح إدارة CAM', 'Open Picon Manager': 'فتح إدارة الشعارات', 'Open Skins & Themes': 'فتح المظاهر والثيمات', 'Open Transponder Scan': 'فتح البحث عن الترددات', 'Open again': 'فتح مجدداً', 'Open in Channel Manager': 'فتح في إدارة القنوات', 'Open in Program Guide': 'فتح في دليل البرامج', 'Orbital position (degrees)': 'الموقع المداري (درجات)', 'Orbital positions': 'المواقع المدارية', 'Other CAM systems plug in here as separate modules.': 'تُضاف أنظمة CAM الأخرى هنا كوحدات مستقلة.', 'Output device': 'جهاز الإخراج', 'Overlaps another recording on a different transponder. A single tuner cannot record both.': 'يتداخل مع تسجيل آخر على تردد مختلف. موالف واحد لا يستطيع تسجيلهما معاً.',
   'Parental PIN': 'رمز الحماية', 'Pass AC3 and E-AC3 to the receiver': 'تمرير AC3 وE-AC3 إلى جهاز الصوت', 'Password': 'كلمة المرور', 'Passwords are never written to logs. This preview does not store them after you close the page.': 'لا تُكتب كلمات المرور في السجلات أبداً. هذه المعاينة لا تحتفظ بها بعد إغلاق الصفحة.', 'Passwords stay out of logs and backups. The Windows app encrypts them with your Windows account. This preview keeps them only until the page closes.': 'لا تدخل كلمات المرور في السجلات أو النسخ الاحتياطية. نسخة Windows تشفّرها بحساب Windows الخاص بك. هذه المعاينة تحتفظ بها حتى إغلاق الصفحة فقط.', 'Pause': 'إيقاف مؤقت', 'Paused': 'متوقف مؤقتاً', 'Picon Manager': 'إدارة الشعارات', 'Pilot': 'Pilot', 'Planned': 'مخطط', 'Play': 'تشغيل', 'Playback stopped': 'توقف التشغيل', 'Playback stops and the tuner is released.': 'سيتوقف التشغيل ويتم تحرير الموالف.', 'Playing sample of': 'تشغيل عينة من', 'Pol.': 'الاستقطاب', 'Polarization': 'الاستقطاب', 'Port': 'المنفذ', 'Preferred audio language': 'لغة الصوت المفضلة', 'Preferred subtitles': 'الترجمة المفضلة', 'Preview': 'معاينة', 'Preview data reset': 'تمت إعادة تعيين بيانات المعاينة', 'Previewing': 'معاينة', 'Previous day': 'اليوم السابق', 'Profile name': 'اسم الملف', 'Program': 'البرنامج', 'Program Guide': 'دليل البرامج', 'Program data appears after a channel is tuned.': 'تظهر بيانات البرامج بعد ضبط قناة.', 'Progress': 'التقدم',
   'Quick Tools': 'أدوات سريعة', 'Radio': 'راديو', 'Radio channels': 'قنوات الراديو', 'Read network table (NIT) for new transponders': 'قراءة جدول الشبكة NIT لاكتشاف ترددات جديدة', 'Real state: no device': 'الحالة الفعلية: لا يوجد جهاز', 'Reconnect after signal loss': 'إعادة الاتصال بعد فقدان الإشارة', 'Record': 'تسجيل', 'Recorded': 'المسجلة', 'Recorded programs': 'البرامج المسجلة', 'Recording': 'التسجيل', 'Recording canceled': 'تم إلغاء التسجيل', 'Recording folder': 'مجلد التسجيل', 'Recording needs a tuner with a locked signal.': 'التسجيل يحتاج إلى موالف بإشارة ملتقطة.', 'Recording saved to Recordings': 'تم حفظ التسجيل في التسجيلات', 'Recording scheduled': 'تمت جدولة التسجيل', 'Remember the last channel': 'تذكر آخر قناة', 'Rename': 'إعادة تسمية', 'Rename channel': 'إعادة تسمية القناة', 'Rename group': 'إعادة تسمية المجموعة', 'Rename, reorder, group, lock and hide your channels. Drag a row to move it.': 'أعد التسمية والترتيب والتجميع، واقفل قنواتك أو أخفها. اسحب الصف لنقله.', 'Repeat': 'التكرار', 'Replace': 'استبدال', 'Reset': 'إعادة تعيين', 'Reset all preview data': 'إعادة تعيين بيانات المعاينة', 'Reset all preview data?': 'إعادة تعيين كل بيانات المعاينة؟', 'Reset layout': 'إعادة ضبط الواجهة', 'Reset this section': 'إعادة ضبط هذا القسم', 'Resolution': 'الدقة', 'Restore': 'استعادة', 'Restore from file': 'استعادة من ملف', 'Restore this backup?': 'استعادة هذه النسخة؟', 'Resume': 'استئناف', 'Retry every (seconds)': 'إعادة المحاولة كل (ثوانٍ)', 'Review state': 'حالة المراجعة', 'Roll-off': 'Roll-off', 'Roll-off and Pilot apply to DVB-S2 and newer. Your card and driver decide what can actually tune.': 'ينطبق Roll-off وPilot على DVB-S2 وما بعده. الكارت والتعريف يحددان ما يمكن ضبطه فعلياً.', 'Run a scan after a tuner is connected. Your list will appear here.': 'نفّذ بحثاً بعد توصيل موالف. ستظهر قائمتك هنا.', 'Running': 'يعمل',
@@ -1363,14 +1369,14 @@ const AR = {
   'Enter a picon source URL first.': 'أدخل رابط مصدر البيكونات أولاً.',
   'logos downloaded': 'شعار تم تحميله',
   'Channel logos from your own files or the web. PNG and SVG, transparent backgrounds supported.': 'شعارات القنوات من ملفاتك أو من الويب. يدعم PNG وSVG بخلفية شفافة.',
- 'TV channels': 'قنوات التلفزيون', 'Test connection': 'اختبار الاتصال', 'Testing': 'جارٍ الاختبار', 'Text selected. Press Ctrl+C to copy.': 'تم تحديد النص. اضغط Ctrl+C للنسخ.', 'Text size': 'حجم النص', 'That PIN is not correct.': 'الرمز غير صحيح.', 'That file is not a MouadDVB backup.': 'هذا الملف ليس نسخة احتياطية من MouadDVB.', 'That file is not a MouadDVB channel list.': 'هذا الملف ليس قائمة قنوات من MouadDVB.', 'That file is not a MouadDVB key list.': 'هذا الملف ليس قائمة مفاتيح من MouadDVB.', 'That file is not a MouadDVB satellite list.': 'هذا الملف ليس قائمة أقمار من MouadDVB.', 'That file is not a MouadDVB theme.': 'هذا الملف ليس ثيم MouadDVB.', 'That logo is over 1.5 MB. Use a smaller file.': 'حجم الشعار يتجاوز 1.5 MB. استخدم ملفاً أصغر.', 'The default PIN is 0000. Change it in Settings, General.': 'الرمز الافتراضي 0000. غيّره من الإعدادات، عام.', 'The desktop app opens a folder picker here.': 'نسخة سطح المكتب تفتح هنا نافذة اختيار مجلد.', 'The file is removed from disk and cannot be recovered.': 'سيُحذف الملف من القرص ولا يمكن استرجاعه.', 'The profile and its password are removed.': 'سيُحذف الملف وكلمة مروره.', 'The scan log appears here.': 'يظهر سجل البحث هنا.', 'The tuner has no signal right now. Check the dish and cable before scanning.': 'لا توجد إشارة حالياً. افحص الطبق والكابل قبل البحث.', 'The tuner lost lock on this transponder. MouadDVB keeps retrying and resumes the picture when the signal returns.': 'فقد الموالف التقاط هذا التردد. يواصل MouadDVB المحاولة ويستأنف الصورة عند عودة الإشارة.', 'Theme applied': 'تم تطبيق الثيم', 'Theme default': 'لون الثيم الافتراضي', 'Theme installed': 'تم تثبيت الثيم', 'Themes': 'الثيمات', 'Themes live in their own screen so you can preview them across the app.': 'للثيمات شاشتها الخاصة لتعاينها على البرنامج كله.', 'This channel carries no subtitle stream.': 'هذه القناة لا تحمل مسار ترجمة.', 'This entry is not hardware. Real cards appear here with the name and maker reported by the driver.': 'هذا الإدخال ليس جهازاً حقيقياً. تظهر الكروت الحقيقية هنا باسمها وشركتها كما يبلّغ التعريف.', 'This key is removed from this computer.': 'سيُحذف هذا المفتاح من هذا الجهاز.', 'This preview cannot save files directly here. Copy the content and keep it as a file.': 'لا تستطيع هذه المعاينة حفظ الملفات هنا مباشرة. انسخ المحتوى واحفظه في ملف.', 'This preview frame cannot change window size.': 'لا يمكن تغيير حجم النافذة داخل هذه المعاينة.', 'This removes the satellite, its transponders and': 'سيؤدي هذا إلى حذف القمر وتردداته و', 'This replaces:': 'سيستبدل هذا:', 'This satellite has no transponders to scan.': 'لا توجد ترددات للبحث على هذا القمر.', 'Time': 'الوقت', 'Tip: drag rows to reorder.': 'اسحب الصفوف لإعادة الترتيب.', 'Title (optional)': 'العنوان (اختياري)', 'Today': 'اليوم', 'Transponder saved': 'تم حفظ التردد', 'Tuner A': 'الموالف A', 'Tuner use': 'استخدام الموالف', 'Tuning': 'جارٍ الضبط', 'Type': 'النوع',
-  'Unchanged': 'دون تغيير', 'Uncommitted port': 'المنفذ Uncommitted', 'Unlock': 'فتح القفل', 'Unmute': 'إلغاء الكتم', 'Update listings': 'تحديث الدليل', 'Use 10700 to 12750 MHz for Ku band, or 3400 to 4800 MHz for C band.': 'استخدم 10700 إلى 12750 MHz لنطاق Ku، أو 3400 إلى 4800 MHz لنطاق C.', 'Use USALS when available': 'استخدام USALS عند توفره', 'Use a source you are allowed to use.': 'استخدم مصدراً مسموحاً لك باستخدامه.', 'Use only with subscriptions and connections you are authorized to use. MouadDVB does not bypass encryption or access control.': 'يُستخدم فقط مع الاشتراكات والاتصالات المصرح لك بها. لا يتجاوز MouadDVB التشفير أو ضوابط الوصول.', 'Used by recordings': 'مستخدم للتسجيلات', 'Used for locked channels.': 'يُستخدم للقنوات المقفلة.', 'User name': 'اسم المستخدم', 'Uses your Windows account.': 'يستخدم حساب Windows الخاص بك.',
-  'Video': 'الفيديو', 'Video only': 'الفيديو فقط', 'Video panel hidden. Turn it back on in Customize layout.': 'تم إخفاء لوحة الفيديو. أعدها من تخصيص الواجهة.', 'Video picture': 'صورة الفيديو', 'Video player': 'مشغل الفيديو', 'Volume': 'مستوى الصوت', 'Watch': 'مشاهدة', 'Watch channel': 'مشاهدة القناة', 'What a real card must report': 'ما يجب أن يبلّغ عنه الكارت الحقيقي', 'What is on now and next. Pick a program to watch it or schedule a recording.': 'ما يُعرض الآن وما يليه. اختر برنامجاً لمشاهدته أو جدولة تسجيله.', 'What to include': 'ما يتم تضمينه', 'When MouadDVB starts': 'عند تشغيل MouadDVB', 'XMLTV address': 'عنوان XMLTV', 'Your settings were saved.': 'تم حفظ إعداداتك.',
+ 'TV channels': 'قنوات التلفزيون', 'Test connection': 'اختبار الاتصال', 'Testing': 'جارٍ الاختبار', 'Text selected. Press Ctrl+C to copy.': 'تم تحديد النص. اضغط Ctrl+C للنسخ.', 'Text size': 'حجم النص', 'That PIN is not correct.': 'الرمز غير صحيح.', 'That file is not a YOURINADVB backup.': 'هذا الملف ليس نسخة احتياطية من YOURINADVB.', 'That file is not a YOURINADVB channel list.': 'هذا الملف ليس قائمة قنوات من YOURINADVB.', 'That file is not a YOURINADVB key list.': 'هذا الملف ليس قائمة مفاتيح من YOURINADVB.', 'That file is not a YOURINADVB satellite list.': 'هذا الملف ليس قائمة أقمار من YOURINADVB.', 'That file is not a YOURINADVB theme.': 'هذا الملف ليس ثيم YOURINADVB.', 'That logo is over 1.5 MB. Use a smaller file.': 'حجم الشعار يتجاوز 1.5 MB. استخدم ملفاً أصغر.', 'The default PIN is 0000. Change it in Settings, General.': 'الرمز الافتراضي 0000. غيّره من الإعدادات، عام.', 'The desktop app opens a folder picker here.': 'نسخة سطح المكتب تفتح هنا نافذة اختيار مجلد.', 'The file is removed from disk and cannot be recovered.': 'سيُحذف الملف من القرص ولا يمكن استرجاعه.', 'The profile and its password are removed.': 'سيُحذف الملف وكلمة مروره.', 'The scan log appears here.': 'يظهر سجل البحث هنا.', 'The tuner has no signal right now. Check the dish and cable before scanning.': 'لا توجد إشارة حالياً. افحص الطبق والكابل قبل البحث.', 'The tuner lost lock on this transponder. YOURINADVB keeps retrying and resumes the picture when the signal returns.': 'فقد الموالف التقاط هذا التردد. يواصل YOURINADVB المحاولة ويستأنف الصورة عند عودة الإشارة.', 'Theme applied': 'تم تطبيق الثيم', 'Theme default': 'لون الثيم الافتراضي', 'Theme installed': 'تم تثبيت الثيم', 'Themes': 'الثيمات', 'Themes live in their own screen so you can preview them across the app.': 'للثيمات شاشتها الخاصة لتعاينها على البرنامج كله.', 'This channel carries no subtitle stream.': 'هذه القناة لا تحمل مسار ترجمة.', 'This entry is not hardware. Real cards appear here with the name and maker reported by the driver.': 'هذا الإدخال ليس جهازاً حقيقياً. تظهر الكروت الحقيقية هنا باسمها وشركتها كما يبلّغ التعريف.', 'This key is removed from this computer.': 'سيُحذف هذا المفتاح من هذا الجهاز.', 'This preview cannot save files directly here. Copy the content and keep it as a file.': 'لا تستطيع هذه المعاينة حفظ الملفات هنا مباشرة. انسخ المحتوى واحفظه في ملف.', 'This preview frame cannot change window size.': 'لا يمكن تغيير حجم النافذة داخل هذه المعاينة.', 'This removes the satellite, its transponders and': 'سيؤدي هذا إلى حذف القمر وتردداته و', 'This replaces:': 'سيستبدل هذا:', 'This satellite has no transponders to scan.': 'لا توجد ترددات للبحث على هذا القمر.', 'Time': 'الوقت', 'Tip: drag rows to reorder.': 'اسحب الصفوف لإعادة الترتيب.', 'Title (optional)': 'العنوان (اختياري)', 'Today': 'اليوم', 'Transponder saved': 'تم حفظ التردد', 'Tuner A': 'الموالف A', 'Tuner use': 'استخدام الموالف', 'Tuning': 'جارٍ الضبط', 'Type': 'النوع',
+  'Unchanged': 'دون تغيير', 'Uncommitted port': 'المنفذ Uncommitted', 'Unlock': 'فتح القفل', 'Unmute': 'إلغاء الكتم', 'Update listings': 'تحديث الدليل', 'Use 10700 to 12750 MHz for Ku band, or 3400 to 4800 MHz for C band.': 'استخدم 10700 إلى 12750 MHz لنطاق Ku، أو 3400 إلى 4800 MHz لنطاق C.', 'Use USALS when available': 'استخدام USALS عند توفره', 'Use a source you are allowed to use.': 'استخدم مصدراً مسموحاً لك باستخدامه.', 'Use only with subscriptions and connections you are authorized to use. YOURINADVB does not bypass encryption or access control.': 'يُستخدم فقط مع الاشتراكات والاتصالات المصرح لك بها. لا يتجاوز YOURINADVB التشفير أو ضوابط الوصول.', 'Used by recordings': 'مستخدم للتسجيلات', 'Used for locked channels.': 'يُستخدم للقنوات المقفلة.', 'User name': 'اسم المستخدم', 'Uses your Windows account.': 'يستخدم حساب Windows الخاص بك.',
+  'Video': 'الفيديو', 'Video only': 'الفيديو فقط', 'Video panel hidden. Turn it back on in Customize layout.': 'تم إخفاء لوحة الفيديو. أعدها من تخصيص الواجهة.', 'Video picture': 'صورة الفيديو', 'Video player': 'مشغل الفيديو', 'Volume': 'مستوى الصوت', 'Watch': 'مشاهدة', 'Watch channel': 'مشاهدة القناة', 'What a real card must report': 'ما يجب أن يبلّغ عنه الكارت الحقيقي', 'What is on now and next. Pick a program to watch it or schedule a recording.': 'ما يُعرض الآن وما يليه. اختر برنامجاً لمشاهدته أو جدولة تسجيله.', 'What to include': 'ما يتم تضمينه', 'When YOURINADVB starts': 'عند تشغيل YOURINADVB', 'XMLTV address': 'عنوان XMLTV', 'Your settings were saved.': 'تم حفظ إعداداتك.',
 
   'All channels': 'كل القنوات', 'All preferences, without passwords.': 'كل التفضيلات، بدون كلمات المرور.', 'Arabic': 'العربية', 'English': 'الإنجليزية', 'French': 'الفرنسية', 'Aurora': 'شفق', 'Auto': 'تلقائي', 'Automatic: all known transponders': 'تلقائي: كل الترددات المعروفة', 'BDA or maker extension': 'BDA أو امتداد الشركة المصنعة', 'Blind scan': 'البحث الأعمى', 'Blind scan: card must support it': 'بحث أعمى: يجب أن يدعمه الكارت', 'Bold': 'سميك', 'Broadcast (EIT)': 'من البث (EIT)', 'C-Band': 'C-Band', 'Comfortable': 'مريحة', 'Compact': 'مدمجة', 'Control-room blue with cyan meters.': 'أزرق غرف التحكم مع مؤشرات سماوية.', 'Current look and installed themes.': 'المظهر الحالي والثيمات المثبتة.', 'Custom': 'مخصص', 'DVB Devices': 'أجهزة DVB', 'Dark rooms. Almost no glow.': 'للغرف المظلمة. توهج شبه معدوم.', 'Daylight rooms. Same layout on cool paper.': 'لضوء النهار. نفس التوزيع بخلفية فاتحة.', 'Debug': 'تصحيح الأخطاء', 'Default. Navy glass with purple and blue light.': 'الافتراضي. زجاج كحلي بإضاءة بنفسجية وزرقاء.', 'DiSEqC & Motor': 'DiSEqC والمحرك', 'Do nothing': 'لا شيء', 'Dual (if supported)': 'مزدوج (إن كان مدعوماً)', 'Errors only': 'الأخطاء فقط', 'Fill': 'ملء', 'Fine': 'رفيع', 'General': 'عام', 'Go to reference': 'الذهاب إلى المرجع', 'Grid': 'شبكة', 'Groups and their channels.': 'المجموعات وقنواتها.', 'Hidden': 'مخفية', 'Information': 'معلومات', 'List, order, names, locks.': 'القائمة والترتيب والأسماء والأقفال.', 'Logos you added. Can be large.': 'الشعارات التي أضفتها. قد تكون كبيرة.', 'Maker SDK on most cards': 'SDK الشركة المصنعة في معظم الكروت', 'Maker extension on most cards': 'امتداد الشركة المصنعة في معظم الكروت', 'Manual: one transponder': 'يدوي: تردد واحد', 'Manually': 'يدوياً', 'Move east': 'تحريك شرقاً', 'Move west': 'تحريك غرباً', 'None': 'بدون', 'Normal': 'عادية', 'On a schedule': 'حسب جدول', 'Only if the driver supports it': 'فقط إذا دعمه التعريف', 'Open the channel list': 'فتح قائمة القنوات', 'PNG and SVG': 'PNG وSVG', 'PNG only': 'PNG فقط', 'SVG only': 'SVG فقط', 'Plain': 'سادة', 'Play the last channel': 'تشغيل آخر قناة', 'Playback': 'التشغيل', 'Ready': 'جاهز', 'Regular': 'عادية', 'Round': 'دائري', 'Satellite Settings': 'إعدادات الأقمار', 'Satellites and transponders': 'الأقمار والترددات', 'Sharp': 'حاد', 'Signal, SNR, BER': 'الإشارة وSNR وBER', 'Single': 'مفرد', 'Soft': 'ناعم', 'Software only': 'برمجي فقط', 'Sport': 'رياضة', 'News': 'أخبار', 'Movies': 'أفلام', 'Documentary': 'وثائقي', 'Kids': 'أطفال', 'Music': 'موسيقى', 'Standard BDA tuning': 'ضبط BDA القياسي', 'Standard BDA tuning, plus maker extensions on some cards': 'ضبط BDA القياسي، مع امتدادات الشركة في بعض الكروت', 'Stereo': 'ستيريو', 'Stop motor': 'إيقاف المحرك', 'Storage': 'التخزين', 'Store position': 'حفظ الموقع', 'System default': 'الافتراضي للنظام', 'The boldest look. Cyan and magenta on black.': 'الأجرأ. سماوي وأرجواني على الأسود.', 'Universal': 'Universal', 'Violet ground with warm magenta edges.': 'خلفية بنفسجية بحواف أرجوانية دافئة.', 'Warnings': 'التحذيرات', 'Whatever the driver reports': 'ما يبلّغ عنه التعريف', 'While tuned': 'أثناء ضبط القناة', 'XMLTV file': 'ملف XMLTV', 'XMLTV address.': 'عنوان XMLTV', 'Your full satellite database.': 'قاعدة بيانات أقمارك كاملة.',
   'H (Horizontal)': 'H (أفقي)', 'V (Vertical)': 'V (عمودي)', 'L (Circular left)': 'L (دائري يسار)', 'R (Circular right)': 'R (دائري يمين)', 'East': 'شرق', 'West': 'غرب', 'Once': 'مرة واحدة', 'Daily': 'يومياً', 'Weekly': 'أسبوعياً', 'Not linked': 'غير مرتبط', 'No listings yet': 'لا يوجد دليل بعد', 'Finished': 'انتهى', 'Channel locked': 'تم قفل القناة', 'Channel unlocked': 'تم فتح القناة', 'Channel hidden': 'تم إخفاء القناة', 'Channel visible': 'أصبحت القناة ظاهرة', 'Installed theme': 'ثيم مثبت', 'Enter a key.': 'أدخل مفتاحاً.', 'Use only 0-9 and A-F.': 'استخدم 0-9 وA-F فقط.', 'A BISS key has 12 or 16 hex digits.': 'مفتاح BISS يتكون من 12 أو 16 خانة ست عشرية.', 'Checksum bytes added.': 'تمت إضافة بايتات التحقق.', 'Format and checksum are valid.': 'الصيغة وبايتات التحقق صحيحة.', 'Format is valid, but the checksum bytes do not match. Check the key.': 'الصيغة صحيحة لكن بايتات التحقق غير مطابقة. راجع المفتاح.', 'Sample listing for the design review. Real listings come from the broadcast EIT tables or an EPG source you authorize.': 'دليل تجريبي لمراجعة التصميم. الدليل الحقيقي يأتي من جداول EIT في البث أو من مصدر EPG تعتمده.', 'Other plugin': 'إضافة أخرى', 'Show key': 'إظهار المفتاح', 'Hide key': 'إخفاء المفتاح', 'Toggle': 'تبديل', 'Programs': 'البرامج',
 
-  'Name (A to Z)': 'الاسم (أ إلى ي)', 'MouadDVB does not connect to these servers. Scrambled channels need an official decoder for your subscription.': 'لا يتصل MouadDVB بهذه الخوادم. القنوات المشفرة تحتاج إلى جهاز فك رسمي خاص باشتراكك.',
+  'Name (A to Z)': 'الاسم (أ إلى ي)', 'YOURINADVB does not connect to these servers. Scrambled channels need an official decoder for your subscription.': 'لا يتصل YOURINADVB بهذه الخوادم. القنوات المشفرة تحتاج إلى جهاز فك رسمي خاص باشتراكك.',
   'Update from internet': 'تحديث من الإنترنت', 'Updating': 'جارٍ التحديث', 'Could not download the transponder list. Check the internet connection.': 'تعذر تحميل قائمة الترددات. تحقق من اتصال الإنترنت.', 'Press Esc or double-click the picture to leave full screen': 'اضغط Esc أو انقر مرتين على الصورة للخروج من ملء الشاشة', 'satellites': 'قمراً',
   'Tuner ready': 'الموالف جاهز', 'Pick a channel from the list.': 'اختر قناة من القائمة.', 'Set your LNB and DiSEqC, then scan a satellite to fill your channel list.': 'اضبط LNB وDiSEqC، ثم ابحث في قمر لملء قائمة قنواتك.', 'This channel has no transponder. Scan it again.': 'هذه القناة بلا تردد. أعد البحث عنها.', 'This channel is scrambled. It shows a picture only with an authorized decoder.': 'هذه القناة مشفرة. تظهر الصورة فقط مع وحدة فك مصرح بها.', 'Not available': 'غير متاح', 'Blind scan is not available in this build.': 'البحث الأعمى غير متاح في هذه النسخة.', 'Enter a position from 1 to 255.': 'أدخل موقعاً من 1 إلى 255.', 'Motor position (1 to 255)': 'موقع المحرك (1 إلى 255)', 'Motor position': 'موقع المحرك', 'How this satellite is reached': 'طريقة الوصول إلى هذا القمر', 'DiSEqC 1.0 port': 'منفذ DiSEqC 1.0', 'DiSEqC 1.1 port': 'منفذ DiSEqC 1.1', 'Choose the DiSEqC mode in Settings. Motor position 0 means no motor for this satellite.': 'اختر وضع DiSEqC من الإعدادات. الموقع 0 يعني عدم استخدام المحرك لهذا القمر.', 'Ports and motor positions are set per satellite in Satellite Manager.': 'تُضبط المنافذ ومواقع المحرك لكل قمر من إدارة الأقمار.', 'Version': 'الإصدار', 'Tuner': 'الموالف', 'Extension': 'الامتداد', 'Open log folder': 'فتح مجلد السجلات', 'Connection test arrives with the CAM stage.': 'يأتي اختبار الاتصال مع مرحلة CAM.', 'Use this tuner': 'استخدام هذا الموالف', 'Maker not reported': 'لم يبلّغ عن الشركة', 'Reported': 'مُبلّغ عنه', 'Not reported': 'غير مُبلّغ عنه', 'Reported by this tuner': 'ما يبلّغ عنه هذا الموالف', 'Maker extension': 'امتداد الشركة', 'DiSEqC messages': 'رسائل DiSEqC', 'LNB power control': 'التحكم بتغذية LNB', '22 kHz control': 'التحكم بنغمة 22 كيلوهرتز', 'DVB-S2 parameters': 'معاملات DVB-S2', 'No DVB tuner was found on this computer.': 'لم يُعثر على موالف DVB في هذا الجهاز.', 'DiSEqC command sent': 'تم إرسال أمر DiSEqC', 'The driver refused the DiSEqC command': 'رفض التعريف أمر DiSEqC', 'The player could not open this stream.': 'تعذر على المشغل فتح هذا البث.', 'The tuner engine stopped. Restarting it.': 'توقف محرك الموالف. جارٍ إعادة تشغيله.', 'The tuner reported an error.': 'أبلغ الموالف عن خطأ.', 'Choose': 'اختيار', 'Program data arrives in a later build': 'بيانات البرامج في نسخة لاحقة', 'Scheduled recordings do not start by themselves in this build.': 'التسجيلات المجدولة لا تبدأ تلقائياً في هذه النسخة.', 'This build saves connection details but does not connect yet. Passwords are not stored.': 'تحفظ هذه النسخة بيانات الاتصال لكنها لا تتصل بعد، ولا تخزن كلمات المرور.', 'Passwords are never written to logs. This build does not store them yet.': 'لا تُكتب كلمات المرور في السجلات، ولا تخزنها هذه النسخة بعد.', 'This build checks and stores the key format only. It does not decode channels yet.': 'تتحقق هذه النسخة من صيغة المفتاح وتحفظه فقط، ولا تفك تشفير القنوات بعد.', 'No tuner is connected, so a scan cannot start.': 'لا يوجد موالف متصل، لذا لا يمكن بدء البحث.', 'Recording folder.': 'مجلد التسجيل',
   'channels': 'قناة', 'channels imported': 'قناة تم استيرادها', 'channels saved to your list': 'قناة حُفظت في قائمتك', 'channels.': 'قناة.', 'keys imported': 'مفتاح تم استيراده', 'logos matched by file name': 'شعار طابق اسم الملف', 'min': 'د', 'of': 'من', 'satellites imported': 'قمر تم استيراده', 'selected': 'محدد', 'simulated, no motor is connected': 'محاكاة، لا يوجد محرك متصل', 'skipped': 'تم تخطيه', 'transponders': 'تردداً',
@@ -1394,12 +1400,12 @@ Object.assign(AR, {
   'Downloading listings': 'جارٍ تنزيل البرامج', 'Could not download the listings. Check the address and the internet connection.': 'تعذر تنزيل البرامج. تحقق من العنوان والاتصال بالإنترنت.',
   'programs for': 'برنامجاً لـ', 'That is not an XMLTV guide.': 'هذا ليس دليل XMLTV.', 'Clear all listings?': 'مسح كل البرامج؟',
   'Listings from the broadcast come back while a channel is tuned.': 'تعود برامج البث أثناء التقاط قناة.', 'Listings cleared': 'تم مسح البرامج',
-  'Scheduled recordings start by themselves while MouadDVB is open.': 'تبدأ التسجيلات المجدولة تلقائياً ما دام MouadDVB مفتوحاً.',
-  'Scheduled recordings run only while MouadDVB is open.': 'التسجيلات المجدولة تعمل فقط ما دام MouadDVB مفتوحاً.',
+  'Scheduled recordings start by themselves while YOURINADVB is open.': 'تبدأ التسجيلات المجدولة تلقائياً ما دام YOURINADVB مفتوحاً.',
+  'Scheduled recordings run only while YOURINADVB is open.': 'التسجيلات المجدولة تعمل فقط ما دام YOURINADVB مفتوحاً.',
   'Scheduled recording': 'تسجيل مجدول', 'Scheduled recording skipped, the tuner is busy': 'تم تخطي التسجيل المجدول، الموالف مشغول',
   'A recording is running on another transponder. Stop it first, or pick a channel on the same transponder.': 'يوجد تسجيل على تردد آخر. أوقفه أولاً، أو اختر قناة على التردد نفسه.',
   'Download logos from the internet': 'تنزيل الشعارات من الإنترنت', 'Logo source': 'مصدر الشعارات', 'picons project (GitHub)': 'مشروع picons (GitHub)', 'My own server': 'خادمي الخاص',
-  'MouadDVB matches each channel by its service reference, then by its name.': 'يطابق MouadDVB كل قناة بمرجع الخدمة أولاً، ثم باسمها.',
+  'YOURINADVB matches each channel by its service reference, then by its name.': 'يطابق YOURINADVB كل قناة بمرجع الخدمة أولاً، ثم باسمها.',
   'Address pattern': 'نمط العنوان', 'Use {srp} for the Enigma2 picon name (1_0_19_...), {snp} for the simplified name, {name} for the channel name.': 'استخدم {srp} لاسم بيكون Enigma2 (1_0_19_...)، و{snp} للاسم المبسط، و{name} لاسم القناة.',
   'Project address': 'عنوان المشروع', 'Change only if you use a copy of the picons project.': 'غيّره فقط إن كنت تستخدم نسخة من مشروع picons.',
   'Logo style': 'نمط الشعار', 'Light (for dark backgrounds)': 'فاتح (للخلفيات الداكنة)', 'Dark (for light backgrounds)': 'داكن (للخلفيات الفاتحة)',
@@ -1461,7 +1467,7 @@ Object.assign(AR, {
   'Restart the tuner when data stops': 'إعادة ضبط البطاقة عند توقف البيانات',
   'Some drivers stay locked but stop sending the stream. After 10 seconds without data the transponder is tuned again, at most 3 times in 10 minutes.': 'بعض التعريفات تبقى مقفلة على الإشارة لكنها تتوقف عن إرسال البث. بعد 10 ثوانٍ بلا بيانات يُعاد ضبط التردد، بحد أقصى 3 مرات كل 10 دقائق.',
   'The card was locked but sent no data. Tuning the transponder again.': 'البطاقة مقفلة على الإشارة لكنها لا ترسل بيانات. جارٍ إعادة ضبط التردد.',
-  'The card keeps stopping the stream. Unplug and reconnect it, or restart MouadDVB.': 'البطاقة توقف البث باستمرار. افصلها وأعد توصيلها، أو أعد تشغيل MouadDVB.',
+  'The card keeps stopping the stream. Unplug and reconnect it, or restart YOURINADVB.': 'البطاقة توقف البث باستمرار. افصلها وأعد توصيلها، أو أعد تشغيل YOURINADVB.',
   'Picture in picture': 'صورة داخل صورة (PIP)',
   'No other channel of this transponder is in your list.': 'لا توجد قناة أخرى من هذا التردد في قائمتك.',
   'Open the first four': 'فتح أول أربع',
@@ -1474,10 +1480,10 @@ Object.assign(AR, {
   'LibVLC (default)': 'LibVLC (الافتراضي)',
   'DirectShow + LAV Filters (like MPC-HC)': 'DirectShow + LAV Filters (مثل MPC-HC)',
   'LAV often plays H.264 4:2:2 feeds more smoothly. If LAV cannot open a channel, LibVLC plays it. Picture adjustment, audio and subtitle track choice work with LibVLC only. Applies from the next channel change.': 'غالباً ما يشغّل LAV فيدات H.264 4:2:2 بسلاسة أكبر. إذا تعذّر على LAV فتح قناة يشغّلها LibVLC. ضبط الصورة واختيار مسار الصوت والترجمة تعمل مع LibVLC فقط. يُطبَّق من تغيير القناة التالي.',
-  'LAV Filters found beside MouadDVB.': 'تم العثور على LAV Filters بجانب MouadDVB.',
+  'LAV Filters found beside YOURINADVB.': 'تم العثور على LAV Filters بجانب YOURINADVB.',
   'Installed LAV Filters found.': 'تم العثور على LAV Filters مثبتة.',
   'LAV Filters not found: LibVLC is used.': 'لم يُعثر على LAV Filters، يُستعمل LibVLC.',
-  'LAV Filters were not found, so LibVLC plays the channel. Install LAV Filters or put them in the LAV folder beside MouadDVB.': 'لم يُعثر على LAV Filters، لذا يشغّل LibVLC القناة. ثبّت LAV Filters أو ضعها في مجلد LAV بجانب MouadDVB.',
+  'LAV Filters were not found, so LibVLC plays the channel. Install LAV Filters or put them in the LAV folder beside YOURINADVB.': 'لم يُعثر على LAV Filters، لذا يشغّل LibVLC القناة. ثبّت LAV Filters أو ضعها في مجلد LAV بجانب YOURINADVB.',
   'LAV could not play this channel, so LibVLC plays it.': 'تعذّر على LAV تشغيل هذه القناة، لذا يشغّلها LibVLC.',
   /* StreamReader: source, blind scan, RF spectrum */
   'Blind scan (BLScan2): Transponder Scan, mode Blind': 'المسح الأعمى (BLScan2): مسح الترددات، وضع المسح الأعمى',
@@ -1502,10 +1508,10 @@ Object.assign(AR, {
   'No RF readings came back from the card.': 'لم تُرجع البطاقة أي قراءة RF.',
   'Stopped by user': 'أوقفه المستخدم',
   'StreamReader (TBS, TeVii…)': 'StreamReader (TBS وTeVii…)',
-  'StreamReader could not open the card, so MouadDVB uses BDA.': 'تعذّر على StreamReader فتح البطاقة، لذا يستعمل MouadDVB تعريف BDA.',
+  'StreamReader could not open the card, so YOURINADVB uses BDA.': 'تعذّر على StreamReader فتح البطاقة، لذا يستعمل YOURINADVB تعريف BDA.',
   'StreamReader opens the card itself, so BDA is closed while it is in use. Choose BDA again to go back.': 'StreamReader يفتح البطاقة بنفسه، لذا يُغلق BDA أثناء استعماله. اختر BDA مجدداً للعودة.',
   'StreamReader.dll': 'StreamReader.dll',
-  'StreamReader.dll was not found. Copy the 32-bit StreamReader.dll (and its StreamReader.ini) into the MouadDVB folder or its engine folder, then look again.': 'لم يُعثر على StreamReader.dll. انسخ نسخة 32-bit من StreamReader.dll (مع StreamReader.ini) إلى مجلد MouadDVB أو مجلد engine داخله، ثم ابحث مجدداً.',
+  'StreamReader.dll was not found. Copy the 32-bit StreamReader.dll (and its StreamReader.ini) into the YOURINADVB folder or its engine folder, then look again.': 'لم يُعثر على StreamReader.dll. انسخ نسخة 32-bit من StreamReader.dll (مع StreamReader.ini) إلى مجلد YOURINADVB أو مجلد engine داخله، ثم ابحث مجدداً.',
   'The blind scan found no transponder.': 'لم يجد المسح الأعمى أي تردد.',
   'The card finds the transponders first (BLScan2), then their channels are scanned.': 'تجد البطاقة الترددات أولاً (BLScan2)، ثم تُمسح قنواتها.',
   'This card does not report RF scan.': 'هذه البطاقة لا تدعم قياس RF.',
@@ -1513,7 +1519,7 @@ Object.assign(AR, {
   'Transponders found': 'الترددات الموجودة',
   'Use this card': 'استعمال هذه البطاقة',
   'What this card reports through StreamReader': 'ما تدعمه هذه البطاقة عبر StreamReader',
-  'Your card through CrazyCat\'s StreamReader.dll: SNR in dB, blind scan (BLScan2) and RF spectrum. Copy the 32-bit StreamReader.dll beside MouadDVB.': 'بطاقتك عبر مكتبة StreamReader.dll من CrazyCat: SNR بالـdB، ومسح أعمى (BLScan2)، وطيف RF. انسخ نسخة 32-bit من StreamReader.dll بجانب MouadDVB.',
+  'Your card through CrazyCat\'s StreamReader.dll: SNR in dB, blind scan (BLScan2) and RF spectrum. Copy the 32-bit StreamReader.dll beside YOURINADVB.': 'بطاقتك عبر مكتبة StreamReader.dll من CrazyCat: SNR بالـdB، ومسح أعمى (BLScan2)، وطيف RF. انسخ نسخة 32-bit من StreamReader.dll بجانب YOURINADVB.',
   /* Theme maker, Enigma2 info bar, screenshot, filters, scan speed, Enigma2 receivers */
   'Accent': 'لون التمييز',
   'All providers': 'كل المزودين',
@@ -1550,7 +1556,7 @@ Object.assign(AR, {
   'Add your receiver with its address on the network (for example 192.168.1.20).': 'أضف جهازك بعنوانه على الشبكة (مثلاً 192.168.1.20).',
   'Bouquet': 'الباقة',
   'Deep standby': 'إيقاف كامل (Deep standby)',
-  'Empty: Pictures\\MouadDVB. Press S or the camera button on the player bar.': 'فارغ: Pictures\\MouadDVB. اضغط S أو زر الكاميرا في شريط المشغل.',
+  'Empty: Pictures\\YOURINADVB. Press S or the camera button on the player bar.': 'فارغ: Pictures\\YOURINADVB. اضغط S أو زر الكاميرا في شريط المشغل.',
   'Enigma2 receivers work only in the Windows app.': 'أجهزة Enigma2 تعمل في تطبيق Windows فقط.',
   'Leave user name and password empty if the receiver does not ask for a login. They stay on this PC.': 'اترك اسم المستخدم وكلمة المرور فارغين إذا لم يطلب الجهاز تسجيل دخول. تبقى على هذا الحاسوب.',
   'Message on the TV': 'رسالة على التلفاز',
@@ -1624,6 +1630,12 @@ Object.assign(AR, {
   'Live': 'مباشر',
   'Live screen is off.': 'الشاشة المباشرة متوقفة.',
   'What the receiver shows on its TV: its skin, menus and settings. Use the remote to move through them.': 'ما يعرضه الجهاز على التلفاز: السكين والقوائم والإعدادات. استعمل جهاز التحكم للتنقل فيها.',
+  'FFDecsa.dll is not loaded': 'FFDecsa.dll غير محمّل',
+  'copy the 32-bit FFDecsa.dll beside YOURINADVB': 'انسخ FFDecsa.dll نسخة 32-بت بجانب البرنامج',
+  'inner TS packets': 'حزمة TS داخلية',
+  'Standby': 'وضع الاستعداد',
+  'On': 'يعمل',
+  'Now': 'الآن',
 });
 
 /* Arabic text for plugins and the smaller info bar. */
@@ -1635,13 +1647,13 @@ Object.assign(AR, {
   'This plugin has no permission for': 'ليس لهذه الإضافة إذن', 'This works in the Windows app.': 'يعمل هذا في تطبيق Windows.', 'No such channel': 'لا توجد قناة بهذا المعرف',
   'Only http and https addresses are allowed': 'العناوين المسموحة http وhttps فقط', 'Download failed': 'فشل التنزيل', 'The program did not start': 'لم يبدأ البرنامج',
   'The port could not be opened': 'تعذر فتح المنفذ', 'Built-in': 'مدمجة', 'From the plugins folder': 'من مجلد الإضافات', 'Turn on': 'تشغيل',
-  'Activity': 'النشاط', 'Remove': 'إزالة', 'Plugins add features to MouadDVB. Each one asks only for what it needs, and stays off until you turn it on.': 'الإضافات تزيد ميزات MouadDVB. كل إضافة تطلب فقط ما تحتاجه، وتبقى متوقفة حتى تشغّلها.',
+  'Activity': 'النشاط', 'Remove': 'إزالة', 'Plugins add features to YOURINADVB. Each one asks only for what it needs, and stays off until you turn it on.': 'الإضافات تزيد ميزات YOURINADVB. كل إضافة تطلب فقط ما تحتاجه، وتبقى متوقفة حتى تشغّلها.',
   'Install plugin (.zip)': 'تثبيت إضافة (.zip)', 'Open plugins folder': 'فتح مجلد الإضافات', 'Reload plugins': 'إعادة تحميل الإضافات', 'Plugins from a folder load in the Windows app.': 'إضافات المجلد تُحمّل في تطبيق Windows.',
-  'How to write a plugin': 'كيف تكتب إضافة', 'No plugins': 'لا توجد إضافات', 'This plugin asks to': 'هذه الإضافة تطلب', 'It comes with MouadDVB.': 'وهي مدمجة مع MouadDVB.',
+  'How to write a plugin': 'كيف تكتب إضافة', 'No plugins': 'لا توجد إضافات', 'This plugin asks to': 'هذه الإضافة تطلب', 'It comes with YOURINADVB.': 'وهي مدمجة مع YOURINADVB.',
   'Turn it on only if you trust where it came from.': 'شغّلها فقط إن كنت تثق في مصدرها.', 'Turn the plugin on first.': 'شغّل الإضافة أولاً.', 'Plugins reloaded': 'تمت إعادة تحميل الإضافات',
   'Remove this plugin?': 'إزالة هذه الإضافة؟', 'Its folder is deleted. Its settings are kept in case you install it again.': 'يُحذف مجلدها، وتبقى إعداداتها إن ثبّتّها من جديد.',
   'That file is too large for a plugin.': 'هذا الملف كبير جداً لإضافة.', 'Plugin installed': 'تم تثبيت الإضافة', 'Turn it on below.': 'شغّلها من القائمة.', 'The plugin could not be installed': 'تعذر تثبيت الإضافة',
-  'Make a folder in the plugins folder with two files. MouadDVB lists it after Reload plugins.': 'أنشئ مجلداً داخل مجلد الإضافات فيه ملفان. يظهر في MouadDVB بعد إعادة تحميل الإضافات.',
+  'Make a folder in the plugins folder with two files. YOURINADVB lists it after Reload plugins.': 'أنشئ مجلداً داخل مجلد الإضافات فيه ملفان. يظهر في YOURINADVB بعد إعادة تحميل الإضافات.',
   'Permissions': 'الأذونات', 'The full list of functions is in README.md in the plugins folder.': 'القائمة الكاملة للدوال في README.md داخل مجلد الإضافات.',
   'plugin.json needs an id of lower-case letters, digits, dots or dashes': 'يحتاج plugin.json إلى معرف من حروف صغيرة وأرقام ونقاط وشرطات', 'plugin.json needs a name': 'يحتاج plugin.json إلى اسم',
   'Extra guide sources': 'مصادر دليل إضافية', 'Adds programs from one or more XMLTV addresses to the guide, next to the broadcast listings, and refreshes them on a schedule.': 'تضيف برامج من عنوان XMLTV أو أكثر إلى الدليل بجانب برامج البث، وتحدّثها بانتظام.',
@@ -1649,7 +1661,7 @@ Object.assign(AR, {
   'Refresh every': 'التحديث كل', '6 hours': '6 ساعات', '12 hours': '12 ساعة', '24 hours': '24 ساعة', 'Only when I ask': 'عند الطلب فقط', 'Load now': 'تحميل الآن', 'Add at least one address.': 'أضف عنواناً واحداً على الأقل.',
   'Stream to the network': 'البث إلى الشبكة', 'Sends the channel on screen to other devices at home. Open the address in VLC, Kodi or a TV app. The transponder address carries every channel on it.': 'ترسل القناة المعروضة إلى أجهزة أخرى في المنزل. افتح العنوان في VLC أو Kodi أو تطبيق التلفاز. عنوان التردد يحمل كل قنواته.',
   'Port': 'المنفذ', 'Change it if another program uses this port.': 'غيّره إن كان برنامج آخر يستخدم هذا المنفذ.', 'Restart the stream': 'إعادة تشغيل البث', 'Channel on screen': 'القناة المعروضة', 'Whole transponder': 'التردد كاملاً',
-  'Phone remote': 'التحكم من الهاتف', 'Control MouadDVB from a phone on the same network: channel list, up and down, volume, info bar and recording. The phone needs the PIN shown here.': 'تحكّم في MouadDVB من هاتف على الشبكة نفسها: قائمة القنوات، التالي والسابق، الصوت، شريط المعلومات والتسجيل. يحتاج الهاتف إلى الرمز الظاهر هنا.',
+  'Phone remote': 'التحكم من الهاتف', 'Control YOURINADVB from a phone on the same network: channel list, up and down, volume, info bar and recording. The phone needs the PIN shown here.': 'تحكّم في YOURINADVB من هاتف على الشبكة نفسها: قائمة القنوات، التالي والسابق، الصوت، شريط المعلومات والتسجيل. يحتاج الهاتف إلى الرمز الظاهر هنا.',
   'Four to eight digits. A new one is made when empty.': 'من أربعة إلى ثمانية أرقام. يُنشأ رمز جديد إن ترك فارغاً.', 'Restart the remote': 'إعادة تشغيل التحكم', 'New PIN': 'رمز جديد', 'Open on your phone': 'افتح على هاتفك',
   'After recording': 'بعد التسجيل', 'When a recording ends, turns it into MP4 with FFmpeg (no quality loss), or runs a program of your choice on it.': 'عند انتهاء التسجيل، تحوّله إلى MP4 عبر FFmpeg دون فقدان الجودة، أو تشغّل عليه برنامجاً تختاره.',
   'What to do': 'ماذا تفعل', 'Make an MP4 copy with FFmpeg': 'إنشاء نسخة MP4 عبر FFmpeg', 'Run my program': 'تشغيل برنامجي', 'FFmpeg program': 'برنامج FFmpeg',
@@ -1659,7 +1671,7 @@ Object.assign(AR, {
   'Recording processed': 'تمت معالجة التسجيل', 'The program reported an error': 'أبلغ البرنامج عن خطأ',
 });
 
-/* Arabic text for features added by MouadDVB on top of NOVA DVB Studio. */
+/* Arabic text for features added by YOURINADVB on top of NOVA DVB Studio. */
 Object.assign(AR, {
   'New': 'جديد', 'Updated': 'محدّث', 'Removed': 'محذوف', 'Duplicates prevented': 'تكرار ممنوع', 'Kept (favorite or renamed)': 'محفوظ (مفضلة أو اسم يدوي)', 'Last save': 'آخر حفظ',
   'The scan results could not be merged. Your channel list was not changed.': 'تعذر دمج نتائج الفحص. لم تتغير قائمة قنواتك.',
@@ -1672,7 +1684,7 @@ Object.assign(AR, {
   'LibVLC picks this language when the channel has it. Applies from the next channel change.': 'يختار LibVLC هذه اللغة إن كانت في القناة. يُطبَّق من تغيير القناة التالي.',
   'LibVLC picks this subtitle language when the channel has it.': 'يختار LibVLC لغة الترجمة هذه إن كانت في القناة.',
   'Audio delay is set per channel from the player (Audio and subtitles button) and saved with the channel.': 'تأخير الصوت يُضبط لكل قناة من المشغل (زر الصوت والترجمة) ويُحفظ مع القناة.',
-  'Descrambling works through MD-API plugins and FFDecsa.dll (CAM page). MouadDVB itself does not connect to card-sharing servers.': 'فك التشفير يتم عبر إضافات MD-API وملف FFDecsa.dll (صفحة CAM). MouadDVB نفسه لا يتصل بسيرفرات مشاركة الكروت.',
+  'Descrambling works through MD-API plugins and FFDecsa.dll (CAM page). YOURINADVB itself does not connect to card-sharing servers.': 'فك التشفير يتم عبر إضافات MD-API وملف FFDecsa.dll (صفحة CAM). YOURINADVB نفسه لا يتصل بسيرفرات مشاركة الكروت.',
   'The transport stream is saved as received.': 'يُحفظ البث (TS) كما يصل.', 'File format': 'صيغة الملف',
   'Channels, satellites and settings. A copy is made before each schema upgrade.': 'القنوات والأقمار والإعدادات. تُنسخ احتياطياً قبل كل ترقية لبنية القاعدة.',
   'Older log files are deleted.': 'تُحذف ملفات السجل الأقدم.', 'Open folder': 'فتح المجلد',
@@ -1710,7 +1722,7 @@ Object.assign(AR, {
   'Record': 'تسجيل', 'Stop recording': 'إيقاف التسجيل',
   'Scan': 'الفحص',
   'Database copies': 'نسخ قاعدة البيانات', 'Copy now': 'نسخ الآن', 'Loading...': 'جارٍ التحميل...', 'No copies yet.': 'لا توجد نسخ بعد.',
-  'MouadDVB copies its database once a day, before an upgrade and before a restore, and keeps the last ten copies. Restoring puts a copy back into the database; nothing is deleted.': 'ينسخ MouadDVB قاعدة بياناته مرة يومياً وقبل كل ترقية وقبل كل استعادة، ويحتفظ بآخر عشر نسخ. الاستعادة تعيد نسخة إلى القاعدة دون حذف أي شيء.',
+  'YOURINADVB copies its database once a day, before an upgrade and before a restore, and keeps the last ten copies. Restoring puts a copy back into the database; nothing is deleted.': 'ينسخ YOURINADVB قاعدة بياناته مرة يومياً وقبل كل ترقية وقبل كل استعادة، ويحتفظ بآخر عشر نسخ. الاستعادة تعيد نسخة إلى القاعدة دون حذف أي شيء.',
   'The copy could not be restored. Your database was not changed.': 'تعذرت استعادة النسخة. لم تتغير قاعدة بياناتك.', 'Restore this database copy?': 'استعادة نسخة قاعدة البيانات هذه؟',
   'Channels, satellites, settings and the guide go back to how they were in that copy. The current state is copied first, so this can be undone.': 'القنوات والأقمار والإعدادات والدليل تعود كما كانت في تلك النسخة. تُنسخ الحالة الحالية أولاً، لذلك يمكن التراجع.',
   'Restoring...': 'جارٍ الاستعادة...',
@@ -1732,8 +1744,8 @@ Object.assign(AR, {
   'The trial or license has ended. You can keep watching now; a license key will be needed at the next start.': 'انتهت التجربة أو الترخيص. يمكنك متابعة المشاهدة الآن؛ سيُطلب مفتاح ترخيص في التشغيل القادم.',
   'This license key is not valid.': 'مفتاح الترخيص غير صالح.', 'This key is already used on another PC. A device change request was sent to the owner.': 'هذا المفتاح مستعمل على جهاز آخر. أُرسل طلب تغيير الجهاز إلى صاحب البرنامج.',
   'This license key was cancelled.': 'تم إلغاء هذا المفتاح.', 'The license server cannot be reached. Check the internet connection.': 'تعذر الوصول إلى خادم الترخيص. تحقق من الاتصال بالإنترنت.',
-  'The answer did not come from the MouadDVB license server.': 'الرد لم يأتِ من خادم ترخيص MouadDVB.', 'License activated. Thank you!': 'تم تفعيل الترخيص. شكراً لك!', 'The key could not be activated.': 'تعذر تفعيل المفتاح.',
-  'License': 'الترخيص', 'About MouadDVB': 'حول MouadDVB', 'by': 'من تطوير',
+  'The answer did not come from the YOURINADVB license server.': 'الرد لم يأتِ من خادم ترخيص YOURINADVB.', 'License activated. Thank you!': 'تم تفعيل الترخيص. شكراً لك!', 'The key could not be activated.': 'تعذر تفعيل المفتاح.',
+  'License': 'الترخيص', 'About YOURINADVB': 'حول YOURINADVB', 'by': 'من تطوير',
   /* IPTV */
   'IPTV': 'IPTV', 'Xtream Codes': 'Xtream Codes', 'Your own IPTV subscriptions: M3U lists and Xtream Codes. Passwords stay encrypted on this PC.': 'اشتراكات IPTV الخاصة بك: قوائم M3U و Xtream Codes. كلمات المرور تبقى مشفّرة على هذا الجهاز.',
   'Add subscription': 'إضافة اشتراك', 'Edit subscription': 'تعديل الاشتراك', 'Delete subscription': 'حذف الاشتراك', 'Subscription': 'الاشتراك', 'Subscription ended': 'انتهى الاشتراك',
@@ -1775,11 +1787,11 @@ Object.assign(AR, {
   'Load subtitle file (SRT)…': 'تحميل ملف ترجمة (SRT)…', 'The player could not use that subtitle file. Start playing first, then load it.': 'تعذر على المشغّل استخدام ملف الترجمة. شغّل المحتوى أولاً ثم حمّل الملف.',
   'Subtitle text': 'نص الترجمة', 'Subtitle position': 'موضع الترجمة', 'At the bottom': 'في الأسفل', 'A little higher': 'أعلى قليلاً', 'Higher': 'أعلى',
   'Subtitle file encoding': 'ترميز ملف الترجمة', 'Automatic (UTF-8)': 'تلقائي (UTF-8)', 'Arabic (Windows-1256)': 'عربي (Windows-1256)', 'Western (Windows-1252)': 'غربي (Windows-1252)',
-  'For SRT files that show wrong letters. Size, position and encoding apply from the next start of MouadDVB, for text subtitles (SRT and similar); picture subtitles from the broadcast keep their own size.': 'لملفات SRT التي تظهر حروفها خاطئة. الحجم والموضع والترميز تُطبّق من التشغيل التالي لـ MouadDVB، على الترجمة النصية (SRT وما يشبهها)؛ أما الترجمة المصوّرة من البث فتحتفظ بحجمها.',
+  'For SRT files that show wrong letters. Size, position and encoding apply from the next start of YOURINADVB, for text subtitles (SRT and similar); picture subtitles from the broadcast keep their own size.': 'لملفات SRT التي تظهر حروفها خاطئة. الحجم والموضع والترميز تُطبّق من التشغيل التالي لـ YOURINADVB، على الترجمة النصية (SRT وما يشبهها)؛ أما الترجمة المصوّرة من البث فتحتفظ بحجمها.',
   /* Themes */
   'Graphite with an emerald accent. Flat and sharp.': 'رمادي داكن مع لون زمردي. مسطح وحاد.', 'Black like a cinema hall, with gold light.': 'أسود كقاعة سينما مع إضاءة ذهبية.', 'Steel blue and gold, like a receiver menu.': 'أزرق فولاذي وذهبي، مثل قوائم أجهزة الاستقبال.',
   /* Info bar designs */
-  'Design': 'التصميم', 'MouadDVB (glowing frame)': 'MouadDVB (إطار مضيء)', 'Glass (dark, no glow)': 'زجاجي (داكن بدون توهج)', 'Classic receiver (blue and gold)': 'رسيفر كلاسيكي (أزرق وذهبي)',
+  'Design': 'التصميم', 'YOURINADVB (glowing frame)': 'YOURINADVB (إطار مضيء)', 'Glass (dark, no glow)': 'زجاجي (داكن بدون توهج)', 'Classic receiver (blue and gold)': 'رسيفر كلاسيكي (أزرق وذهبي)',
   'Minimal (name and programme only)': 'مبسّط (الاسم والبرنامج فقط)', 'Applies to the info bar over the picture at once.': 'يُطبَّق على شريط المعلومات فوق الصورة مباشرة.',
   /* Info bar 2.0 */
   'Neon (purple glow)': 'نيون (توهج بنفسجي)', 'Glass (see-through)': 'زجاجي (شفاف)', 'Gold (black and gold)': 'ذهبي (أسود وذهبي)', 'Light (white and blue)': 'فاتح (أبيض وأزرق)', 'Slim (one line)': 'نحيف (سطر واحد)',
@@ -1787,7 +1799,7 @@ Object.assign(AR, {
   'CH': 'قناة', 'Bitrate': 'معدل البث', 'Fav': 'المفضلة', 'Subtitle': 'الترجمة', 'Guide': 'الدليل',
   /* Multistream and T2-MI */
   'Multistream and T2-MI': 'Multistream و T2-MI', 'Stream ID (ISI)': 'رقم البث (ISI)', 'PLS mode': 'نوع PLS', 'PLS code': 'رمز PLS', 'T2-MI PID': 'PID لـ T2-MI', 'PLP': 'PLP',
-  'For multistream transponders (several streams on one frequency) enter the stream ID, and the PLS mode and code when the feed uses them. T2-MI: the transponder carries a DVB-T2 feed; MouadDVB rebuilds its channels from the T2-MI PID and PLP. Leave everything empty for an ordinary transponder.': 'للترددات متعددة البث (عدة بثوث على تردد واحد) أدخل رقم البث، ونوع PLS ورمزه إذا كان البث يستعملهما. T2-MI: التردد يحمل بث DVB-T2؛ يعيد MouadDVB بناء قنواته من PID الخاص بـ T2-MI ومن PLP. اترك الحقول فارغة للتردد العادي.',
+  'For multistream transponders (several streams on one frequency) enter the stream ID, and the PLS mode and code when the feed uses them. T2-MI: the transponder carries a DVB-T2 feed; YOURINADVB rebuilds its channels from the T2-MI PID and PLP. Leave everything empty for an ordinary transponder.': 'للترددات متعددة البث (عدة بثوث على تردد واحد) أدخل رقم البث، ونوع PLS ورمزه إذا كان البث يستعملهما. T2-MI: التردد يحمل بث DVB-T2؛ يعيد YOURINADVB بناء قنواته من PID الخاص بـ T2-MI ومن PLP. اترك الحقول فارغة للتردد العادي.',
   'Stream ID is a number from 0 to 255, or empty.': 'رقم البث من 0 إلى 255، أو فارغ.', 'PLS code is a number from 0 to 262143, or empty.': 'رمز PLS من 0 إلى 262143، أو فارغ.',
   'PLP is a number from 0 to 255, or empty for the first one found.': 'PLP من 0 إلى 255، أو فارغ لأول PLP يُعثر عليه.', 'T2-MI PID is a number from 32 to 8190 (usually 4096).': 'PID لـ T2-MI من 32 إلى 8190 (عادة 4096).',
   'found': 'الموجود', 'no T2-MI packets on this PID': 'لا توجد حزم T2-MI على هذا PID', 'the driver has no stream ID setting': 'التعريف لا يوفر إعداد رقم البث', 'the driver refused the stream ID': 'التعريف رفض رقم البث',
@@ -1798,7 +1810,7 @@ Object.assign(AR, {
   'Stream analysis': 'تحليل البث', 'Locked': 'قفل', 'T2-MI found': 'تم العثور على T2-MI', 'No T2-MI found in this stream': 'لا يوجد T2-MI في هذا البث', 'confirmed on PID': 'مؤكد على PID', 'Inner stream (PLP': 'البث الداخلي (PLP', 'Scan the inner stream': 'فحص البث الداخلي', 'FEC': 'FEC',
   /* Phase 2.1 – Tuner source selection */
   'Tuner source': 'مصدر الموالِف',
-  'Choose where MouadDVB reads the transport stream from. The local DVB card stays the default and keeps working as before.': 'اختر من أين يقرأ MouadDVB تدفق النقل. تبقى بطاقة DVB المحلية هي الافتراضية وتعمل كما كانت.',
+  'Choose where YOURINADVB reads the transport stream from. The local DVB card stays the default and keeps working as before.': 'اختر من أين يقرأ YOURINADVB تدفق النقل. تبقى بطاقة DVB المحلية هي الافتراضية وتعمل كما كانت.',
   'BDA – Local DVB card': 'BDA – بطاقة DVB المحلية', 'The DVB card in this computer. Default and always available.': 'بطاقة DVB في هذا الجهاز. افتراضية ومتاحة دائماً.',
   'Network-TS': 'تدفق عبر الشبكة (Network-TS)', 'A transport stream over the network (UDP, multicast, RTP or HTTP).': 'تدفق نقل عبر الشبكة (UDP أو بث متعدد أو RTP أو HTTP).',
   'SAT>IP': 'SAT>IP', 'A SAT>IP server on your network.': 'خادم SAT>IP على شبكتك.',
@@ -1845,7 +1857,7 @@ Object.assign(AR, {
   'Update available': 'يتوفّر تحديث', 'Downloading…': 'جارٍ التنزيل…', 'Installing…': 'جارٍ التثبيت…', 'Check failed': 'فشل التحقق',
   'Automatic updates are not set up in this build.': 'التحديث التلقائي غير مُعدّ في هذه النسخة.',
   'New version': 'نسخة جديدة', 'Download and install': 'تنزيل وتثبيت', 'Release page': 'صفحة الإصدار', 'This update is required.': 'هذا التحديث إلزامي.',
-  'The installer is starting. MouadDVB will close and reopen on the new version.': 'يبدأ المثبّت الآن. سيُغلق MouadDVB ويُعاد فتحه على النسخة الجديدة.',
+  'The installer is starting. YOURINADVB will close and reopen on the new version.': 'يبدأ المثبّت الآن. سيُغلق YOURINADVB ويُعاد فتحه على النسخة الجديدة.',
   'Could not check for updates.': 'تعذّر التحقق من التحديثات.', 'Check for updates': 'التحقق من التحديثات', 'Checking for updates…': 'جارٍ التحقق من التحديثات…',
   'BISS keys will be removed from this computer. This cannot be undone.': 'مفاتيح BISS ستُحذف من هذا الجهاز. لا يمكن التراجع.',
   'All BISS keys were deleted.': 'تم حذف كل مفاتيح BISS.',
@@ -2083,7 +2095,7 @@ let playOpts = () => ({});
 /* BISS keys: format checks, JSON import/export and matching a key to the channel being played.
    No DOM and no global state here, so tests run it directly in Node (tests/ui/biss.test.cjs).
 
-   What a key record holds (MouadDVB JSON, older files stay readable):
+   What a key record holds (YOURINADVB JSON, older files stay readable):
      id, label, key, status, target          stored as before; target = a channel id or transponder id of this list
      satpos, frequency, polarity, pid, sid,  identity fields a key file may carry; kept exactly as they came
      onid, tsid
@@ -2118,7 +2130,7 @@ function bissCheck(raw) {
   const k = bissHex(raw);
   if (!k) return { ok: false, code: 'empty', msg: 'Enter a key.' };
   if (!/^[0-9A-F]+$/.test(k)) return { ok: false, code: 'chars', msg: 'Use only 0-9 and A-F.' };
-  if (k.length === 32) return { ok: false, unsupported: true, code: 'biss2', msg: 'This is a 32-digit BISS2 (AES-128) key. MouadDVB descrambles DVB-CSA only (FFDecsa.dll), so it cannot use this key.' };
+  if (k.length === 32) return { ok: false, unsupported: true, code: 'biss2', msg: 'This is a 32-digit BISS2 (AES-128) key. YOURINADVB descrambles DVB-CSA only (FFDecsa.dll), so it cannot use this key.' };
   if (k.length !== 12 && k.length !== 16) return { ok: false, code: 'length', msg: 'A BISS key has 12 or 16 hex digits.' };
   const b = k.match(/../g).map(x => parseInt(x, 16));
   const sum = a => (a[0] + a[1] + a[2]) & 255, hx = n => n.toString(16).toUpperCase().padStart(2, '0');
@@ -2133,7 +2145,7 @@ const bissEnabled = b => !/^(disabled|off|inactive|false|0)$/i.test(String(b?.st
 /* ---------- reading identity fields written in different ways ---------- */
 const bissNum = v => (v === '' || v == null || Number.isNaN(Number(v)) ? null : Number(v));
 const wrapTenths = t => (t > 1800 ? t - 3600 : t < -1800 ? t + 3600 : t);
-/* MouadDVB's own position: tenths of a degree, east positive. */
+/* YOURINADVB's own position: tenths of a degree, east positive. */
 const satTenths = sat => (sat ? Math.round((Number(sat.pos) || 0) * 10) * (sat.dir === 'W' ? -1 : 1) : null);
 
 /* Every position a satpos value could mean. "19.2E" and "30.0W" are exact. A bare number is not: "3300" can be
@@ -2182,7 +2194,7 @@ function idReadings(v) {
 }
 const firstOf = (o, names) => { for (const n of names) if (o[n] != null && o[n] !== '') return o[n]; return null; };
 
-/* Identity written in the key record by a file (not by MouadDVB's own link). */
+/* Identity written in the key record by a file (not by YOURINADVB's own link). */
 function fileIdentity(b) {
   return {
     sat: satposReadings(firstOf(b, ['satpos', 'orbital', 'position'])),
@@ -2472,7 +2484,7 @@ const bissSame = (a, b) => bissCheck(a.key).key === bissCheck(b.key).key && biss
 const bissClash = (a, b) => bissBinding(a) !== 'none' && bissBinding(a) === bissBinding(b) && bissCheck(a.key).key !== bissCheck(b.key).key;
 
 /**
- * Reads a key file. Accepts { biss: [...] } (MouadDVB export), { keys: [...] } or a plain array.
+ * Reads a key file. Accepts { biss: [...] } (YOURINADVB export), { keys: [...] } or a plain array.
  * Records are kept whole (every field), the key is normalized to 16 upper-case digits.
  * Returns { added: [records], duplicates, clashes: [labels], invalid: [{ label, reason }], unsupported: [labels] }.
  * Throws Error('shape') when the file holds no key list at all.
@@ -2547,7 +2559,7 @@ function bissExport(keys) {
     for (const [f, v] of Object.entries(b)) if (!(f in o)) o[f] = v;
     return o;
   });
-  return { app: 'MouadDVB', kind: 'biss', version: 2, biss };
+  return { app: 'YOURINADVB', kind: 'biss', version: 2, biss };
 }
 
 if (typeof module !== 'undefined') module.exports = { bissCheck, bissEnabled, satposReadings, freqMHz, polOf, idReadings, fileIdentity, satTenths, bissLinkFor, bissScore, bissFor, bissForT2mi, decapPidForTp, t2miLabelIdentity, t2miKeyIdentity, t2miKeysForTp, caSystemName, caSystemsLabel, bissResolve, bissResolveAll, bissBinding, bissSame, bissClash, bissImport, bissImportKeyFile, bissExport, knownIds, tpOfChannel };
@@ -2589,7 +2601,7 @@ const Video = (() => {
       l.addColorStop(0, '#2333b8'); l.addColorStop(.5, '#3e6be8'); l.addColorStop(1, '#5a2fd0');
       g.fillStyle = l; g.fillRect(0, y, W, h);
       g.fillStyle = 'rgba(255,255,255,.92)'; g.font = `600 ${size}px Outfit, Inter, sans-serif`; g.textBaseline = 'middle';
-      for (let x = 12; x < W; x += size * 15) g.fillText('MouadDVB DEMO FEED', x, y + h / 2 + 1);
+      for (let x = 12; x < W; x += size * 15) g.fillText('YOURINADVB DEMO FEED', x, y + h / 2 + 1);
     };
     led(134, 16, 11); led(298, 22, 15);
     /* roof line and floodlights */
@@ -2781,7 +2793,7 @@ const SCREENS = {};  /* filled by screens/*.js: name -> render() returning HTML 
 const VIEWS = ['live', 'satellites', 'scan', 'channels', 'epg', 'recordings', 'cam', 'biss', 'picons', 'skins', 'preferences', 'backup'];
 let preview = null;  /* skin being previewed before it is applied */
 
-/* MouadDVB icon (design/brand/mouaddvb-icon.svg; the Windows icon is made from the same drawing) */
+/* YOURINADVB icon (design/brand/mouaddvb-icon.svg; the Windows icon is made from the same drawing) */
 const LOGO = `<svg class="brand-mark" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="mbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#24166f"/><stop offset=".5" stop-color="#4a2bd0"/><stop offset="1" stop-color="#1287e6"/></linearGradient><radialGradient id="mgl" cx=".28" cy=".2" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="mdish" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d3ff"/></linearGradient></defs><rect x="8" y="8" width="240" height="240" rx="58" fill="url(#mbg)"/><rect x="8" y="8" width="240" height="240" rx="58" fill="url(#mgl)"/><rect x="9.5" y="9.5" width="237" height="237" rx="56.5" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3"/><ellipse cx="132" cy="122" rx="100" ry="40" transform="rotate(-30 132 122)" fill="none" stroke="#ffc531" stroke-width="8" stroke-linecap="round" stroke-dasharray="470 60" stroke-dashoffset="-40"/><g transform="translate(190 62) rotate(-30)"><rect x="-30" y="-6" width="18" height="12" rx="2" fill="#8fe6ff"/><rect x="12" y="-6" width="18" height="12" rx="2" fill="#8fe6ff"/><rect x="-10" y="-10" width="20" height="20" rx="4" fill="#ffffff"/></g><path d="M150 118 q14 -14 28 -28" fill="none" stroke="#8fe6ff" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 14"/><path d="M52 112 A70 70 0 0 0 144 204 Z" fill="url(#mdish)"/><path d="M98 158 L146 118" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/><circle cx="148" cy="116" r="11" fill="#ffc531"/><path d="M86 196 L74 226 M56 228 H104" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/></svg>`;
 const DISH = `<svg class="dish" viewBox="0 0 220 190" aria-hidden="true"><defs>
   <radialGradient id="dA" cx=".62" cy=".42" r=".72"><stop offset="0" stop-color="#e9ecff"/><stop offset=".42" stop-color="#9aa5e4"/><stop offset=".8" stop-color="#5a44c8"/><stop offset="1" stop-color="#2a2170"/></radialGradient>
@@ -2811,7 +2823,7 @@ function renderChrome() {
   document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
   $('#app').className = `app ${S.layout.sidebar ? '' : 'no-side'} ${theater ? 'theater' : ''}`;
   $('#top').innerHTML = `${TOPART}
-    <button class="brand" data-act="go" data-v="live" aria-label="MouadDVB">${LOGO}<span class="brand-word"><b>Mouad</b><span>DVB</span><small>${t('Professional Satellite TV Solution')}</small></span></button>
+    <button class="brand" data-act="go" data-v="live" aria-label="YOURINADVB">${LOGO}<span class="brand-word"><b>YOURINA<i>DVB</i></b><small>${t('Professional Satellite TV Solution')}</small></span></button>
     <nav class="nav" aria-label="${t('Main sections')}">${NAV.map(([v, i, l]) => `<button data-act="go" data-v="${v}" ${S.view === v ? 'aria-current="page"' : ''} aria-label="${t(l)}" data-tip="${t(l)}">${ic(i)}<span>${t(l)}</span></button>`).join('')}</nav>
     <div class="top-end"><div class="winbar">
       <button data-act="about" aria-label="${t('About')}" data-tip="${t('About')}">${ic('info')}</button>
@@ -2820,7 +2832,7 @@ function renderChrome() {
       <button class="x" data-act="win-close" aria-label="${t('Close')}" data-tip="${t('Close')}">${ic('x')}</button>
     </div><div class="clock ltr" id="clock"></div><div class="date" id="date"></div></div>`;
   $('#side').innerHTML = `<nav class="side-nav" aria-label="${t('Sections')}">${SIDE.map(([v, i, l]) => `<button data-act="go" data-v="${v}" ${S.view === v ? 'aria-current="page"' : ''} data-tip="${t(l)}">${ic(i)}<span>${t(l)}</span>${ic('chev', 'chev')}</button>`).join('')}</nav>
-    <div class="side-foot">${DISH}<b>MouadDVB</b><small>v1.3.0 &nbsp;•&nbsp; ${t('Professional Edition')}</small></div>`;
+    <div class="side-foot">${DISH}<b>YOURINADVB</b><small>v1.3.0 &nbsp;•&nbsp; ${t('Professional Edition')}</small></div>`;
   renderStatus();
   tickClock();
   requestAnimationFrame(fitNav);
@@ -2835,7 +2847,7 @@ function fitNav() {
   const n = document.querySelector('#top .nav'); if (!n) return;
   n.classList.remove('compact', 'tight');
   if (n.scrollWidth > n.clientWidth + 2) n.classList.add('compact');
-  if (n.scrollWidth > n.clientWidth + 2) n.classList.add('tight');
+  if (n.scrollWidth > n.clientWidth + 2) n.classList.add('tight');      /* two rows, names kept */
   n.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
 }
 addEventListener('resize', () => { clearTimeout(fitNav.t); fitNav.t = setTimeout(fitNav, 60); });
@@ -2961,13 +2973,13 @@ function renderPlayer() {
     <div class="osd-tr">${recording ? `<span class="tag rec"><i></i>REC</span>` : ''}<span class="tag demo">${t('DEMO')}</span>${showLive ? `<span class="tag live">${t('LIVE')}</span>` : ''}</div>` : '';
   let over = '';
   if (!hasDevice()) over = `<div class="overlay solid"><div>${ic('unplug').replace('class="i ', 'style="font-size:40px;color:#7868F0" class="i ')}<h3>${t('No satellite tuner found')}</h3>
-    <p>${t('Connect a DVB-S/S2 card with a BDA driver, then detect it again. MouadDVB shows only what the driver reports.')}</p>
+    <p>${t('Connect a DVB-S/S2 card with a BDA driver, then detect it again. YOURINADVB shows only what the driver reports.')}</p>
     <div class="row"><button class="btn primary" data-act="detect">${ic('refresh')}${t('Detect again')}</button><button class="btn" data-act="open-settings" data-v="devices">${t('Device settings')}</button></div></div></div>`;
   else if (m === 'ready' || !ch) over = `<div class="overlay solid"><div>${ic('dish').replace('class="i ', 'style="font-size:40px;color:#7868F0" class="i ')}<h3>${t('Tuner ready')}</h3>
     <p>${t(ch ? 'Pick a channel from the list.' : 'Set your LNB and DiSEqC, then scan a satellite to fill your channel list.')}</p>
     <div class="row"><button class="btn primary" data-act="go" data-v="scan">${t('Open Transponder Scan')}</button></div></div></div>`;
   else if (m === 'lost') over = `<div class="overlay solid"><div><div class="radar"></div><h3>${t('Signal lost')}</h3>
-    <p>${t('The tuner lost lock on this transponder. MouadDVB keeps retrying and resumes the picture when the signal returns.')}</p>
+    <p>${t('The tuner lost lock on this transponder. YOURINADVB keeps retrying and resumes the picture when the signal returns.')}</p>
     ${NATIVE ? '' : `<div class="row"><button class="btn" data-act="set-mode" data-v="live">${t('Simulate signal back')}</button></div>`}</div></div>`;
   else if (tuning) over = `<div class="overlay"><div><div class="radar"></div><h3>${t('Tuning')}</h3><p class="ltr">${esc(tuneLine(ch))}</p></div></div>`;
   else if (!p.playing) over = `<div class="overlay"><div><button class="icon-btn" style="width:66px;height:66px;font-size:32px;border-radius:50%;background:var(--grad);color:#fff" data-act="toggle-play" aria-label="${t('Play')}">${ic('play')}</button><h3>${t('Paused')}</h3></div></div>`;
@@ -2979,7 +2991,7 @@ function renderPlayer() {
     <button class="icon-btn" data-act="ch-step" data-v="1" ${off ? 'disabled' : ''} aria-label="${t('Next channel')}" data-tip="${t('Next channel')}">${ic('next', 'fill')}</button>
     <button class="icon-btn" data-act="toggle-mute" aria-label="${p.muted ? t('Unmute') : t('Mute')}" data-tip="${p.muted ? t('Unmute') : t('Mute')}">${ic(p.muted ? 'mute' : 'vol')}</button>
     <span class="vol"><input id="vol" type="range" min="0" max="100" value="${p.vol}" data-chg="vol" aria-label="${t('Volume')}" style="--val:${p.vol}%"></span><span class="sp"></span>
-    ${ch ? `<button class="chip-btn solid ltr" data-act="info-pop" data-tip="${t('Stream information')}">${ch.q === 'R' ? 'AUD' : esc(ch.q)}</button>` : ''}
+    ${ch ? `<button class="chip-btn solid ltr" data-act="info-pop" data-tip="${t('Stream information')}">${ic('info')}</button>` : ''}
     <button class="icon-btn" data-act="tracks" data-tip="${t('Audio and subtitles')}" aria-label="${t('Audio and subtitles')}">${ic('cc')}</button>
     <button class="icon-btn" data-act="toggle-rec" ${off ? 'disabled' : ''} aria-pressed="${!!recording}" data-tip="${t(recording ? 'Stop recording' : 'Record')}" aria-label="${t(recording ? 'Stop recording' : 'Record')}" style="${recording ? 'color:var(--bad, #ff5a6a)' : ''}">${ic('dot', 'fill')}</button>
     <button class="icon-btn ipa-ctl ${typeof RA !== 'undefined' && RA.id ? 'on' : ''}" data-act="ipa-pick" data-tip="${t('IP Audio')}" aria-label="${t('IP Audio')}">${ic('radio')}</button>
@@ -3052,7 +3064,7 @@ function renderList(keepSearch) {
   $('#ch-list').innerHTML = !hasDevice() || !S.channels.length
     ? `<li class="empty">${ic('list')}<b>${t('No channels yet')}</b><span>${t('Run a scan after a tuner is connected. Your list will appear here.')}</span><button class="btn sm" data-act="go" data-v="scan">${t('Open Transponder Scan')}</button></li>`
     : list.length ? list.map((c, i) => `${f.sort === 'sat' && !f.sat && list[i - 1]?.sat !== c.sat ? `<li class="ch-group">${esc(satLabel(satById(c.sat)))}</li>` : ''}<li class="ch ${c.id === cur ? 'on' : ''}" data-act="play-ch" data-v="${c.id}" tabindex="0" role="button" aria-current="${c.id === cur}" aria-label="${esc(c.name)}">
-        ${picon(c)}${c.fta === false ? `<span class="enc" data-tip="${t('Scrambled')}" aria-label="${t('Scrambled')}">${ic('lock')}</span>` : ''}<span class="nm">${esc(c.name)}</span>${c.locked ? ic('lock') : ''}<span class="badge ltr">${c.q === 'R' ? 'FM' : esc(c.q)}</span>
+        ${picon(c)}${c.fta === false ? `<span class="enc" data-tip="${t('Scrambled')}" aria-label="${t('Scrambled')}">${ic('lock')}</span>` : ''}<span class="nm">${esc(c.name)}</span>${c.locked ? ic('lock') : ''}
         <button class="icon-btn star ${c.fav.length ? 'on' : ''}" data-act="toggle-fav" data-v="${c.id}" aria-pressed="${!!c.fav.length}" aria-label="${t('Favorite')}: ${esc(c.name)}">${ic('star')}</button></li>`).join('')
       : `<li class="empty">${ic('search')}<b>${t('No channels match')}</b><button class="btn sm" data-act="clear-filter">${t('Clear filters')}</button></li>`;
 }
@@ -3284,14 +3296,14 @@ A['lay-move'] = el => { const [k, d] = el.dataset.v.split('|'), o = S.layout.ord
 A['lay-reset'] = () => { S.layout = seedState().layout; layRefresh(); };
 
 /* Window buttons. In the desktop build these map to the real window. */
-A.about = () => openModal({ title: 'MouadDVB', width: 480, body: `<p class="sub">${t('Design preview 1.0. Real tuner support, decoding and the Windows installer come in later stages.')}</p>
+A.about = () => openModal({ title: 'YOURINADVB', width: 480, body: `<p class="sub">${t('Design preview 1.0. Real tuner support, decoding and the Windows installer come in later stages.')}</p>
   <dl class="kv dl-plain"><dt>${t('Stage')}</dt><dd>${t('Interface design')}</dd><dt>${t('Hardware access')}</dt><dd>${t('None in this preview')}</dd><dt>${t('Icons')}</dt><dd>Lucide (ISC)</dd></dl>`, foot: `<button class="btn primary" data-act="modal-close">${t('Close')}</button>` });
-A['win-min'] = () => { const m = document.createElement('div'); m.className = 'minimized'; m.id = 'minimized'; m.innerHTML = `<div>${LOGO}<b>MouadDVB</b><span class="sub">${t('Minimized')}</span><button class="btn primary" data-act="win-restore">${t('Restore')}</button></div>`; document.body.append(m); };
+A['win-min'] = () => { const m = document.createElement('div'); m.className = 'minimized'; m.id = 'minimized'; m.innerHTML = `<div>${LOGO}<b>YOURINADVB</b><span class="sub">${t('Minimized')}</span><button class="btn primary" data-act="win-restore">${t('Restore')}</button></div>`; document.body.append(m); };
 A['win-restore'] = () => $('#minimized')?.remove();
 A['win-max'] = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch (e) { toast(t('This preview frame cannot change window size.'), 'warn'); } };
 A['win-close'] = () => {
-  const close = () => { const m = document.createElement('div'); m.className = 'minimized'; m.id = 'minimized'; m.innerHTML = `<div>${LOGO}<b>${t('MouadDVB closed')}</b><span class="sub">${t('Your settings were saved.')}</span><button class="btn primary" data-act="win-restore">${t('Open again')}</button></div>`; document.body.append(m); };
-  if (S.settings.confirmExit) confirmBox({ title: t('Close MouadDVB?'), msg: recording ? t('A recording is running. Closing stops it.') : t('Playback stops and the tuner is released.'), yes: t('Close'), onYes: close }); else close();
+  const close = () => { const m = document.createElement('div'); m.className = 'minimized'; m.id = 'minimized'; m.innerHTML = `<div>${LOGO}<b>${t('YOURINADVB closed')}</b><span class="sub">${t('Your settings were saved.')}</span><button class="btn primary" data-act="win-restore">${t('Open again')}</button></div>`; document.body.append(m); };
+  if (S.settings.confirmExit) confirmBox({ title: t('Close YOURINADVB?'), msg: recording ? t('A recording is running. Closing stops it.') : t('Playback stops and the tuner is released.'), yes: t('Close'), onYes: close }); else close();
 };
 
 /* Global events */
@@ -3493,7 +3505,7 @@ function tpModal(tp) {
       <div class="grid2">${field('Stream ID (ISI)', 'isi', isSet(tp?.isi) ? tp.isi : '', 'inputmode="numeric" placeholder="—"')}${selectF('PLS mode', 'pls', ['Root', 'Gold', 'Combo'], tp?.pls || 'Root')}
       ${field('PLS code', 'plsCode', isSet(tp?.plsCode) && tp.plsCode !== 0 ? tp.plsCode : '', 'inputmode="numeric" placeholder="0"')}${selectF('T2-MI', 't2mi', [['', 'Off'], ['1', 'On']], tp?.t2mi ? '1' : '')}
       ${field('T2-MI PID', 't2miPid', tp?.t2miPid || 4096, 'inputmode="numeric"')}${field('PLP', 'plp', isSet(tp?.plp) ? tp.plp : '', 'inputmode="numeric" placeholder="auto"')}</div>
-      <p class="hint">${t('For multistream transponders (several streams on one frequency) enter the stream ID, and the PLS mode and code when the feed uses them. T2-MI: the transponder carries a DVB-T2 feed; MouadDVB rebuilds its channels from the T2-MI PID and PLP. Leave everything empty for an ordinary transponder.')}</p>`,
+      <p class="hint">${t('For multistream transponders (several streams on one frequency) enter the stream ID, and the PLS mode and code when the feed uses them. T2-MI: the transponder carries a DVB-T2 feed; YOURINADVB rebuilds its channels from the T2-MI PID and PLP. Leave everything empty for an ordinary transponder.')}</p>`,
     foot: `<button class="btn" data-act="modal-close">${t('Cancel')}</button><button class="btn primary" data-act="${id}">${t('Save')}</button>` });
 }
 A['tp-add'] = () => tpModal();
@@ -3522,7 +3534,7 @@ A['tp-del'] = el => {
     save(); refresh(); toast(`${t('Transponder deleted')}: ${gone.length} ${t('channels removed')}`, 'good');
   } });
 };
-/* Satellites from a MouadDVB JSON file: one record per orbital position (within 0.25°), transponders merged
+/* Satellites from a YOURINADVB JSON file: one record per orbital position (within 0.25°), transponders merged
    within 3 MHz on the same polarization. Returns old id -> new id, so imported channels can follow. */
 function importSats(list) {
   const r = { added: 0, merged: 0, tps: 0, ids: new Map() };
@@ -3545,7 +3557,7 @@ function importSats(list) {
   }
   return r;
 }
-A['sat-export'] = () => saveFile('mouaddvb-satellites.json', JSON.stringify({ app: 'MouadDVB', kind: 'satellites', sats: S.sats }, null, 2));
+A['sat-export'] = () => saveFile('yourinadvb-satellites.json', JSON.stringify({ app: 'YOURINADVB', kind: 'satellites', sats: S.sats }, null, 2));
 A['sat-import'] = async () => {
   const files = await pickFiles('.json,.xml,.ini,application/json,text/xml', true);
   if (!files.length) return;
@@ -3571,7 +3583,7 @@ A['sat-import'] = async () => {
     if (!Array.isArray(d.sats)) throw new Error('shape');
     const r = importSats(d.sats);
     save(); refresh(); toast(`${t('New')}: ${r.added} · ${t('Updated')}: ${r.merged} · ${r.tps} ${t('transponders')}`, 'good');
-  } catch (e) { toast(t('That file is not a MouadDVB satellite list.'), 'bad'); }
+  } catch (e) { toast(t('That file is not a YOURINADVB satellite list.'), 'bad'); }
 };
 
 /* ---------- Transponder Scan ---------- */
@@ -3623,7 +3635,7 @@ SCREENS.scan = () => {
           ${scan.mt2 === '1' ? `${field('BISS key of the T2-MI PID (if it is scrambled)', 'mt2key', scan.mt2key ?? '', 'class="mono" dir="ltr" autocomplete="off" spellcheck="false" placeholder="1122 3366 4455 66FF" data-chg="scan-opt" data-k="mt2key"')}<p class="hint">${t('The PID is descrambled before T2-MI. The key is saved in BISS Manager with the transponder when you save the channels.')}</p>` : ''}` : ''}
         ${scan.mode === 'manual' && NATIVE ? `<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="scan-abertis">${t('Abertis 30°W preset')}</button><button class="btn sm" data-act="scan-analyze" ${hasDevice() && scan.an?.status !== 'running' ? '' : 'disabled'}>${ic('search')}${t('Analyze stream')}</button></div>` : ''}
         ${scan.mode === 'blind' ? `${NATIVE ? `<div class="grid2">${field('From (MHz)', 'bstart', scan.bstart ?? blindRange()[0], 'inputmode="numeric" data-chg="scan-opt" data-k="bstart"')}${field('To (MHz)', 'bstop', scan.bstop ?? blindRange()[1], 'inputmode="numeric" data-chg="scan-opt" data-k="bstop"')}</div>
-          ${selectF('Polarization', 'bpol', [['HV', 'Horizontal and vertical'], ['H', 'Horizontal'], ['V', 'Vertical']], scan.bpol || 'HV', 'data-chg="scan-opt" data-k="bpol"')}` : ''}<p class="hint">${t('Blind scan depends on the tuner chip and driver. MouadDVB enables it only when the card reports support.')}${NATIVE ? ' ' + t('The card finds the transponders first (BLScan2), then their channels are scanned.') : ''}</p>` : ''}
+          ${selectF('Polarization', 'bpol', [['HV', 'Horizontal and vertical'], ['H', 'Horizontal'], ['V', 'Vertical']], scan.bpol || 'HV', 'data-chg="scan-opt" data-k="bpol"')}` : ''}<p class="hint">${t('Blind scan depends on the tuner chip and driver. YOURINADVB enables it only when the card reports support.')}${NATIVE ? ' ' + t('The card finds the transponders first (BLScan2), then their channels are scanned.') : ''}</p>` : ''}
         <div class="lbl">${t('Include')}</div>
         <label class="check"><input id="scan-tv" type="checkbox" data-chg="scan-opt" data-k="tv" ${scan.tv ? 'checked' : ''}>${t('TV channels')}</label>
         <label class="check"><input id="scan-radio" type="checkbox" data-chg="scan-opt" data-k="radio" ${scan.radio ? 'checked' : ''}>${t('Radio channels')}</label>
@@ -3836,7 +3848,7 @@ A['cm-dedupe'] = () => {
 };
 A['cm-export'] = () => {
   const used = new Set(S.channels.map(c => c.sat));
-  saveFile('mouaddvb-channels.json', JSON.stringify({ app: 'MouadDVB', kind: 'channels', version: 2, channels: S.channels, groups: S.groups, sats: S.sats.filter(s => used.has(s.id)) }, null, 2));
+  saveFile('yourinadvb-channels.json', JSON.stringify({ app: 'YOURINADVB', kind: 'channels', version: 2, channels: S.channels, groups: S.groups, sats: S.sats.filter(s => used.has(s.id)) }, null, 2));
 };
 /* A channel record from a file: only known fields, numbers checked. Returns null when it cannot be used. */
 function cleanChannel(c, satIds) {
@@ -3850,7 +3862,7 @@ A['cm-import'] = async () => {
   const [f] = await pickFiles('.json,application/json'); if (!f) return;
   let d;
   try { d = JSON.parse(await readText(f)); if (!Array.isArray(d.channels)) throw new Error('shape'); }
-  catch (e) { toast(t('That file is not a MouadDVB channel list.'), 'bad'); return; }
+  catch (e) { toast(t('That file is not a YOURINADVB channel list.'), 'bad'); return; }
   const satIds = Array.isArray(d.sats) ? importSats(d.sats).ids : new Map();
   const list = d.channels.map(c => cleanChannel(c, satIds)).filter(Boolean), skipped = d.channels.length - list.length;
   if (!list.length) { toast(t('No channel in that file can be used: their satellites are missing.'), 'bad'); return; }
@@ -3952,7 +3964,7 @@ SCREENS.recordings = () => {
       <div class="stat"><small>${t('Free space')}</small><b class="ltr" style="text-align:start">${diskFree()} GB</b>${NATIVE ? '' : `<span class="bar"><i style="width:${(1 - DISK.free / DISK.total) * 100}%;background:var(--grad)"></i></span>`}</div>
       <div class="stat"><small>${t('Used by recordings')}</small><b class="ltr" style="text-align:start">${used.toFixed(1)} GB</b></div>
       <div class="stat"><small>${t('Recorded programs')}</small><b>${S.recordings.length}</b></div><div class="stat"><small>${t('Scheduled')}</small><b>${S.timers.length}</b></div></div>
-      <div class="row hint">${ic('folder')}<span class="ltr">${esc(S.settings.recFolder)}</span><span class="sp"></span><span>${t(NATIVE ? 'Scheduled recordings start by themselves while MouadDVB is open.' : 'Sample figures in this preview')}</span></div></section>
+      <div class="row hint">${ic('folder')}<span class="ltr">${esc(S.settings.recFolder)}</span><span class="sp"></span><span>${t(NATIVE ? 'Scheduled recordings start by themselves while YOURINADVB is open.' : 'Sample figures in this preview')}</span></div></section>
     <div class="panes" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
       <section class="card pane"><div class="card-head">${ic('film')}<h2>${t('Recorded')}</h2></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('Program')}</th><th>${t('Channel')}</th><th>${t('Date')}</th><th>${t('Length')}</th><th>${t('Size')}</th><th></th></tr></thead><tbody>
         ${S.recordings.map(r => `<tr><td>${esc(r.title)}</td><td>${esc(chById(r.ch)?.name || '—')}</td><td>${fmtDayShort(r.at)}</td><td>${r.mins} ${t('min')}</td><td class="ltr">${r.gb} GB</td><td><div class="acts"><button class="icon-btn" data-act="rec-play" data-v="${r.id}" aria-label="${t('Play')}" data-tip="${t('Play')}">${ic('play')}</button><button class="icon-btn" data-act="rec-del" data-v="${r.id}" aria-label="${t('Delete')}" data-tip="${t('Delete')}">${ic('trash')}</button></div></td></tr>`).join('')}</tbody></table>
@@ -3999,7 +4011,7 @@ Object.assign(AR, {
   'Server profiles are stored only. A plugin connects to a server with its own configuration file.': 'ملفات السيرفرات محفوظة فقط. الإضافة تتصل بالسيرفر عبر ملف إعداداتها الخاص.',
   'MD-API plugins': 'إضافات MD-API', 'Plugins run in the Windows app.': 'الإضافات تعمل في تطبيق Windows فقط.', 'Waiting for the engine...': 'في انتظار المحرك...',
   'Loading plugins...': 'جارٍ تحميل الإضافات...', 'No plugin found.': 'لا توجد إضافات.', 'Open plugins folder': 'فتح مجلد الإضافات', 'Open Csa folder': 'فتح مجلد Csa',
-  'Put 32-bit MD-API plugins (with their ini and key files, each in its own sub-folder if you like) in the plugins folder, and FFDecsa.dll in the Csa folder, then restart MouadDVB.': 'ضع إضافات MD-API بنسخة 32-bit مع ملفات ini والمفاتيح الخاصة بها (يمكن وضع كل إضافة في مجلد فرعي) في مجلد الإضافات، وضع FFDecsa.dll في مجلد Csa، ثم أعد تشغيل MouadDVB.',
+  'Put 32-bit MD-API plugins (with their ini and key files, each in its own sub-folder if you like) in the plugins folder, and FFDecsa.dll in the Csa folder, then restart YOURINADVB.': 'ضع إضافات MD-API بنسخة 32-bit مع ملفات ini والمفاتيح الخاصة بها (يمكن وضع كل إضافة في مجلد فرعي) في مجلد الإضافات، وضع FFDecsa.dll في مجلد Csa، ثم أعد تشغيل YOURINADVB.',
   'filters': 'فلاتر', 'data blocks': 'كتل بيانات', 'Open': 'فتح', 'Decryption (CSA)': 'فك التشفير (CSA)', 'Loaded': 'محمّل', 'Not loaded': 'غير محمّل',
   'Even key': 'المفتاح الزوجي', 'Odd key': 'المفتاح الفردي', 'Key source': 'مصدر المفتاح', 'Keys received': 'المفاتيح المستلمة', 'Channel': 'القناة',
   'Waiting for the channel data': 'في انتظار بيانات القناة', 'No data': 'لا توجد بيانات', 'Scrambled': 'مشفرة', 'Descrambled': 'تم فك التشفير', 'Free to air': 'مفتوحة',
@@ -4014,7 +4026,7 @@ Object.assign(AR, {
   'Key for the T2-MI PID of this transponder (descrambled before T2-MI)': 'مفتاح لـ PID الخاص بـ T2-MI في هذا التردد (يُفك قبل T2-MI)',
   'T2-MI PID (before T2-MI)': 'PID الخاص بـ T2-MI (قبل T2-MI)', 'Scan form': 'نموذج البحث',
   'Link the key to a transponder that has T2-MI on.': 'اربط المفتاح بتردد مفعّل فيه T2-MI.',
-  'That file is not a key list (MouadDVB JSON, or lines of: SatPos Frequency Polarity PID KEY).': 'هذا الملف ليس قائمة مفاتيح (MouadDVB JSON، أو أسطر: SatPos Frequency Polarity PID KEY).',
+  'That file is not a key list (YOURINADVB JSON, or lines of: SatPos Frequency Polarity PID KEY).': 'هذا الملف ليس قائمة مفاتيح (YOURINADVB JSON، أو أسطر: SatPos Frequency Polarity PID KEY).',
   'These keys decrypt the T2-MI PID before decapsulation. Scan each transponder with T2-MI on (that PID) to receive its channels.': 'هذه المفاتيح تفك تشفير PID الخاص بـ T2-MI قبل فك التغليف. ابحث في كل تردد مع تفعيل T2-MI (بذلك الـ PID) لاستقبال قنواته.', 'Not applied: the engine refused the key': 'لم يُطبَّق: المحرك رفض المفتاح', 'Replaced by plugin keys': 'استُبدل بمفاتيح الإضافة', 'No BISS key for this channel': 'لا يوجد مفتاح BISS لهذه القناة',
   'A BISS key is linked, but FFDecsa.dll is not loaded (CAM page).': 'يوجد مفتاح BISS مرتبط، لكن FFDecsa.dll غير محمّل (صفحة CAM).',
   'Two different BISS keys match this channel. None was applied: fix the links in BISS Manager.': 'مفتاحا BISS مختلفان يطابقان هذه القناة. لم يُطبَّق أي منهما: صحّح الربط في إدارة BISS.',
@@ -4044,7 +4056,7 @@ function plugPane() {
     ${P.crashed ? `<div class="note">${ic('alert')}<div>${t('A plugin was disabled because it crashed the engine')}: <b class="ltr">${esc(P.crashed)}</b></div></div>` : ''}
     <div style="display:grid;gap:8px">${list}</div>
     <div class="row" style="margin:10px 0 4px"><button class="btn sm" data-act="md-folder" data-v="plugins">${ic('folder')}${t('Open plugins folder')}</button><button class="btn sm" data-act="md-folder" data-v="csa">${ic('folder')}${t('Open Csa folder')}</button></div>
-    <p class="hint">${t('Put 32-bit MD-API plugins (with their ini and key files, each in its own sub-folder if you like) in the plugins folder, and FFDecsa.dll in the Csa folder, then restart MouadDVB.')}</p>
+    <p class="hint">${t('Put 32-bit MD-API plugins (with their ini and key files, each in its own sub-folder if you like) in the plugins folder, and FFDecsa.dll in the Csa folder, then restart YOURINADVB.')}</p>
     <div class="card-head" style="margin-top:8px">${ic('key')}<h2>${t('Decryption (CSA)')}</h2></div>
     <div class="set-row"><div><b>FFDecsa</b><small class="ltr" style="word-break:break-all">${esc(c.loaded ? c.path || '' : c.error || '')}</small></div>${stateTag(c.loaded ? 'good' : 'bad', c.loaded ? 'Loaded' : 'Not loaded')}</div>
     <div class="set-row"><div><b>${t('Channel')}</b><small class="ltr">${g ? `${esc(g.name)} &nbsp;•&nbsp; SID ${g.sid}${g.ca ? ` &nbsp;•&nbsp; CA ${esc(g.ca)}` : ''}` : t('No channel playing')}</small></div>${ps ? stateTag(ps[0], ps[1]) : ''}</div>
@@ -4100,15 +4112,15 @@ Object.assign(AR, {
   'This key is already stored with the same link.': 'هذا المفتاح محفوظ مسبقاً بنفس الربط.',
   'Another key is already linked here': 'يوجد مفتاح آخر مرتبط هنا', 'Edit or delete that key first.': 'عدّل ذلك المفتاح أو احذفه أولاً.',
   'The same key is also stored as': 'نفس المفتاح محفوظ أيضاً باسم',
-  'This is a 32-digit BISS2 (AES-128) key. MouadDVB descrambles DVB-CSA only (FFDecsa.dll), so it cannot use this key.': 'هذا مفتاح BISS2 (AES-128) من 32 رقماً. MouadDVB يفك تشفير DVB-CSA فقط (FFDecsa.dll)، لذلك لا يمكنه استعمال هذا المفتاح.',
+  'This is a 32-digit BISS2 (AES-128) key. YOURINADVB descrambles DVB-CSA only (FFDecsa.dll), so it cannot use this key.': 'هذا مفتاح BISS2 (AES-128) من 32 رقماً. YOURINADVB يفك تشفير DVB-CSA فقط (FFDecsa.dll)، لذلك لا يمكنه استعمال هذا المفتاح.',
   'Enter a key.': 'أدخل مفتاحاً.', 'Use only 0-9 and A-F.': 'استعمل فقط 0-9 و A-F.', 'A BISS key has 12 or 16 hex digits.': 'مفتاح BISS يتكون من 12 أو 16 رقماً ست عشرياً.',
   'Format and checksum are valid.': 'الصيغة ومجموع التحقق صحيحان.', 'Checksum bytes added.': 'تمت إضافة بايتات مجموع التحقق.',
   'Format is valid, but the checksum bytes do not match. Check the key.': 'الصيغة صحيحة لكن بايتات مجموع التحقق غير متطابقة. راجع المفتاح.',
   'Key import': 'استيراد المفاتيح', 'imported': 'تم استيرادها', 'duplicates skipped': 'مكررة تم تجاوزها', 'already linked to another key': 'مرتبطة مسبقاً بمفتاح آخر',
   'invalid': 'غير صالحة', 'unsupported (BISS2 / AES)': 'غير مدعومة (BISS2 / AES)', 'Not a key record.': 'ليس سجل مفتاح.',
-  'That file is not a key list (MouadDVB JSON: { "biss": [ ... ] } or a list of keys).': 'هذا الملف ليس قائمة مفاتيح (MouadDVB JSON: { "biss": [ ... ] } أو قائمة مفاتيح).',
+  'That file is not a key list (YOURINADVB JSON: { "biss": [ ... ] } or a list of keys).': 'هذا الملف ليس قائمة مفاتيح (YOURINADVB JSON: { "biss": [ ... ] } أو قائمة مفاتيح).',
   'That file could not be read as JSON.': 'تعذرت قراءة الملف بصيغة JSON.',
-  'MouadDVB checks the key format and finds the channel here. In the Windows app a matched key is applied with FFDecsa.dll when its channel plays, and the status shows whether the picture was really descrambled.': 'يتحقق MouadDVB هنا من صيغة المفتاح ويجد القناة المطابقة. في تطبيق Windows يُطبَّق المفتاح المطابق بواسطة FFDecsa.dll عند تشغيل قناته، وتُظهر الحالة هل تم فك التشفير فعلاً.',
+  'YOURINADVB checks the key format and finds the channel here. In the Windows app a matched key is applied with FFDecsa.dll when its channel plays, and the status shows whether the picture was really descrambled.': 'يتحقق YOURINADVB هنا من صيغة المفتاح ويجد القناة المطابقة. في تطبيق Windows يُطبَّق المفتاح المطابق بواسطة FFDecsa.dll عند تشغيل قناته، وتُظهر الحالة هل تم فك التشفير فعلاً.',
   'A key is applied with FFDecsa.dll (DVB-CSA) when its channel plays. "Descrambling verified" appears only after the engine found valid video or audio data in the descrambled stream. BISS2 (AES) and BISS-E with an injected ID are not supported.': 'يُطبَّق المفتاح بواسطة FFDecsa.dll (DVB-CSA) عند تشغيل قناته. لا تظهر «تم التحقق من فك التشفير» إلا بعد أن يجد المحرك بيانات صوت أو صورة صالحة في البث بعد فك التشفير. BISS2 (AES) و BISS-E بمعرّف مُدخَل غير مدعومين.',
 });
 const maskKey = k => `${k.slice(0, 2)}•• •••• •••• ••${k.slice(-2)}`;
@@ -4151,7 +4163,7 @@ SCREENS.biss = () => {
       <td>${stateTag(st[0], st[1])}${res.warn ? ' ' + stateTag('warn', 'Check key') : ''}${b.verifiedAt && !bissLive(b) ? `<small class="sub ltr" style="display:block">${esc(fmtDayShort(b.verifiedAt))} ${esc(fmtTime(b.verifiedAt))}${b.verifiedOn ? ` · ${esc(b.verifiedOn)}` : ''}</small>` : ''}</td>
       <td><div class="acts"><button class="icon-btn" data-act="biss-show" data-v="${b.id}" aria-label="${t(shown.has(b.id) ? 'Hide key' : 'Show key')}" data-tip="${t(shown.has(b.id) ? 'Hide key' : 'Show key')}">${ic(shown.has(b.id) ? 'eyeoff' : 'eye')}</button><button class="icon-btn" data-act="biss-edit" data-v="${b.id}" aria-label="${t('Edit')}" data-tip="${t('Edit')}">${ic('edit')}</button><button class="icon-btn" data-act="biss-del" data-v="${b.id}" aria-label="${t('Delete')}" data-tip="${t('Delete')}">${ic('trash')}</button></div></td></tr>`; }).join('')}</tbody></table>
     ${S.biss.length ? (list.length ? '' : `<div class="empty">${ic('search')}<span>${t('No key matches this filter.')}</span></div>`) : `<div class="empty">${ic('key')}<span>${t('No keys yet.')}</span></div>`}</div>
-    <div class="note">${ic('shield')}<div>${t(NATIVE ? 'A key is applied with FFDecsa.dll (DVB-CSA) when its channel plays. "Descrambling verified" appears only after the engine found valid video or audio data in the descrambled stream. BISS2 (AES) and BISS-E with an injected ID are not supported.' : 'MouadDVB checks the key format and finds the channel here. In the Windows app a matched key is applied with FFDecsa.dll when its channel plays, and the status shows whether the picture was really descrambled.')}</div></div></section></div>`;
+    <div class="note">${ic('shield')}<div>${t(NATIVE ? 'A key is applied with FFDecsa.dll (DVB-CSA) when its channel plays. "Descrambling verified" appears only after the engine found valid video or audio data in the descrambled stream. BISS2 (AES) and BISS-E with an injected ID are not supported.' : 'YOURINADVB checks the key format and finds the channel here. In the Windows app a matched key is applied with FFDecsa.dll when its channel plays, and the status shows whether the picture was really descrambled.')}</div></div></section></div>`;
 };
 /* Set in native.js: re-sends the key of the channel that is playing after keys changed (no restart of the picture). */
 let bissApplyNow = () => {};
@@ -4209,10 +4221,10 @@ A['biss-import'] = async () => {
   if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
     let d;
     try { d = JSON.parse(text); } catch (e) { toast(t('That file could not be read as JSON.'), 'bad'); return; }
-    try { r = bissImport(d, S.biss, uid); } catch (e) { toast(t('That file is not a key list (MouadDVB JSON: { "biss": [ ... ] } or a list of keys).'), 'bad'); return; }
+    try { r = bissImport(d, S.biss, uid); } catch (e) { toast(t('That file is not a key list (YOURINADVB JSON: { "biss": [ ... ] } or a list of keys).'), 'bad'); return; }
   } else {
     /* SoftCam-style "fixed keys before T2-MI" text file */
-    try { r = bissImportKeyFile(text, S.biss, uid); kind = 't2mi'; } catch (e) { toast(t('That file is not a key list (MouadDVB JSON, or lines of: SatPos Frequency Polarity PID KEY).'), 'bad'); return; }
+    try { r = bissImportKeyFile(text, S.biss, uid); kind = 't2mi'; } catch (e) { toast(t('That file is not a key list (YOURINADVB JSON, or lines of: SatPos Frequency Polarity PID KEY).'), 'bad'); return; }
   }
   S.biss.push(...r.added);
   save(); refresh(); bissApplyNow();
@@ -4238,7 +4250,7 @@ SCREENS.picons = () => {
   const list = (PM.filter === 'missing' ? missing : all).filter(c => c.name.toLowerCase().includes(PM.q.toLowerCase()));
   const src = S.settings.piconSource === 'custom' ? t('your own server') : 'picons (github.com/picons/picons)';
   return `<div class="page">${pageHead('pic', 'Picon Manager', 'Channel logos from the internet or from your own files. PNG and SVG, transparent backgrounds supported.', `<button class="btn" data-act="pic-bulk" ${all.length ? '' : 'disabled'}>${ic('upload')}${t('Import logo set')}</button>${NATIVE ? `<button class="btn" data-act="pic-clear">${ic('trash')}${t('Clear logo cache')}</button>` : ''}<button class="btn primary" data-act="pic-online" ${all.length && !PIC.busy ? '' : 'disabled'}>${ic('download')}${t('Download logos')}</button>`)}
-    <div class="note">${ic('globe')}<div>${t('Logo source')}: <b class="ltr">${esc(src)}</b>. ${t('MouadDVB matches each channel by its service reference, then by its name.')} <button class="link" data-act="pic-site">${t('Open the picons website')}</button> <button class="link" data-act="open-settings" data-v="picons">${t('Logo settings')}</button></div></div>
+    <div class="note">${ic('globe')}<div>${t('Logo source')}: <b class="ltr">${esc(src)}</b>. ${t('YOURINADVB matches each channel by its service reference, then by its name.')} <button class="link" data-act="pic-site">${t('Open the picons website')}</button> <button class="link" data-act="open-settings" data-v="picons">${t('Logo settings')}</button></div></div>
     ${PIC.busy ? `<div class="pic-progress"><span>${t('Downloading logos')}: ${PIC.done} / ${PIC.total}</span><span class="bar"><i style="width:${PIC.total ? PIC.done / PIC.total * 100 : 0}%"></i></span></div>` : ''}
     <section class="card pane" style="flex:1"><div class="row">
       <div class="seg" style="width:240px"><button data-act="pic-f" data-v="all" aria-pressed="${PM.filter === 'all'}">${t('All')} (${all.length})</button><button data-act="pic-f" data-v="missing" aria-pressed="${PM.filter === 'missing'}">${t('Missing')} (${missing.length})</button></div>
@@ -4269,15 +4281,15 @@ A['pic-bulk'] = async () => {
 
 /* Skins and Themes, Settings, Backup and Restore */
 const THEMES = [
-  ['dark', 'MouadDVB Dark', '#0b1020', '#16203d', '#7868f0', '#28b8ff', 'Default. Navy glass with purple and blue light.'],
-  ['purple', 'MouadDVB Purple', '#130b22', '#27173f', '#a56bff', '#e879f9', 'Violet ground with warm magenta edges.'],
-  ['blue', 'MouadDVB Blue', '#081426', '#12284a', '#2f9bff', '#25d9d0', 'Control-room blue with cyan meters.'],
-  ['neon', 'MouadDVB Neon', '#070814', '#12142c', '#00e5d8', '#ff3cc8', 'The boldest look. Cyan and magenta on black.'],
-  ['light', 'MouadDVB Light', '#eef0f9', '#ffffff', '#5a45e0', '#0b7fc4', 'Daylight rooms. Same layout on cool paper.'],
-  ['midnight', 'MouadDVB Midnight', '#080b14', '#141928', '#8d9dd6', '#7fa8d9', 'Dark rooms. Almost no glow.'],
-  ['modern', 'MouadDVB Modern', '#101317', '#1a1e24', '#1cc896', '#5aaaff', 'Graphite with an emerald accent. Flat and sharp.'],
-  ['cinema', 'MouadDVB Cinema', '#050505', '#12100d', '#e5b24c', '#e04452', 'Black like a cinema hall, with gold light.'],
-  ['classic', 'MouadDVB Classic', '#10233a', '#173556', '#f0b429', '#8fc7ff', 'Steel blue and gold, like a receiver menu.'],
+  ['dark', 'YOURINADVB Dark', '#0b1020', '#16203d', '#7868f0', '#28b8ff', 'Default. Navy glass with purple and blue light.'],
+  ['purple', 'YOURINADVB Purple', '#130b22', '#27173f', '#a56bff', '#e879f9', 'Violet ground with warm magenta edges.'],
+  ['blue', 'YOURINADVB Blue', '#081426', '#12284a', '#2f9bff', '#25d9d0', 'Control-room blue with cyan meters.'],
+  ['neon', 'YOURINADVB Neon', '#070814', '#12142c', '#00e5d8', '#ff3cc8', 'The boldest look. Cyan and magenta on black.'],
+  ['light', 'YOURINADVB Light', '#eef0f9', '#ffffff', '#5a45e0', '#0b7fc4', 'Daylight rooms. Same layout on cool paper.'],
+  ['midnight', 'YOURINADVB Midnight', '#080b14', '#141928', '#8d9dd6', '#7fa8d9', 'Dark rooms. Almost no glow.'],
+  ['modern', 'YOURINADVB Modern', '#101317', '#1a1e24', '#1cc896', '#5aaaff', 'Graphite with an emerald accent. Flat and sharp.'],
+  ['cinema', 'YOURINADVB Cinema', '#050505', '#12100d', '#e5b24c', '#e04452', 'Black like a cinema hall, with gold light.'],
+  ['classic', 'YOURINADVB Classic', '#10233a', '#173556', '#f0b429', '#8fc7ff', 'Steel blue and gold, like a receiver menu.'],
 ];
 const ACCENTS = ['', '#7868f0', '#28b8ff', '#25d9d0', '#2fdc9a', '#ffb648', '#ff5f8f', '#e879f9'];
 const draft = () => preview || S.theme;
@@ -4349,7 +4361,7 @@ A['skin-accent'] = el => setPreview({ accent: el.dataset.v });
 CHG['skin-font'] = el => { preview = { ...draft(), font: Number(el.value) }; applyTheme(preview); renderSkinBar(); el.style.setProperty('--val', (el.value - 90) / 60 * 100 + '%'); el.closest('.field').querySelector('span').textContent = `${t('Text size')}: ${el.value}%`; };
 A['skin-apply'] = () => { S.theme = preview; preview = null; save(); renderSkinBar(); renderAll(); toast(t('Theme applied'), 'good'); };
 A['skin-cancel'] = () => { preview = null; renderSkinBar(); renderAll(); };
-A['skin-export'] = () => { const d = draft(), name = allThemes().find(x => x[0] === (d.sid || d.id))?.[1] || 'My MouadDVB theme'; saveFile('mouaddvb-theme.json', JSON.stringify({ app: 'MouadDVB', kind: 'theme', name, base: d.id, accent: d.accent || '', colors: d.colors || undefined, bg: d.bg, cards: d.cards, icons: d.icons, density: d.density, font: d.font }, null, 2)); };
+A['skin-export'] = () => { const d = draft(), name = allThemes().find(x => x[0] === (d.sid || d.id))?.[1] || 'My YOURINADVB theme'; saveFile('mouaddvb-theme.json', JSON.stringify({ app: 'YOURINADVB', kind: 'theme', name, base: d.id, accent: d.accent || '', colors: d.colors || undefined, bg: d.bg, cards: d.cards, icons: d.icons, density: d.density, font: d.font }, null, 2)); };
 A['skin-install'] = async () => {
   const [f] = await pickFiles('.json,application/json'); if (!f) return;
   try {
@@ -4360,7 +4372,7 @@ A['skin-install'] = async () => {
     const colors = okColors ? Object.fromEntries(MAKER.map(([k]) => [k, HEX6.test(d.colors[k] || '') ? d.colors[k] : undefined]).filter(([, v]) => v)) : undefined;
     S.customThemes = [...(S.customThemes || []), { sid: uid('th'), name: String(d.name || 'Custom theme').slice(0, 40), base: b[0], accent: HEX6.test(d.accent || '') ? d.accent : (colors?.accent || ''), colors, c1: colors?.bg || b[2], c2: colors?.panel || b[3], c3: colors?.accent2 || b[5] }];
     save(); refresh(); toast(t('Theme installed'), 'good');
-  } catch (e) { toast(t('That file is not a MouadDVB theme.'), 'bad'); }
+  } catch (e) { toast(t('That file is not a YOURINADVB theme.'), 'bad'); }
 };
 
 /* ---------- Settings ---------- */
@@ -4382,7 +4394,7 @@ const extPlayerSettings = () => {
 /* Playback engine: LibVLC (default) or DirectShow with LAV Filters, the decoders MPC-HC uses. */
 const engineSettings = () => {
   const src = typeof Engine !== 'undefined' ? Engine.lavSource : undefined;
-  const state = src === 'portable' ? t('LAV Filters found beside MouadDVB.') : src === 'installed' ? t('Installed LAV Filters found.') : src === '' ? t('LAV Filters not found: LibVLC is used.') : '';
+  const state = src === 'portable' ? t('LAV Filters found beside YOURINADVB.') : src === 'installed' ? t('Installed LAV Filters found.') : src === '' ? t('LAV Filters not found: LibVLC is used.') : '';
   return sSel('engine', 'Playback engine', [['vlc', 'LibVLC (default)'], ['lav', 'DirectShow + LAV Filters (like MPC-HC)']],
     'LAV often plays H.264 4:2:2 feeds more smoothly. If LAV cannot open a channel, LibVLC plays it. Picture adjustment, audio and subtitle track choice work with LibVLC only. Applies from the next channel change.')
     + (state ? `<p class="hint">${state}</p>` : '');
@@ -4422,14 +4434,14 @@ A['pic-reset'] = () => { for (const [k] of PICADJ) S.settings[k] = k === 'picHue
 const sSel = (k, label, opts, sub, dis) => sRow(label, sub, `<select class="sel" id="set-${k}" data-chg="set" data-k="${k}" aria-label="${t(label)}" ${dis ? 'disabled' : ''}>${opts.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}" ${String(S.settings[k]) === String(v) ? 'selected' : ''}>${esc(t(l))}</option>`; }).join('')}</select>`);
 const sTxt = (k, label, sub, extra = '') => sRow(label, sub, `<span class="field" style="width:100%"><input id="set-${k}" data-chg="set" data-k="${k}" value="${esc(S.settings[k])}" aria-label="${t(label)}" ${extra}></span>`);
 const CAT_BODY = {
-  general: () => sSel('startup', 'When MouadDVB starts', [['last', 'Play the last channel'], ['list', 'Open the channel list'], ['none', 'Do nothing']]) + (NATIVE ? sSw('autostart', 'Start with Windows') : '') + sSw('confirmExit', 'Ask before closing') + sTxt('parentalPin', 'Parental PIN', 'Used for locked channels.', 'type="password" inputmode="numeric" maxlength="8"'),
+  general: () => sSel('startup', 'When YOURINADVB starts', [['last', 'Play the last channel'], ['list', 'Open the channel list'], ['none', 'Do nothing']]) + (NATIVE ? sSw('autostart', 'Start with Windows') : '') + sSw('confirmExit', 'Ask before closing') + sTxt('parentalPin', 'Parental PIN', 'Used for locked channels.', 'type="password" inputmode="numeric" maxlength="8"'),
   devices: () => `${hasDevice() ? `<div class="stat" style="gap:6px"><div class="row nw"><b class="sp">${t('Simulated tuner (design preview)')}</b>${stateTag('warn', 'Simulated')}</div><span class="sub">${t('This entry is not hardware. Real cards appear here with the name and maker reported by the driver.')}</span></div>` : `<div class="empty">${ic('unplug')}<b>${t('No DVB devices found')}</b><span>${t('Connect a card and install its BDA driver, then detect again.')}</span><button class="btn sm" data-act="detect2">${ic('refresh')}${t('Detect again')}</button></div>`}
     <div class="set-h">${t('What a real card must report')}</div>
-    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('Capability')}</th><th>${t('How MouadDVB reads it')}</th><th>${t('Status')}</th></tr></thead><tbody>${[['DVB-S', 'Standard BDA tuning'], ['DVB-S2', 'Standard BDA tuning, plus maker extensions on some cards'], ['DVB-S2X', 'Only if the driver supports it'], ['DiSEqC 1.0 and 1.1', 'BDA or maker extension'], ['DiSEqC 1.2 and USALS', 'Maker extension on most cards'], ['Blind scan', 'Maker SDK on most cards'], ['Signal, SNR, BER', 'Whatever the driver reports']].map(([a, b]) => `<tr><td>${t(a)}</td><td style="white-space:normal">${t(b)}</td><td>${stateTag('idle', 'Not tested')}</td></tr>`).join('')}</tbody></table></div>`,
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('Capability')}</th><th>${t('How YOURINADVB reads it')}</th><th>${t('Status')}</th></tr></thead><tbody>${[['DVB-S', 'Standard BDA tuning'], ['DVB-S2', 'Standard BDA tuning, plus maker extensions on some cards'], ['DVB-S2X', 'Only if the driver supports it'], ['DiSEqC 1.0 and 1.1', 'BDA or maker extension'], ['DiSEqC 1.2 and USALS', 'Maker extension on most cards'], ['Blind scan', 'Maker SDK on most cards'], ['Signal, SNR, BER', 'Whatever the driver reports']].map(([a, b]) => `<tr><td>${t(a)}</td><td style="white-space:normal">${t(b)}</td><td>${stateTag('idle', 'Not tested')}</td></tr>`).join('')}</tbody></table></div>`,
   satellite: () => sSel('lnbType', 'LNB type', ['Universal', 'Single', 'C-Band', 'Custom'], 'Choosing a type fills in its oscillator values. Polarization voltage and the 22 kHz tone follow the transponder and the switch frequency.') + sTxt('lof1', 'Low oscillator (MHz)', '', 'inputmode="numeric"') + sTxt('lof2', 'High oscillator (MHz)', '', 'inputmode="numeric"') + sTxt('lofSw', 'Switch frequency (MHz)', 'Use 0 for an LNB with one oscillator.', 'inputmode="numeric"'),
   diseqc: () => `${sSel('diseqc', 'DiSEqC mode', ['None', '1.0', '1.1', '1.2'], 'Ports and motor positions are set per satellite in Satellite Manager.')}
     <div class="set-h">${t('Move dish')}</div><div class="row">${[['West', 'Move west'], ['Stop', 'Stop motor'], ['East', 'Move east'], ['Reference', 'Go to reference'], ['Store', 'Store position']].map(([k, l]) => `<button class="btn sm" data-act="motor" data-v="${l}" ${hasDevice() ? '' : 'disabled'}>${t(l)}</button>`).join('')}</div>${hasDevice() ? '' : `<p class="hint">${t('Motor commands need a connected tuner.')}</p>`}`,
-  playback: () => (NATIVE ? engineSettings() + sTxt('snapFolder', 'Screenshot folder', 'Empty: Pictures\\MouadDVB. Press S or the camera button on the player bar.', 'dir="ltr" placeholder="Pictures\\MouadDVB"') : '') + sSw('hwAccel', 'Hardware decoding when available', 'Applies from the next channel change.') + sTxt('buffer', 'Stream buffer (ms)', 'From 100 to 5000. Higher is steadier, lower changes channel faster. Applies from the next channel change.', 'inputmode="numeric"') + sSw('reconnect', 'Reconnect after signal loss') + sTxt('reconnectSec', 'Retry every (seconds)', '', 'inputmode="numeric"') + (NATIVE ? sSw('streamWatch', 'Restart the tuner when data stops', 'Some drivers stay locked but stop sending the stream. After 10 seconds without data the transponder is tuned again, at most 3 times in 10 minutes.') : '') + (NATIVE ? extPlayerSettings() : ''),
+  playback: () => (NATIVE ? engineSettings() + sTxt('snapFolder', 'Screenshot folder', 'Empty: Pictures\\YOURINADVB. Press S or the camera button on the player bar.', 'dir="ltr" placeholder="Pictures\\YOURINADVB"') : '') + sSw('hwAccel', 'Hardware decoding when available', 'Applies from the next channel change.') + sTxt('buffer', 'Stream buffer (ms)', 'From 100 to 5000. Higher is steadier, lower changes channel faster. Applies from the next channel change.', 'inputmode="numeric"') + sSw('reconnect', 'Reconnect after signal loss') + sTxt('reconnectSec', 'Retry every (seconds)', '', 'inputmode="numeric"') + (NATIVE ? sSw('streamWatch', 'Restart the tuner when data stops', 'Some drivers stay locked but stop sending the stream. After 10 seconds without data the transponder is tuned again, at most 3 times in 10 minutes.') : '') + (NATIVE ? extPlayerSettings() : ''),
   osd: () => sTxt('copyTpl', 'Channel info pattern', 'Used by Copy channel info in Stream information. Fields: {name} {provider} {sat} {freq} {pol} {sr} {std} {mod} {fec} {sid} {vpid} {apid} {tsid} {onid} {crypt} {lcn}', `dir="ltr" placeholder="${esc(COPY_TPL_DEFAULT)}"`) + `<div class="ib-sample">${ic('info')}<span>${t('The info bar appears over the picture when you change channel. Press I to show or hide it.')}</span></div>`
     + sSw('osdZap', 'Show on channel change') + sSel('osdSec', 'Show for', [['3', '3 seconds'], ['5', '5 seconds'], ['8', '8 seconds'], ['12', '12 seconds'], ['0', 'Until I hide it']])
     + sSel('osdStyle', 'Design', [['nova', 'Neon (purple glow)'], ['glass', 'Glass (see-through)'], ['classic', 'Gold (black and gold)'], ['light', 'Light (white and blue)'], ['minimal', 'Slim (one line)'], ['enigma2', 'Enigma2 (like a receiver skin)']], 'Applies to the info bar over the picture at once.')
@@ -4439,8 +4451,8 @@ const CAT_BODY = {
   video: () => sSel('deinterlace', 'Deinterlacing', ['Auto', 'Off', 'Bob', 'Yadif', ['Yadif2x', 'Yadif 2x (double frame rate, for sports)']], 'Applies from the next channel change.') + (NATIVE ? pictureSettings() : '') + sSel('aspect', 'Default aspect ratio', ['Fill', '16:9', '4:3', '21:9']) + sSel('subLang', 'Preferred subtitles', ['Off', 'Arabic', 'English', 'French'], 'LibVLC picks this subtitle language when the channel has it.')
     + (NATIVE ? `<div class="set-h">${t('Subtitle text')}</div>` + sSel('subSize', 'Subtitle size (%)', ['75', '100', '125', '150', '200'])
       + sSel('subMargin', 'Subtitle position', [['0', 'At the bottom'], ['40', 'A little higher'], ['90', 'Higher']])
-      + sSel('subEnc', 'Subtitle file encoding', [['', 'Automatic (UTF-8)'], ['Windows-1256', 'Arabic (Windows-1256)'], ['Windows-1252', 'Western (Windows-1252)']], 'For SRT files that show wrong letters. Size, position and encoding apply from the next start of MouadDVB, for text subtitles (SRT and similar); picture subtitles from the broadcast keep their own size.') : ''),
-  cam: () => `<p class="hint">${t('Descrambling works through MD-API plugins and FFDecsa.dll (CAM page). MouadDVB itself does not connect to card-sharing servers.')}</p><div class="row"><button class="btn sm" data-act="go" data-v="cam">${t('Open CAM Manager')}</button></div>`,
+      + sSel('subEnc', 'Subtitle file encoding', [['', 'Automatic (UTF-8)'], ['Windows-1256', 'Arabic (Windows-1256)'], ['Windows-1252', 'Western (Windows-1252)']], 'For SRT files that show wrong letters. Size, position and encoding apply from the next start of YOURINADVB, for text subtitles (SRT and similar); picture subtitles from the broadcast keep their own size.') : ''),
+  cam: () => `<p class="hint">${t('Descrambling works through MD-API plugins and FFDecsa.dll (CAM page). YOURINADVB itself does not connect to card-sharing servers.')}</p><div class="row"><button class="btn sm" data-act="go" data-v="cam">${t('Open CAM Manager')}</button></div>`,
   biss: () => `<div class="row"><button class="btn sm" data-act="go" data-v="biss">${t('Open BISS Manager')}</button></div>`,
   recording: () => (NATIVE ? sRow('Recording folder', S.settings.recFolder, `<button class="btn sm" data-act="pick-folder" data-v="recFolder">${ic('folder')}${t('Choose')}</button>`, true) : sTxt('recFolder', 'Recording folder', 'The desktop app opens a folder picker here.', 'dir="ltr"')) + sRow('File format', 'The transport stream is saved as received.', '<b class="ltr">TS</b>', true) + sTxt('recPad', 'Start early (minutes)', '', 'inputmode="numeric"') + sTxt('recPost', 'End late (minutes)', '', 'inputmode="numeric"') + sSw('recEpgName', 'Name files from the program guide'),
   epg: () => sSel('epgSource', 'Listings source', ['Broadcast (EIT)', 'XMLTV file', 'XMLTV address'], 'Broadcast listings are read from the tuned transponder. Many satellites also carry the guide for other transponders.')
@@ -4449,7 +4461,7 @@ const CAT_BODY = {
     + sTxt('epgUrl', 'XMLTV address', 'Use a source you are allowed to use. Gzip files work too.', 'dir="ltr" placeholder="https://"') + sTxt('epgDays', 'Days to keep', '', 'inputmode="numeric"') + sSel('epgUpdate', 'Update listings', ['While tuned', 'On a schedule', 'Manually'])
     + `<div class="row"><button class="btn sm" data-act="epg-xmltv-url">${ic('download')}${t('Load from address')}</button><button class="btn sm" data-act="epg-xmltv-file">${ic('upload')}${t('Load XMLTV file')}</button><button class="btn sm danger" data-act="epg-clear">${ic('trash')}${t('Clear listings')}</button></div>`,
   picons: () => `<div class="set-h">${t('Download logos from the internet')}</div>`
-    + sSel('piconSource', 'Logo source', [['picons', 'picons project (GitHub)'], ['custom', 'My own server']], 'MouadDVB matches each channel by its service reference, then by its name.')
+    + sSel('piconSource', 'Logo source', [['picons', 'picons project (GitHub)'], ['custom', 'My own server']], 'YOURINADVB matches each channel by its service reference, then by its name.')
     + (S.settings.piconSource === 'custom' ? sTxt('piconCustom', 'Address pattern', 'Use {srp} for the Enigma2 picon name (1_0_19_...), {snp} for the simplified name, {name} for the channel name.', 'dir="ltr" placeholder="https://example.com/picon/{srp}.png"')
       : sTxt('piconBase', 'Project address', 'Change only if you use a copy of the picons project.', 'dir="ltr"') + sSel('piconStyle', 'Logo style', [['default', 'Default'], ['light', 'Light (for dark backgrounds)'], ['dark', 'Dark (for light backgrounds)']]))
     + sSw('piconAuto', 'Download logos for new channels after a scan')
@@ -4458,7 +4470,7 @@ const CAT_BODY = {
     + (NATIVE ? sRow('Logo folder', 'Downloaded logos are kept here and reused, so a logo is downloaded once.', `<button class="btn sm" data-act="pic-folder">${ic('folder')}${t('Open folder')}</button><button class="btn sm danger" data-act="pic-clear">${ic('trash')}${t('Clear logo cache')}</button>`, true) : '')
     + `<div class="row"><button class="btn sm" data-act="go" data-v="picons">${t('Open Picon Manager')}</button></div>`,
   themes: () => `<p class="sub">${t('Themes live in their own screen so you can preview them across the app.')}</p><div class="row"><button class="btn sm" data-act="go" data-v="skins">${t('Open Skins & Themes')}</button></div>`,
-  storage: () => sRow('Database file', 'Channels, satellites and settings. A copy is made before each schema upgrade.', `<span class="ltr mono" style="font-size:12px">%LOCALAPPDATA%\\MouadDVB\\nova.db</span>${NATIVE ? `<button class="btn sm" data-act="open-data">${ic('folder')}${t('Open folder')}</button>` : ''}`, true) + sTxt('logDays', 'Keep logs for (days)', 'Older log files are deleted.', 'inputmode="numeric"'),
+  storage: () => sRow('Database file', 'Channels, satellites and settings. A copy is made before each schema upgrade.', `<span class="ltr mono" style="font-size:12px">%LOCALAPPDATA%\\YOURINADVB\\nova.db</span>${NATIVE ? `<button class="btn sm" data-act="open-data">${ic('folder')}${t('Open folder')}</button>` : ''}`, true) + sTxt('logDays', 'Keep logs for (days)', 'Older log files are deleted.', 'inputmode="numeric"'),
   backup: () => `<p class="sub">${t('Create and restore backups from the Backup & Restore screen.')}</p><div class="row"><button class="btn sm" data-act="go" data-v="backup">${t('Open Backup & Restore')}</button></div>`,
   language: () => sRow('Language', 'Arabic switches the app to right-to-left.', `<select class="sel" id="set-lang" data-chg="lang" aria-label="${t('Language')}"><option value="en" ${S.lang === 'en' ? 'selected' : ''}>English</option><option value="ar" ${S.lang === 'ar' ? 'selected' : ''}>العربية</option></select>`),
 };
@@ -4498,7 +4510,7 @@ A['set-reset'] = () => {
 const BK = { settings: true, channels: true, sats: true, favorites: true, themes: true, picons: false };
 const BK_ITEMS = [['settings', 'Settings', 'All preferences, without passwords.'], ['channels', 'Channels', 'List, order, names, locks.'], ['sats', 'Satellites and transponders', 'Your full satellite database.'], ['favorites', 'Favorites', 'Groups and their channels.'], ['themes', 'Themes', 'Current look and installed themes.'], ['picons', 'Picons', 'Logos you added. Can be large.']];
 function buildBackup(scope) {
-  const d = { app: 'MouadDVB', kind: 'backup', version: 1, at: new Date().toISOString(), scope: Object.keys(scope).filter(k => scope[k]) };
+  const d = { app: 'YOURINADVB', kind: 'backup', version: 1, at: new Date().toISOString(), scope: Object.keys(scope).filter(k => scope[k]) };
   if (scope.settings) { d.settings = { ...S.settings }; delete d.settings.parentalPin; d.layout = S.layout; d.lang = S.lang; }
   if (scope.channels) d.channels = S.channels;
   if (scope.sats) d.sats = S.sats;
@@ -4515,7 +4527,7 @@ SCREENS.backup = () => `<div class="page">${pageHead('disk', 'Backup & Restore',
       ${S.backups.map(b => `<div class="list-item">${ic('archive')}<div><b>${fmtDayShort(b.at)} <span class="ltr">${fmtTime(b.at)}</span></b><small>${b.scope.map(x => t(BK_ITEMS.find(i => i[0] === x)?.[1] || x)).join(', ')}</small></div><button class="icon-btn" data-act="bk-down" data-v="${b.id}" aria-label="${t('Export')}" data-tip="${t('Export')}">${ic('download')}</button><button class="icon-btn" data-act="bk-del" data-v="${b.id}" aria-label="${t('Delete')}" data-tip="${t('Delete')}">${ic('trash')}</button></div>`).join('') || `<div class="empty">${ic('archive')}<span>${t('No backups yet.')}</span></div>`}</div>
       ${NATIVE ? '' : `<div class="row"><span class="sp"></span><button class="btn sm danger" data-act="bk-reset">${ic('trash')}${t('Reset all preview data')}</button></div>`}</section></div>
   ${NATIVE ? `<section class="card pane" style="flex:none"><div class="card-head">${ic('disk')}<h2>${t('Database copies')}</h2><span class="sp"></span><button class="btn sm" data-act="db-now">${ic('archive')}${t('Copy now')}</button><button class="btn sm" data-act="db-folder">${ic('folder')}${t('Open folder')}</button></div>
-    <p class="hint">${t('MouadDVB copies its database once a day, before an upgrade and before a restore, and keeps the last ten copies. Restoring puts a copy back into the database; nothing is deleted.')}</p>
+    <p class="hint">${t('YOURINADVB copies its database once a day, before an upgrade and before a restore, and keeps the last ten copies. Restoring puts a copy back into the database; nothing is deleted.')}</p>
     <div style="display:grid;gap:2px">${DBK.list === null ? `<div class="hint">${t('Loading...')}</div>` : DBK.list.map(b => `<div class="list-item">${ic('archive')}<div><b>${fmtDayShort(b.at)} <span class="ltr">${fmtTime(b.at)}</span></b><small class="ltr" style="text-align:start">${esc(b.name)} · ${(b.size / 1024).toFixed(0)} KB</small></div><button class="btn sm" data-act="db-restore" data-v="${esc(b.name)}">${ic('restore')}${t('Restore')}</button></div>`).join('') || `<div class="empty">${ic('disk')}<span>${t('No copies yet.')}</span></div>`}</div></section>` : ''}</div>`;
 CHG.bk = el => { BK[el.dataset.k] = el.checked; };
 /* Database copies made by the Windows app */
@@ -4554,9 +4566,9 @@ A['bk-restore'] = async () => {
   const [f] = await pickFiles('.json,application/json'); if (!f) return;
   try {
     const d = JSON.parse(await readText(f));
-    if ((d.app !== 'MouadDVB' && d.app !== 'NOVA DVB Studio') || d.kind !== 'backup') throw new Error('shape');
+    if (!['YOURINADVB', 'MouadDVB', 'NOVA DVB Studio'].includes(d.app) || d.kind !== 'backup') throw new Error('shape');
     confirmBox({ title: t('Restore this backup?'), msg: `${t('This replaces:')} ${d.scope.map(x => t(BK_ITEMS.find(i => i[0] === x)?.[1] || x)).join(', ')}`, yes: t('Restore'), onYes: () => { applyBackup(d); toast(t('Backup restored'), 'good'); } });
-  } catch (e) { toast(t('That file is not a MouadDVB backup.'), 'bad'); }
+  } catch (e) { toast(t('That file is not a YOURINADVB backup.'), 'bad'); }
 };
 A['bk-reset'] = () => confirmBox({ title: t('Reset all preview data?'), msg: t('Everything you changed in this preview returns to the starting sample data.'), yes: t('Reset'), onYes: () => { const mode = S.mode; S = seedState(); S.mode = mode; S.view = 'backup'; preview = null; liveBuilt = false; $('#view-live').innerHTML = ''; save(); renderAll(); toast(t('Preview data reset'), 'good'); } });
 
@@ -4767,7 +4779,7 @@ function parseSatIni(text, fileName) {
   return [{ name: clean || `${Math.abs(lon).toFixed(1)}°${dir}`, lon, tps: [...tps.values()].sort((a, b) => a.freq - b.freq || a.pol.localeCompare(b.pol)) }];
 }
 
-/* One satellite (MouadDVB shape: pos + dir, tps with fec '3/4', std, mod) as an .ini list that parseSatIni reads back.
+/* One satellite (YOURINADVB shape: pos + dir, tps with fec '3/4', std, mod) as an .ini list that parseSatIni reads back.
    Multistream / T2-MI settings have no place in this format and are left out. */
 function satToIni(sat) {
   const lon = (Number(sat.pos) || 0) * (sat.dir === 'W' ? -1 : 1);
@@ -4862,7 +4874,7 @@ const epgKey3 = (onid, tsid, sid) => (Number(onid) > 0 ? `${Number(onid)}:${tsid
 function epgIngest(key, events) {
   let m = EPGD.map.get(key);
   if (!m) EPGD.map.set(key, m = new Map());
-  /* ONID:TSID:SID is also found from TSID:SID: channels scanned by MouadDVB 1.0 have no network id */
+  /* ONID:TSID:SID is also found from TSID:SID: channels scanned by YOURINADVB 1.0 have no network id */
   const k3 = /^(\d+):(\d+):(\d+)$/.exec(key);
   if (k3) { const a = `${k3[2]}:${k3[3]}`; if (!EPGD.alias.has(a)) EPGD.alias.set(a, new Set()); EPGD.alias.get(a).add(key); }
   for (const e of events) {
@@ -5128,7 +5140,7 @@ if (typeof module !== 'undefined') module.exports = { trParseGoogle, trUrl, TR_L
 
 /* Channel logos from the internet. The default source is the picons project (github.com/picons/picons),
    which publishes logos with two indexes: srp.index maps a service reference (SID_TSID_ONID_NAMESPACE)
-   to a logo, and utf8snp.index maps a lower-case channel name to a logo. MouadDVB tries the service
+   to a logo, and utf8snp.index maps a lower-case channel name to a logo. YOURINADVB tries the service
    reference first, then the name. A custom server works with an address pattern such as
    https://example.com/picon/{srp}.png, where {srp} is the Enigma2 picon file name. */
 const PIC = { srp: null, snp: null, norm: null, logos: null, loading: null, busy: false, done: 0, total: 0, hit: 0 };
@@ -5321,7 +5333,7 @@ A['pic-pick'] = async el => {
   S.picons[ch.id] = src; save(); closeModal(); refresh(); toast(t('Logo updated'), 'good');
 };
 
-/* Windows app mode. Runs only inside the MouadDVB window, where the page talks to the real engine.
+/* Windows app mode. Runs only inside the YOURINADVB window, where the page talks to the real engine.
    In a browser this file does nothing and the demo stays as it was reviewed. */
 const Engine = { tuners: [], opened: false, name: '', caps: null, signal: null, stats: {}, lastTune: null, lockWait: 0, retryAt: 0, recording: false, recStart: 0, satipServers: [], satipScanning: false, enigma2Services: [], enigma2Loading: false };
 if (NATIVE) (() => {
@@ -5526,7 +5538,7 @@ if (NATIVE) (() => {
   Object.assign(ICONS, { camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle>' });
   A.snapshot = () => {
     const c = curCh(), name = S.view === 'iptv' && typeof IP !== 'undefined' && IP.cur ? IP.cur.name : c?.name;
-    post({ cmd: 'snapshot', name: name || 'MouadDVB', folder: String(S.settings.snapFolder || '').trim() });
+    post({ cmd: 'snapshot', name: name || 'YOURINADVB', folder: String(S.settings.snapFolder || '').trim() });
   };
   A['snapshot-show'] = () => post({ cmd: 'showSnapshot' });
   /* the list is open: show the new state (the player bar may have been redrawn, so find its button again) */
@@ -5556,7 +5568,7 @@ if (NATIVE) (() => {
       const r = applySatXml(m.text);
       if (S.view === 'satellites' || S.view === 'scan') refresh();
       toast(`${r.sats} ${t('satellites')}, ${r.tps} ${t('transponders')}`, 'good');
-    } catch (e) { toast(t('That file is not a MouadDVB satellite list.'), 'bad'); }
+    } catch (e) { toast(t('That file is not a YOURINADVB satellite list.'), 'bad'); }
   }
   A.detect = el => { if (el?.disabled !== undefined) el.disabled = true; engine('list'); };
   A.detect2 = () => engine('list');
@@ -5678,6 +5690,8 @@ if (NATIVE) (() => {
     /* videoMs: a short moment more for clear video headers, so HD/SD comes from the real picture size */
     const timing = fast ? { timeoutMs: 7000, lockMs: 1800, psiSettleMs: 1500, pollMs: 60, noCarrierMs: 1000, videoMs: 1200 } : { timeoutMs: 9000, lockMs: 3000, psiSettleMs: 3500, pollMs: 150, noCarrierMs: 0, videoMs: 1600 };
     const tp = scan.tps[scan.i], sat = satById(scan.sat);
+    /* inside an encapsulation (descramble, TS-in-TS, then T2-MI) the channel tables arrive later: wait longer */
+    if (tp.t2mi) Object.assign(timing, { timeoutMs: fast ? 14000 : 18000, lockMs: Math.max(timing.lockMs, 4000), psiSettleMs: Math.max(timing.psiSettleMs, 3000), noCarrierMs: 0 });
     /* Auto T2-MI (Abertis): every T2-MI PID the key list has a key for on this frequency is scanned inside, each
        right after this transponder (which is still scanned normally). PIDs from the keys, never guessed. */
     const keyed = tp.t2mi ? [] : t2miKeysForTp(S.biss, tp, sat);
@@ -5734,8 +5748,10 @@ if (NATIVE) (() => {
     (scan.done ||= []).push({ tp: p, ok: !!(m.locked && m.complete && (m.services || []).length), sids: (m.services || []).map(sv => sv.sid) });
     const sl = typeof streamLabel === 'function' ? streamLabel(p) : '';
     const K = m.t2mi?.key;
-    const kst = K ? `  ${t('Key')}: ${K.packets || 0} ${t('packets')}, ${K.scrambled || 0} ${t('scrambled')}, ${K.notDescrambled || 0} ${t('not descrambled')} → ${({ verified: t('Descrambling verified'), failed: t('No T2-MI packets after descrambling: wrong key or wrong PID.'), nocsa: t('FFDecsa.dll did not descramble'), waiting: t('no packets on this PID') })[K.state] || K.state}` : '';
-    const t2 = m.t2mi ? `  T2-MI: ${m.t2mi.frames ? `PLP ${m.t2mi.plp} (${t('found')}: ${(m.t2mi.plps || []).join(', ')})` : t('no T2-MI packets on this PID')}${kst}` : '';
+    /* FFDecsa not loaded at all (missing / wrong DLL) is told apart from a loaded FFDecsa that left packets scrambled */
+    const nocsa = K && K.csaLoaded === false ? `${t('FFDecsa.dll is not loaded')}: ${K.csaError || ''} — ${t('copy the 32-bit FFDecsa.dll beside YOURINADVB')}` : t('FFDecsa.dll did not descramble');
+    const kst = K ? `  ${t('Key')}: ${K.packets || 0} ${t('packets')}, ${K.scrambled || 0} ${t('scrambled')}, ${K.notDescrambled || 0} ${t('not descrambled')} → ${({ verified: t('Descrambling verified'), failed: t('No T2-MI packets after descrambling: wrong key or wrong PID.'), nocsa, waiting: t('no packets on this PID') })[K.state] || K.state}` : '';
+    const t2 = m.t2mi ? `  ${m.t2mi.mode || 'T2-MI'}: ${m.t2mi.frames ? `PLP ${m.t2mi.plp} (${t('found')}: ${(m.t2mi.plps || []).join(', ')})` : m.t2mi.ts ? `${m.t2mi.ts} ${t('inner TS packets')}` : t('no T2-MI packets on this PID')}${kst}` : '';
     const st = m.stream === 'unsupported' ? `  ${t('the driver has no stream ID setting')}` : /^refused/.test(m.stream || '') ? `  ${t('the driver refused the stream ID')}` : '';
     scan.log.unshift(`${p.freq} ${p.pol} ${p.sr}${sl ? ` [${esc(sl)}]` : ''}  ${m.locked ? '<b>lock</b>' : 'no lock'}${m.locked && !m.complete ? ' (incomplete)' : ''}  +${added}${esc(t2)}${esc(st)}`);
     /* Network search: the NIT lists the other transponders of the network on this satellite. */
@@ -5900,7 +5916,7 @@ if (NATIVE) (() => {
   };
 
   /* ---------- Scheduled recordings ----------
-     Checked every few seconds while MouadDVB is open. A due schedule tunes its channel, records from the
+     Checked every few seconds while YOURINADVB is open. A due schedule tunes its channel, records from the
      early margin to the late margin, then repeats daily or weekly, or is removed. */
   const Sched = { active: null };
   function finishTimer(k) {
@@ -5941,10 +5957,10 @@ if (NATIVE) (() => {
   A['win-max'] = () => post({ cmd: 'windowMax' });
   const reallyClose = () => { clearTimeout(saveTimer); epgPersist(true); post({ cmd: 'saveState', json: JSON.stringify(S, secretFilter) }); post({ cmd: 'windowClose' }); };
   A['win-close'] = () => {
-    if (S.settings.confirmExit) confirmBox({ title: t('Close MouadDVB?'), msg: Engine.recording ? t('A recording is running. Closing stops it.') : S.timers.length ? t('Scheduled recordings run only while MouadDVB is open.') : t('Playback stops and the tuner is released.'), yes: t('Close'), onYes: reallyClose });
+    if (S.settings.confirmExit) confirmBox({ title: t('Close YOURINADVB?'), msg: Engine.recording ? t('A recording is running. Closing stops it.') : S.timers.length ? t('Scheduled recordings run only while YOURINADVB is open.') : t('Playback stops and the tuner is released.'), yes: t('Close'), onYes: reallyClose });
     else reallyClose();
   };
-  A.about = () => openModal({ title: 'MouadDVB', width: 480, body: `<dl class="kv dl-plain"><dt>${t('Version')}</dt><dd class="ltr">${esc(Engine.appVersion || '1.3.0')} &nbsp;•&nbsp; NOVA DVB Studio 0.3.0</dd><dt>${t('Tuner')}</dt><dd>${esc(Engine.name || t('No tuner'))}</dd><dt>${t('Extension')}</dt><dd>${esc(Engine.caps?.extension || '—')}</dd><dt>${t('Icons')}</dt><dd>Lucide (ISC)</dd><dt>${t('Video')}</dt><dd>LibVLC (LGPL)</dd><dt>${t('Logos')}</dt><dd>picons project (github.com/picons/picons)</dd></dl>`, foot: `<button class="btn" data-act="logs">${t('Open log folder')}</button><button class="btn primary" data-act="modal-close">${t('Close')}</button>` });
+  A.about = () => openModal({ title: 'YOURINADVB', width: 480, body: `<dl class="kv dl-plain"><dt>${t('Version')}</dt><dd class="ltr">${esc(Engine.appVersion || '1.3.0')} &nbsp;•&nbsp; NOVA DVB Studio 0.3.0</dd><dt>${t('Tuner')}</dt><dd>${esc(Engine.name || t('No tuner'))}</dd><dt>${t('Extension')}</dt><dd>${esc(Engine.caps?.extension || '—')}</dd><dt>${t('Icons')}</dt><dd>Lucide (ISC)</dd><dt>${t('Video')}</dt><dd>LibVLC (LGPL)</dd><dt>${t('Logos')}</dt><dd>picons project (github.com/picons/picons)</dd></dl>`, foot: `<button class="btn" data-act="logs">${t('Open log folder')}</button><button class="btn primary" data-act="modal-close">${t('Close')}</button>` });
   A.logs = () => post({ cmd: 'openLogs' });
   saveFile = async (filename, text) => post({ cmd: 'saveFile', name: filename, text });
   A['pick-folder'] = el => post({ cmd: 'pickFolder', key: el.dataset.v });
@@ -5974,7 +5990,7 @@ if (NATIVE) (() => {
     ['networkts', 'globe', 'Network-TS', 'A transport stream over the network (UDP, multicast, RTP or HTTP).', true],
     ['satip', 'sat', 'SAT>IP', 'A SAT>IP server on your network (discovered automatically or added by hand).', true],
     ['enigma2', 'tv', 'Enigma2', 'A receiver running an Enigma2 image — its channels stream over the network (OpenWebif).', true],
-    ['streamreader', 'zap', 'StreamReader (TBS, TeVii…)', 'Your card through CrazyCat\'s StreamReader.dll: SNR in dB, blind scan (BLScan2) and RF spectrum. Copy the 32-bit StreamReader.dll beside MouadDVB.', true]
+    ['streamreader', 'zap', 'StreamReader (TBS, TeVii…)', 'Your card through CrazyCat\'s StreamReader.dll: SNR in dB, blind scan (BLScan2) and RF spectrum. Copy the 32-bit StreamReader.dll beside YOURINADVB.', true]
   ];
   const TSsr = () => { const s = TS(); return (s.sr ||= { index: 0 }); };
   function streamreaderPanel() {
@@ -5982,7 +5998,7 @@ if (NATIVE) (() => {
     const devs = info?.devices || [];
     let h = `<div class="set-h">${t('StreamReader.dll')}</div>`;
     if (!info) h += `<p class="hint">${t('Looking for StreamReader.dll…')}</p>`;
-    else if (!info.path) h += `<div class="note warn">${ic('alert')}<div>${t('StreamReader.dll was not found. Copy the 32-bit StreamReader.dll (and its StreamReader.ini) into the MouadDVB folder or its engine folder, then look again.')}</div></div>`;
+    else if (!info.path) h += `<div class="note warn">${ic('alert')}<div>${t('StreamReader.dll was not found. Copy the 32-bit StreamReader.dll (and its StreamReader.ini) into the YOURINADVB folder or its engine folder, then look again.')}</div></div>`;
     else h += `<p class="hint ltr">${esc(info.path)}</p>` + (info.error && !devs.length ? `<div class="note warn">${ic('alert')}<div>${esc(info.error)}</div></div>` : '');
     if (devs.length) h += `<div style="display:grid;gap:4px">${devs.map(d => `<div class="row nw" style="min-height:34px"><span class="sp">${esc(d.name)}</span>${live && Number(TSsr().index) === d.index ? stateTag('good', 'In use', 'circle') : `<button class="btn sm primary" data-act="sr-open" data-v="${d.index}">${t('Use this card')}</button>`}</div>`).join('')}</div>`;
     h += `<div class="row"><button class="btn sm" data-act="sr-list">${ic('refresh')}${t('Look again')}</button></div>`;
@@ -6161,7 +6177,7 @@ if (NATIVE) (() => {
         <span class="ts-src-h">${ic(icon)}<b>${t(label)}</b>${tag}</span>
         <span class="sub">${t(desc)}</span></button>`;
     }).join('');
-    let body = `<p class="sub">${t('Choose where MouadDVB reads the transport stream from. The local DVB card stays the default and keeps working as before.')}</p>
+    let body = `<p class="sub">${t('Choose where YOURINADVB reads the transport stream from. The local DVB card stays the default and keeps working as before.')}</p>
       <div class="ts-grid">${cards}</div>`;
     if (picked === 'networkts') body += netForm() + `<div class="set-h">${t('Live monitor')}</div><div class="ts-card" id="ts-monitor">${netMonitorBody()}</div>`;
     else if (picked === 'satip') body += satipPanel();
@@ -6285,7 +6301,7 @@ if (NATIVE) (() => {
     } else if (state === 'downloading') {
       body += `<div class="ts-card"><div class="meter"><div class="bar"><i style="width:${u.pct || 0}%"></i></div><b class="ltr">${u.pct || 0}%</b></div></div>`;
     } else if (state === 'ready') {
-      body += `<p class="hint">${t('The installer is starting. MouadDVB will close and reopen on the new version.')}</p>`;
+      body += `<p class="hint">${t('The installer is starting. YOURINADVB will close and reopen on the new version.')}</p>`;
     } else if (state === 'error') {
       body += `<p class="hint">${t('Could not check for updates.')}${u.error ? ` <span class="ltr">(${esc(u.error)})</span>` : ''}</p>`;
     }
@@ -6392,7 +6408,7 @@ if (NATIVE) (() => {
       toast(t('The card was locked but sent no data. Tuning the transponder again.'), 'warn');
     } else if (!Engine.watchWarned) {
       Engine.watchWarned = true;
-      toast(t('The card keeps stopping the stream. Unplug and reconnect it, or restart MouadDVB.'), 'bad');
+      toast(t('The card keeps stopping the stream. Unplug and reconnect it, or restart YOURINADVB.'), 'bad');
     }
   }
   function updateSignalView(reset = false) {
@@ -6471,7 +6487,7 @@ if (NATIVE) (() => {
         if (S.view === 'preferences') refresh();
         break;
       case 'lav':
-        if (m.state === 'missing') toast(t('LAV Filters were not found, so LibVLC plays the channel. Install LAV Filters or put them in the LAV folder beside MouadDVB.'), 'warn');
+        if (m.state === 'missing') toast(t('LAV Filters were not found, so LibVLC plays the channel. Install LAV Filters or put them in the LAV folder beside YOURINADVB.'), 'warn');
         else if (m.state === 'error') toast(`${t('LAV could not play this channel, so LibVLC plays it.')}${m.error ? ` (${m.error})` : ''}`, 'warn');
         break;
       case 'snapshot':
@@ -6536,7 +6552,7 @@ if (NATIVE) (() => {
       case 'engineExit': Engine.opening = false; Engine.opened = false; Engine.lastTune = null; setMode('nodevice'); toast(t('The tuner engine stopped. Restarting it.'), 'bad'); setTimeout(() => engine('list'), 1500); break;
       case 'error': if (m.cmd === 'open' && Engine.srOpening) {
           Engine.srOpening = false; Engine.opening = false;
-          toast(`${t('StreamReader could not open the card, so MouadDVB uses BDA.')} (${m.message || ''})`, 'warn');
+          toast(`${t('StreamReader could not open the card, so YOURINADVB uses BDA.')} (${m.message || ''})`, 'warn');
           const want = Number(S.settings.device) || 0; Engine.opening = true; engine('open', { index: want });
           break;
         }
@@ -6578,7 +6594,7 @@ if (NATIVE) (() => {
   }, 0);
 })();
 
-/* Trial and license (the Windows app asks the MouadDVB license server; see license-server/).
+/* Trial and license (the Windows app asks the YOURINADVB license server; see license-server/).
    The app itself refuses to play without a valid trial or license (MainWindow.LicenseBlocked); this page shows
    the state, takes a license key and gives the owner's contact. User data is never touched by an expiry. */
 const OWNER = { name: 'Mouad', copyright: '© Mouad — All Rights Reserved', telegram: 'https://t.me/Kingsharing1', handle: '@Kingsharing1' };
@@ -6614,7 +6630,7 @@ function licenseGate() {
   if ($('#lic-gate')) { $('#lic-gate .lic-slot').innerHTML = licenseBody(); return; }
   const el = document.createElement('div');
   el.id = 'lic-gate'; el.className = 'lic-gate'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
-  el.innerHTML = `<div class="lic-card"><div class="lic-brand">${typeof DISH === 'string' ? DISH : ''}<b>MouadDVB</b></div>
+  el.innerHTML = `<div class="lic-card"><div class="lic-brand">${typeof DISH === 'string' ? DISH : ''}<b>YOURINADVB</b></div>
     <h2>${t(LIC.state === 'expired' ? 'The free trial has ended' : 'A license is needed')}</h2>
     <div class="lic-slot">${licenseBody()}</div></div>`;
   document.body.append(el);
@@ -6644,7 +6660,7 @@ if (NATIVE) {
       licenseGate();
     } else if (m.evt === 'licenseResult') {
       LIC.busy = false;
-      const err = { invalid_key: 'This license key is not valid.', other_device: 'This key is already used on another PC. A device change request was sent to the owner.', revoked: 'This license key was cancelled.', offline: 'The license server cannot be reached. Check the internet connection.', signature: 'The answer did not come from the MouadDVB license server.', unconfigured: 'Licensing is not set up in this build' }[m.error];
+      const err = { invalid_key: 'This license key is not valid.', other_device: 'This key is already used on another PC. A device change request was sent to the owner.', revoked: 'This license key was cancelled.', offline: 'The license server cannot be reached. Check the internet connection.', signature: 'The answer did not come from the YOURINADVB license server.', unconfigured: 'Licensing is not set up in this build' }[m.error];
       toast(m.ok ? t('License activated. Thank you!') : t(err || 'The key could not be activated.'), m.ok ? 'good' : 'bad');
       licenseRefreshViews();
     }
@@ -6663,7 +6679,7 @@ A['lic-telegram'] = () => { if (NATIVE) window.chrome.webview.postMessage({ cmd:
 /* Settings: License; About: copyright and owner */
 CATS.splice(CATS.findIndex(c => c[0] === 'language') + 1, 0, ['license', 'key', 'License']);
 CAT_BODY.license = () => `<div class="card" style="padding:14px" id="lic-box">${licenseBody(true)}</div>
-  <div class="set-h">${t('About MouadDVB')}</div><div class="card" style="padding:14px"><p><b>MouadDVB</b> — ${t('by')} ${OWNER.name}</p><p>${esc(OWNER.copyright)}</p><p><a href="#" data-act="lic-telegram">${OWNER.telegram}</a></p></div>`;
+  <div class="set-h">${t('About YOURINADVB')}</div><div class="card" style="padding:14px"><p><b>YOURINADVB</b> — ${t('by')} ${OWNER.name}</p><p>${esc(OWNER.copyright)}</p><p><a href="#" data-act="lic-telegram">${OWNER.telegram}</a></p></div>`;
 {
   const baseAbout = A.about;
   A.about = () => {
@@ -6864,7 +6880,7 @@ SIDE.splice(SIDE.findIndex(x => x[0] === 'recordings'), 0, ['ipaudio', 'radio', 
 VIEWS.push('ipaudio');
 
 if (NATIVE) {
-  /* MouadDVB 1.1 muted the TV while a station played: a mute left from then is undone once */
+  /* YOURINADVB 1.1 muted the TV while a station played: a mute left from then is undone once */
   if (IPA().restoreMute != null) { S.player.muted = !!IPA().restoreMute; delete IPA().restoreMute; }
   /* channel change: a linked station starts; one started by a link stops on another channel. A station the
      viewer started keeps playing over the new channel, whose sound stays off (the app keeps one sound). */
@@ -7224,7 +7240,7 @@ NAV.splice(NAV.findIndex(x => x[0] === 'recordings') + 1, 0, ['iptv', 'globe', '
 VIEWS.push('iptv');
 
 /* ============================================================================
-   Enigma2 receivers (OpenWebif): several boxes, their bouquets and channels watched in MouadDVB (with zapping),
+   Enigma2 receivers (OpenWebif): several boxes, their bouquets and channels watched in YOURINADVB (with zapping),
    a full remote control, and the receiver itself (info, signal, power, message to the TV, its screenshot).
    Requests go through the Windows app (e2Api), which allows only OpenWebif paths and sends the login when set.
    The channel stream comes from the receiver's stream port (8001); the receiver tunes on its own tuner.
@@ -7242,6 +7258,25 @@ const E2_FILTER = { tv: '(type == 1) || (type == 17) || (type == 22) || (type ==
 function e2RootRef(src, stype) {
   const f = E2_FILTER[stype] || E2_FILTER.tv, head = `1:7:${stype === 'radio' ? 2 : 1}:0:0:0:0:0:0:0:`;
   return src === 'sat' ? `${head}${f} FROM SATELLITES ORDER BY satellitePosition` : src === 'prov' ? `${head}${f} FROM PROVIDERS ORDER BY name` : `${head}${f} ORDER BY name`;
+}
+/* OpenWebif gives "<n/a>" as the name of a satellite or provider folder: the name is then read from the reference
+   ("... satellitePosition == 3300" = 30.0°W, "... provider_name == \"Abertis\"", "... userbouquet.x.tv"). */
+function e2Name(name, ref) {
+  const n = String(name || '').trim();
+  if (n && n !== '<n/a>' && n !== 'n/a') return n;
+  const r = String(ref || '');
+  let m = /satellitePosition\s*==\s*(-?\d+)/.exec(r);
+  if (m) {
+    let p = Number(m[1]);
+    if (p > 1800) p -= 3600;
+    const tail = /FROM PROVIDERS/i.test(r) ? ' – Providers' : / New/i.test(r) && /flags/i.test(r) ? ' – New' : '';
+    return `${(Math.abs(p) / 10).toFixed(1)}°${p < 0 ? 'W' : 'E'}${tail}`;
+  }
+  m = /provider_name\s*==\s*"([^"]+)"/.exec(r);
+  if (m) return m[1];
+  m = /"(?:userbouquet|subbouquet)\.([^".]+)\.(?:tv|radio)"/.exec(r);
+  if (m) return m[1];
+  return n || r;
 }
 /* a list entry that opens another list (a satellite, a provider): flag "is directory" in the 2nd field */
 function e2IsDir(ref) { const p = String(ref || '').split(':'); return p.length > 2 && p[0] === '1' && (parseInt(p[1], 10) & 1) === 1; }
@@ -7281,7 +7316,7 @@ function e2ParseServices(text) {
   try {
     const j = JSON.parse(text);
     return (j.services || []).filter(s => s && s.servicereference && !e2IsMarker(s.servicereference))
-      .map(s => ({ ref: s.servicereference, name: s.servicename || s.servicereference, iptv: !!e2StreamOf(s.servicereference), dir: e2IsDir(s.servicereference) }));
+      .map(s => ({ ref: s.servicereference, name: e2Name(s.servicename, s.servicereference), iptv: !!e2StreamOf(s.servicereference), dir: e2IsDir(s.servicereference) }));
   } catch (e) { return []; }
 }
 /* Enigma2 key codes (KEY_* of the Linux input layer, what OpenWebif's remote control expects) */
@@ -7304,6 +7339,11 @@ async function e2Connect() {
   const r = await e2Api('/api/about');
   if (!r.ok) { E2.loading = ''; E2.err = e2Err(r); e2Render(); return; }
   try { E2.info = JSON.parse(r.text).info || null; } catch (e) { E2.info = null; }
+  /* some images report the box only through /api/deviceinfo */
+  if (!E2.info || !E2.info.model) {
+    const d = await e2Api('/api/deviceinfo', b, 15000);
+    try { const j = JSON.parse(d.text || '{}'); const di = j.info || j; if (d.ok && di && (di.model || di.brand)) E2.info = { ...(E2.info || {}), ...di }; } catch (e) { /* keep what /api/about gave */ }
+  }
   E2.infoFor = b.id;
   E2.settings = null; E2.timers = null; E2.movies = null;
   E2.loading = '';
@@ -7329,8 +7369,8 @@ async function e2LoadServices(ref) {
   const r = await e2Api(`/api/getservices?sRef=${encodeURIComponent(ref)}`, undefined, 45000);
   E2.loading = '';
   E2.services = r.ok ? e2ParseServices(r.text) : [];
-  /* some images give the satellite list only through /api/getsatellites */
-  if (!E2.services.length && !E2.stack.length && E2.src === 'sat') {
+  /* some images give the satellite list only through /api/getsatellites (and that one carries the names) */
+  if (!E2.stack.length && E2.src === 'sat' && (!E2.services.length || E2.services.every(x => /^-?\d+\.\d°[EW]/.test(x.name)))) {
     const rs = await e2Api(`/api/getsatellites?stype=${E2.stype}`, undefined, 30000);
     if (rs.ok) { E2.services = e2ParseSatellites(rs.text); if (E2.services.length) { E2.err = ''; e2Render(); return; } }
   }
@@ -7353,7 +7393,7 @@ async function e2LoadEpgNow(ref) {
 function e2ParseSatellites(text) {
   try {
     const j = typeof text === 'string' ? JSON.parse(text) : text;
-    return (j.satellites || []).filter(x => x && x.service).map(x => ({ ref: x.service, name: x.name || x.service, iptv: false, dir: true }));
+    return (j.satellites || []).filter(x => x && x.service).map(x => ({ ref: x.service, name: e2Name(x.name, x.service), iptv: false, dir: true }));
   } catch (e) { return []; }
 }
 function e2OpenDir(svc) { E2.stack.push({ ref: svc.ref, name: svc.name }); e2LoadServices(svc.ref); }
@@ -7413,7 +7453,7 @@ function e2Key(name) {
 let e2LiveT = 0, e2LiveBusy = false;
 function e2LiveTick() {
   clearTimeout(e2LiveT);
-  if (S.view !== 'enigma2' || E2.tab !== 'remote' || E2.live === false || !e2Box() || document.hidden) return;
+  if (S.view !== 'enigma2' || (E2.tab !== 'remote' && E2.tab !== 'box') || E2.live === false || !e2Box() || document.hidden) return;
   if (e2LiveBusy) return;
   e2LiveBusy = true;
   e2Api('/grab?format=jpg&r=720&mode=all', undefined, 10000).then(r => {
@@ -7427,7 +7467,7 @@ function e2LiveTick() {
   });
 }
 
-/* ---------- watching a receiver channel in MouadDVB ---------- */
+/* ---------- watching a receiver channel in YOURINADVB ---------- */
 function e2Watch(svc) {
   const b = e2Box(); if (!b || !svc) return;
   const url = e2StreamOf(svc.ref);
@@ -7550,22 +7590,30 @@ function e2BoxHTML(b) {
   /* every other plain value the receiver reports, so nothing it tells is hidden */
   const shown = new Set(['friendlyname', 'brand', 'model', 'imagedistro', 'imagever', 'enigmaver', 'kernelver', 'chipset', 'mem1', 'mem2', 'uptime', 'webifver', 'driverdate', 'tuners', 'hdd', 'ifaces']);
   const extra = Object.entries(i).filter(([k, v]) => !shown.has(k) && v != null && v !== '' && (typeof v !== 'object')).map(([k, v]) => [k, String(v)]);
-  return `<div class="panes" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start">
+  const st = E2.statusinfo || {};
+  if (E2.statusFor !== b.id) { E2.statusFor = b.id; setTimeout(e2StatusInfo, 0); }
+  if (E2.live !== false) setTimeout(e2LiveTick, 60);
+  /* the receiver as it is now: its own screen live, standby or on, what it shows and records */
+  const live = `<section class="card e2-screen" style="grid-column:1/-1"><div class="row" style="padding:8px 10px;gap:8px"><b class="sp">${t('Receiver screen')}</b>
+      ${st.inStandby != null ? `<span class="badge ${String(st.inStandby) === 'true' ? '' : 'good'}">${t(String(st.inStandby) === 'true' ? 'Standby' : 'On')}</span>` : ''}${String(st.isRecording) === 'true' ? `<span class="badge">${t('Recording')}</span>` : ''}
+      <label class="row" style="gap:6px"><input type="checkbox" data-chg="e2-live" ${E2.live !== false ? 'checked' : ''}>${t('Live')}</label></div>
+    <div class="e2-screen-img">${E2.live !== false ? `<img id="e2-live" alt="${t('Receiver screen')}" ${E2.liveImg ? `src="${E2.liveImg}"` : 'hidden'}>${E2.liveImg ? '' : `<span id="e2-live-wait" class="muted">${t('Loading…')}</span>`}` : `<span class="muted">${t('Live screen is off.')}</span>`}</div></section>`;
+  return `<div class="panes" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start">${live}
     <section class="card pane" style="padding:12px;display:grid;gap:10px"><div class="card-head">${ic('info')}<h2>${t('Receiver')}</h2></div>
       <dl class="kv">${row('Name', i.friendlyname || b.name)}${row('Model', [i.brand, i.model].filter(Boolean).join(' '))}${row('Image', [i.imagedistro, i.imagever].filter(Boolean).join(' '))}
         ${row('Enigma2', i.enigmaver)}${row('Kernel', i.kernelver)}${row('Chipset', i.chipset)}${row('Memory', [i.mem1, i.mem2].filter(Boolean).join(' / '))}${row('Uptime', i.uptime)}
         ${row('Web interface', i.webifver)}${row('Driver date', i.driverdate)}${row('Tuners', tuners)}${row('Hard disk', hdd)}${row('Network', ifaces)}${row('Address', `${b.host}:${b.port}`)}</dl>
       ${extra.length ? `<details><summary>${t('All details')} (${extra.length})</summary><dl class="kv">${extra.map(([k, v]) => `<dt class="ltr">${esc(k)}</dt><dd dir="auto">${esc(v)}</dd>`).join('')}</dl></details>` : ''}
       <div class="card-head">${ic('signal')}<h2>${t('On the receiver now')}</h2><span class="sp"></span><button class="btn sm" data-act="e2-status">${ic('refresh')}${t('Refresh')}</button></div>
-      <dl class="kv">${row('Channel', cur.name)}${row('Programme', now.title)}${row('SNR', sg.snr_db || (sg.snr != null ? `${sg.snr}%` : ''))}${row('AGC', sg.agc != null ? `${sg.agc}%` : '')}${row('BER', sg.ber)}</dl></section>
+      <dl class="kv">${row('Channel', cur.name || st.currservice_station || st.currservice_name)}${row('Now', st.currservice_name && st.currservice_station ? st.currservice_name : '')}${row('Programme', now.title)}${row('SNR', sg.snr_db || (sg.snr != null ? `${sg.snr}%` : ''))}${row('AGC', sg.agc != null ? `${sg.agc}%` : '')}${row('BER', sg.ber)}</dl></section>
     <section class="card pane" style="padding:12px;display:grid;gap:10px"><div class="card-head">${ic('power')}<h2>${t('Power')}</h2></div>
       <div class="row" style="flex-wrap:wrap;gap:6px">
         <button class="btn sm" data-act="e2-power" data-v="0">${t('Standby / wake')}</button><button class="btn sm" data-act="e2-power" data-v="3">${t('Restart the interface')}</button>
         <button class="btn sm" data-act="e2-power" data-v="2">${t('Reboot')}</button><button class="btn sm danger" data-act="e2-power" data-v="1">${t('Deep standby')}</button></div>
       <div class="card-head">${ic('chat')}<h2>${t('Message on the TV')}</h2></div>
       <div class="row" style="gap:6px"><label class="field sp" style="margin:0"><input id="e2-msg" dir="auto" maxlength="200" placeholder="${t('Text shown on the receiver screen')}" aria-label="${t('Message on the TV')}"></label><button class="btn sm primary" data-act="e2-msg">${t('Send')}</button></div>
-      <div class="card-head">${ic('camera')}<h2>${t('Receiver screenshot')}</h2><span class="sp"></span><button class="btn sm" data-act="e2-grab">${ic('refresh')}${t('Take')}</button></div>
-      ${E2.grab ? `<img src="${E2.grab}" alt="${t('Receiver screenshot')}" style="width:100%;border-radius:8px">` : `<p class="hint">${t('Shows what the receiver shows on its TV, picture and menus.')}</p>`}</section></div>`;
+      <div class="card-head">${ic('vol')}<h2>${t('Volume')}</h2><span class="sp"></span>${st.volume != null ? `<span class="muted ltr">${esc(String(st.volume))}${st.muted ? ' 🔇' : ''}</span>` : ''}</div>
+      <div class="row" style="gap:6px"><button class="btn sm" data-act="e2-vol" data-v="down">${ic('min')}</button><button class="btn sm" data-act="e2-vol" data-v="up">${ic('plus')}</button><button class="btn sm" data-act="e2-vol" data-v="mute">${ic('mute')}${t('Mute')}</button></div></section></div>`;
 }
 
 function e2Waiting(v, load, emptyText) {
@@ -7609,6 +7657,13 @@ function e2MoviesHTML() {
       <button class="icon-btn" data-act="e2-movie-del" data-v="${i}" data-tip="${t('Delete')}" aria-label="${t('Delete')}">${ic('trash')}</button></div>`).join('')}</div></section>`;
 }
 
+/* standby, volume, what is on and whether it records (/api/statusinfo) */
+async function e2StatusInfo() {
+  const r = await e2Api('/api/statusinfo', undefined, 10000);
+  try { if (r.ok) E2.statusinfo = JSON.parse(r.text); } catch (e) { /* older images have no statusinfo */ }
+  if (S.view === 'enigma2' && E2.tab === 'box') e2Render();
+}
+
 /* ---------- actions ---------- */
 function e2Form(b) {
   return `<div class="grid2">${field('Name', 'e2name', b.name || '')}${field('Address', 'e2host', b.host || '', 'dir="ltr" placeholder="192.168.1.20"')}</div>
@@ -7634,12 +7689,13 @@ A['e2-edit'] = el => {
 };
 A['e2-save'] = el => e2Save(el.dataset.v);
 A['e2-del'] = el => { const s = E2S(); s.boxes = s.boxes.filter(x => x.id !== el.dataset.v); s.cur = s.boxes[0]?.id || ''; save(); closeModal(); E2.infoFor = ''; E2.err = ''; e2Render(); };
-A['e2-pick-box'] = el => { E2S().cur = el.dataset.v; save(); E2.infoFor = ''; E2.err = ''; E2.grab = ''; E2.settings = null; E2.timers = null; E2.movies = null; e2Render(); };
+A['e2-pick-box'] = el => { E2S().cur = el.dataset.v; save(); E2.infoFor = ''; E2.err = ''; E2.grab = ''; E2.liveImg = ''; E2.statusFor = ''; E2.statusinfo = null; E2.settings = null; E2.timers = null; E2.movies = null; e2Render(); };
 A['e2-connect'] = () => { E2.err = ''; e2Connect(); };
 A['e2-tab'] = el => { E2.tab = el.dataset.v; if (E2.tab === 'box') e2Status(); e2Render(); };
 A['e2-watch'] = el => e2Watch(E2.services.find(s => s.ref === el.dataset.v));
 A['e2-open'] = el => { const d = E2.services.find(s => s.ref === el.dataset.v); if (d) e2OpenDir(d); };
 A['e2-back'] = () => e2Back();
+A['e2-vol'] = el => e2Api(`/api/vol?set=${encodeURIComponent(el.dataset.v)}`, undefined, 6000).then(r => { if (!r.ok) toast(e2Err(r), 'warn'); else setTimeout(e2StatusInfo, 300); });
 A['e2-src'] = el => { E2.src = el.dataset.v; E2.q = ''; e2LoadList(); };
 A['e2-stype'] = el => { E2.stype = el.dataset.v; E2.q = ''; e2LoadList(); };
 A['e2-settings-reload'] = () => e2LoadSettings();
@@ -7715,7 +7771,7 @@ if (typeof NAV !== 'undefined' && !NAV.some(x => x[0] === 'enigma2')) {
 }
 VIEWS.push('enigma2');
 
-if (typeof module !== 'undefined') module.exports = { e2Sid, e2StreamOf, e2StreamUrl, e2ParseBouquets, e2ParseServices, e2IsMarker, e2IsDir, e2RootRef, e2MovieUrl, e2ParseSatellites, E2_KEYS };
+if (typeof module !== 'undefined') module.exports = { e2Sid, e2StreamOf, e2StreamUrl, e2ParseBouquets, e2ParseServices, e2IsMarker, e2IsDir, e2RootRef, e2MovieUrl, e2ParseSatellites, e2Name, E2_KEYS };
 
 /* Weather for a city the user chooses (Settings > Weather). Forecast from MET Norway, city search from
    OpenStreetMap Nominatim; both are asked by the Windows app (WeatherService), which keeps the last forecast so
@@ -7856,7 +7912,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target?.i
 }
 if (NATIVE) { setTimeout(() => wxLoad(), 2500); setInterval(() => wxLoad(), 5 * 60000); }
 
-/* MouadDVB interface changes on top of NOVA DVB Studio: a cleaner live view, the signal panel on demand,
+/* YOURINADVB interface changes on top of NOVA DVB Studio: a cleaner live view, the signal panel on demand,
    and keyboard and mouse control of the picture. */
 
 /* The side menu and the cards beside and under the picture (Signal, guide, quick tools) are off by default:
@@ -7873,7 +7929,7 @@ if (!S.layoutV2) {
   save();
 }
 
-/* MouadDVB 1.1 raised the buffer to 1000 ms, which made every channel change about half a second slower.
+/* YOURINADVB 1.1 raised the buffer to 1000 ms, which made every channel change about half a second slower.
    500 ms is the new default (the buffer is in Settings, Playback, for a channel that stutters). Once. */
 if (!S.settings.bufV3) { if (Number(S.settings.buffer) === 1000) S.settings.buffer = 500; S.settings.bufV3 = true; }
 
@@ -8234,7 +8290,7 @@ onPlayerDrawn = () => { if (ibOn() || IB.last !== 'null') ibRender(); };
 
 /* Plugins. Each one is a folder with plugin.json (id, name, version, permissions, settings, actions)
    and main.js, which receives a "nova" object and may use only what its permissions allow.
-   Built-in plugins ship with MouadDVB; others go in %LOCALAPPDATA%\MouadDVB\addons.
+   Built-in plugins ship with YOURINADVB; others go in %LOCALAPPDATA%\YOURINADVB\addons.
    All are off until turned on in Settings, Plugins. See plugins-guide.md for the full interface. */
 const APP_VERSION = '0.3.0';
 Object.assign(ICONS, {
@@ -8266,7 +8322,7 @@ function perr(p, e) {
   p.error = String(e?.message || e);
   plog(p, `${t('Error')}: ${p.error}`);
 }
-/* Runs plugin code so that a mistake in one plugin never stops MouadDVB or another plugin. */
+/* Runs plugin code so that a mistake in one plugin never stops YOURINADVB or another plugin. */
 function guard(p, fn, ...args) {
   try {
     const r = fn(...args);
@@ -8375,7 +8431,7 @@ function pluginEmit(ev, data) {
   for (const p of PL.list) if (p.running) for (const [e, fn] of p.rt.subs) if (e === ev) guard(p, fn, data);
 }
 
-/* Reads a manifest and checks the fields MouadDVB relies on. */
+/* Reads a manifest and checks the fields YOURINADVB relies on. */
 function readManifest(raw) {
   const m = typeof raw === 'string' ? JSON.parse(raw) : raw;
   if (!m || !/^[a-z0-9][a-z0-9._-]{1,59}$/.test(m.id || '')) throw new Error(t('plugin.json needs an id of lower-case letters, digits, dots or dashes'));
@@ -8440,7 +8496,7 @@ function plugCard(p) {
       ${!p.builtin && NATIVE ? `<button class="btn sm danger" data-act="plug-remove" data-v="${esc(p.dir || m.id)}">${ic('trash')}${t('Remove')}</button>` : ''}</div>
   </article>`;
 }
-CAT_BODY.plugins = () => `<div class="ib-sample">${ic('plug')}<span>${t('Plugins add features to MouadDVB. Each one asks only for what it needs, and stays off until you turn it on.')}</span></div>
+CAT_BODY.plugins = () => `<div class="ib-sample">${ic('plug')}<span>${t('Plugins add features to YOURINADVB. Each one asks only for what it needs, and stays off until you turn it on.')}</span></div>
   <div class="row">${NATIVE ? `<button class="btn sm primary" data-act="plug-install">${ic('upload')}${t('Install plugin (.zip)')}</button><button class="btn sm" data-act="plug-folder">${ic('folder')}${t('Open plugins folder')}</button><button class="btn sm" data-act="plug-reload">${ic('refresh')}${t('Reload plugins')}</button>` : `<span class="hint">${t('Plugins from a folder load in the Windows app.')}</span>`}<button class="btn sm" data-act="plug-guide">${ic('text')}${t('How to write a plugin')}</button></div>
   <div class="plugs">${PL.list.map(plugCard).join('') || `<div class="empty">${ic('plug')}<span>${t('No plugins')}</span></div>`}</div>`;
 CATS.splice(CATS.findIndex(c => c[0] === 'picons') + 1, 0, ['plugins', 'plug', 'Plugins']);
@@ -8459,7 +8515,7 @@ CHG['plug-on'] = el => {
   if (!risky.length) { setPluginOn(p, true); return; }
   el.checked = false;
   confirmBox({ title: `${t('Turn on')} ${t(p.manifest.name)}?`,
-    msg: `${t('This plugin asks to')}: ${risky.map(k => t(PERMS[k][1])).join(', ')}. ${t(p.builtin ? 'It comes with MouadDVB.' : 'Turn it on only if you trust where it came from.')}`,
+    msg: `${t('This plugin asks to')}: ${risky.map(k => t(PERMS[k][1])).join(', ')}. ${t(p.builtin ? 'It comes with YOURINADVB.' : 'Turn it on only if you trust where it came from.')}`,
     yes: t('Turn on'), danger: false, onYes: () => setPluginOn(p, true) });
 };
 CHG['plug-set'] = el => {
@@ -8492,7 +8548,7 @@ A['plug-install'] = async () => {
   if (r.ok) toast(`${t('Plugin installed')}: ${r.dir}. ${t('Turn it on below.')}`, 'good');
   else toast(`${t('The plugin could not be installed')}: ${r.error || ''}`, 'bad');
 };
-A['plug-guide'] = () => openModal({ title: t('How to write a plugin'), width: 640, body: `<p class="sub">${t('Make a folder in the plugins folder with two files. MouadDVB lists it after Reload plugins.')}</p>
+A['plug-guide'] = () => openModal({ title: t('How to write a plugin'), width: 640, body: `<p class="sub">${t('Make a folder in the plugins folder with two files. YOURINADVB lists it after Reload plugins.')}</p>
   <pre class="plug-log" dir="ltr">plugin.json
 {
   "id": "my-plugin",
@@ -8525,12 +8581,12 @@ if (NATIVE) {
   });
 }
 
-/* Plugins that come with MouadDVB. They use the same "nova" interface as plugins from the folder,
+/* Plugins that come with YOURINADVB. They use the same "nova" interface as plugins from the folder,
    so they double as working examples. */
 const BUILTIN_PLUGINS = [
   {
     manifest: {
-      id: 'nova.guide-sources', name: 'Extra guide sources', version: '1.0.0', author: 'MouadDVB', icon: 'cal',
+      id: 'nova.guide-sources', name: 'Extra guide sources', version: '1.0.0', author: 'YOURINADVB', icon: 'cal',
       description: 'Adds programs from one or more XMLTV addresses to the guide, next to the broadcast listings, and refreshes them on a schedule.',
       permissions: ['epg', 'http'],
       settings: [
@@ -8561,7 +8617,7 @@ const BUILTIN_PLUGINS = [
   },
   {
     manifest: {
-      id: 'nova.lan-stream', name: 'Stream to the network', version: '1.0.0', author: 'MouadDVB', icon: 'cast',
+      id: 'nova.lan-stream', name: 'Stream to the network', version: '1.0.0', author: 'YOURINADVB', icon: 'cast',
       description: 'Sends the channel on screen to other devices at home. Open the address in VLC, Kodi or a TV app. The transponder address carries every channel on it.',
       permissions: ['server', 'channels'],
       settings: [{ key: 'port', label: 'Port', type: 'number', default: 8001, help: 'Change it if another program uses this port.' }],
@@ -8583,8 +8639,8 @@ const BUILTIN_PLUGINS = [
   },
   {
     manifest: {
-      id: 'nova.phone-remote', name: 'Phone remote', version: '1.0.0', author: 'MouadDVB', icon: 'phone',
-      description: 'Control MouadDVB from a phone on the same network: channel list, up and down, volume, info bar and recording. The phone needs the PIN shown here.',
+      id: 'nova.phone-remote', name: 'Phone remote', version: '1.0.0', author: 'YOURINADVB', icon: 'phone',
+      description: 'Control YOURINADVB from a phone on the same network: channel list, up and down, volume, info bar and recording. The phone needs the PIN shown here.',
       permissions: ['server', 'channels', 'player'],
       settings: [
         { key: 'port', label: 'Port', type: 'number', default: 8080 },
@@ -8595,7 +8651,7 @@ const BUILTIN_PLUGINS = [
     main(nova) {
       const state = () => {
         const s = nova.player.state();
-        return { app: 'MouadDVB', channel: s.channel, playing: s.playing, volume: s.volume, muted: s.muted, recording: s.recording, now: s.now,
+        return { app: 'YOURINADVB', channel: s.channel, playing: s.playing, volume: s.volume, muted: s.muted, recording: s.recording, now: s.now,
           channels: nova.channels().slice(0, 800).map(c => ({ id: c.id, name: c.name, number: c.number, type: c.type })) };
       };
       const push = () => nova.server.remoteState(state());
@@ -8630,7 +8686,7 @@ const BUILTIN_PLUGINS = [
   },
   {
     manifest: {
-      id: 'nova.after-recording', name: 'After recording', version: '1.0.0', author: 'MouadDVB', icon: 'terminal',
+      id: 'nova.after-recording', name: 'After recording', version: '1.0.0', author: 'YOURINADVB', icon: 'terminal',
       description: 'When a recording ends, turns it into MP4 with FFmpeg (no quality loss), or runs a program of your choice on it.',
       permissions: ['exec', 'recordings'],
       settings: [

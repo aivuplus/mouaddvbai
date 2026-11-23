@@ -8,12 +8,12 @@ js = ''.join((src / f).read_text(encoding='utf-8') + '\n' for f in [
     'icons.js', 'data.js', 'i18n.js', 'i18n-more.js', 'i18n-plugins.js', 'i18n-mouad.js', 'core.js', 'biss.js', 'video.js', 'shell.js',
     'screens/tuning.js', 'screens/library.js', 'screens/access.js', 'screens/system.js',
     'scanmerge.js', 'satini.js', 'm3u.js', 'epg.js', 'translate.js', 'picons-online.js', 'native.js', 'license.js', 'ipaudio.js', 'iptv.js', 'enigma2.js', 'weather.js', 'mouad-ui.js', 'infobar.js', 'plugins.js', 'plugins-builtin.js', 'boot.js'])
-WEB_HEAD = '''<title>MouadDVB</title>
+WEB_HEAD = '''<title>YOURINADVB</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap">'''
 fonts = src / 'fonts.css'
-APP_HEAD = '''<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MouadDVB</title><style>[hidden]{display:none!important}''' + (fonts.read_text(encoding='utf-8') if fonts.exists() else '') + '''</style></head><body>'''
+APP_HEAD = '''<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YOURINADVB</title><style>[hidden]{display:none!important}''' + (fonts.read_text(encoding='utf-8') if fonts.exists() else '') + '''</style></head><body>'''
 body = f'''<style>
 {css}
 </style>

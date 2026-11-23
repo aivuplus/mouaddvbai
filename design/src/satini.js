@@ -52,7 +52,7 @@ function parseSatIni(text, fileName) {
   return [{ name: clean || `${Math.abs(lon).toFixed(1)}°${dir}`, lon, tps: [...tps.values()].sort((a, b) => a.freq - b.freq || a.pol.localeCompare(b.pol)) }];
 }
 
-/* One satellite (MouadDVB shape: pos + dir, tps with fec '3/4', std, mod) as an .ini list that parseSatIni reads back.
+/* One satellite (YOURINADVB shape: pos + dir, tps with fec '3/4', std, mod) as an .ini list that parseSatIni reads back.
    Multistream / T2-MI settings have no place in this format and are left out. */
 function satToIni(sat) {
   const lon = (Number(sat.pos) || 0) * (sat.dir === 'W' ? -1 : 1);

@@ -1,7 +1,7 @@
 /* BISS keys: format checks, JSON import/export and matching a key to the channel being played.
    No DOM and no global state here, so tests run it directly in Node (tests/ui/biss.test.cjs).
 
-   What a key record holds (MouadDVB JSON, older files stay readable):
+   What a key record holds (YOURINADVB JSON, older files stay readable):
      id, label, key, status, target          stored as before; target = a channel id or transponder id of this list
      satpos, frequency, polarity, pid, sid,  identity fields a key file may carry; kept exactly as they came
      onid, tsid
@@ -36,7 +36,7 @@ function bissCheck(raw) {
   const k = bissHex(raw);
   if (!k) return { ok: false, code: 'empty', msg: 'Enter a key.' };
   if (!/^[0-9A-F]+$/.test(k)) return { ok: false, code: 'chars', msg: 'Use only 0-9 and A-F.' };
-  if (k.length === 32) return { ok: false, unsupported: true, code: 'biss2', msg: 'This is a 32-digit BISS2 (AES-128) key. MouadDVB descrambles DVB-CSA only (FFDecsa.dll), so it cannot use this key.' };
+  if (k.length === 32) return { ok: false, unsupported: true, code: 'biss2', msg: 'This is a 32-digit BISS2 (AES-128) key. YOURINADVB descrambles DVB-CSA only (FFDecsa.dll), so it cannot use this key.' };
   if (k.length !== 12 && k.length !== 16) return { ok: false, code: 'length', msg: 'A BISS key has 12 or 16 hex digits.' };
   const b = k.match(/../g).map(x => parseInt(x, 16));
   const sum = a => (a[0] + a[1] + a[2]) & 255, hx = n => n.toString(16).toUpperCase().padStart(2, '0');
@@ -51,7 +51,7 @@ const bissEnabled = b => !/^(disabled|off|inactive|false|0)$/i.test(String(b?.st
 /* ---------- reading identity fields written in different ways ---------- */
 const bissNum = v => (v === '' || v == null || Number.isNaN(Number(v)) ? null : Number(v));
 const wrapTenths = t => (t > 1800 ? t - 3600 : t < -1800 ? t + 3600 : t);
-/* MouadDVB's own position: tenths of a degree, east positive. */
+/* YOURINADVB's own position: tenths of a degree, east positive. */
 const satTenths = sat => (sat ? Math.round((Number(sat.pos) || 0) * 10) * (sat.dir === 'W' ? -1 : 1) : null);
 
 /* Every position a satpos value could mean. "19.2E" and "30.0W" are exact. A bare number is not: "3300" can be
@@ -100,7 +100,7 @@ function idReadings(v) {
 }
 const firstOf = (o, names) => { for (const n of names) if (o[n] != null && o[n] !== '') return o[n]; return null; };
 
-/* Identity written in the key record by a file (not by MouadDVB's own link). */
+/* Identity written in the key record by a file (not by YOURINADVB's own link). */
 function fileIdentity(b) {
   return {
     sat: satposReadings(firstOf(b, ['satpos', 'orbital', 'position'])),
@@ -390,7 +390,7 @@ const bissSame = (a, b) => bissCheck(a.key).key === bissCheck(b.key).key && biss
 const bissClash = (a, b) => bissBinding(a) !== 'none' && bissBinding(a) === bissBinding(b) && bissCheck(a.key).key !== bissCheck(b.key).key;
 
 /**
- * Reads a key file. Accepts { biss: [...] } (MouadDVB export), { keys: [...] } or a plain array.
+ * Reads a key file. Accepts { biss: [...] } (YOURINADVB export), { keys: [...] } or a plain array.
  * Records are kept whole (every field), the key is normalized to 16 upper-case digits.
  * Returns { added: [records], duplicates, clashes: [labels], invalid: [{ label, reason }], unsupported: [labels] }.
  * Throws Error('shape') when the file holds no key list at all.
@@ -465,7 +465,7 @@ function bissExport(keys) {
     for (const [f, v] of Object.entries(b)) if (!(f in o)) o[f] = v;
     return o;
   });
-  return { app: 'MouadDVB', kind: 'biss', version: 2, biss };
+  return { app: 'YOURINADVB', kind: 'biss', version: 2, biss };
 }
 
 if (typeof module !== 'undefined') module.exports = { bissCheck, bissEnabled, satposReadings, freqMHz, polOf, idReadings, fileIdentity, satTenths, bissLinkFor, bissScore, bissFor, bissForT2mi, decapPidForTp, t2miLabelIdentity, t2miKeyIdentity, t2miKeysForTp, caSystemName, caSystemsLabel, bissResolve, bissResolveAll, bissBinding, bissSame, bissClash, bissImport, bissImportKeyFile, bissExport, knownIds, tpOfChannel };

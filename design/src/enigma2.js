@@ -1,5 +1,5 @@
 /* ============================================================================
-   Enigma2 receivers (OpenWebif): several boxes, their bouquets and channels watched in MouadDVB (with zapping),
+   Enigma2 receivers (OpenWebif): several boxes, their bouquets and channels watched in YOURINADVB (with zapping),
    a full remote control, and the receiver itself (info, signal, power, message to the TV, its screenshot).
    Requests go through the Windows app (e2Api), which allows only OpenWebif paths and sends the login when set.
    The channel stream comes from the receiver's stream port (8001); the receiver tunes on its own tuner.
@@ -17,6 +17,25 @@ const E2_FILTER = { tv: '(type == 1) || (type == 17) || (type == 22) || (type ==
 function e2RootRef(src, stype) {
   const f = E2_FILTER[stype] || E2_FILTER.tv, head = `1:7:${stype === 'radio' ? 2 : 1}:0:0:0:0:0:0:0:`;
   return src === 'sat' ? `${head}${f} FROM SATELLITES ORDER BY satellitePosition` : src === 'prov' ? `${head}${f} FROM PROVIDERS ORDER BY name` : `${head}${f} ORDER BY name`;
+}
+/* OpenWebif gives "<n/a>" as the name of a satellite or provider folder: the name is then read from the reference
+   ("... satellitePosition == 3300" = 30.0°W, "... provider_name == \"Abertis\"", "... userbouquet.x.tv"). */
+function e2Name(name, ref) {
+  const n = String(name || '').trim();
+  if (n && n !== '<n/a>' && n !== 'n/a') return n;
+  const r = String(ref || '');
+  let m = /satellitePosition\s*==\s*(-?\d+)/.exec(r);
+  if (m) {
+    let p = Number(m[1]);
+    if (p > 1800) p -= 3600;
+    const tail = /FROM PROVIDERS/i.test(r) ? ' – Providers' : / New/i.test(r) && /flags/i.test(r) ? ' – New' : '';
+    return `${(Math.abs(p) / 10).toFixed(1)}°${p < 0 ? 'W' : 'E'}${tail}`;
+  }
+  m = /provider_name\s*==\s*"([^"]+)"/.exec(r);
+  if (m) return m[1];
+  m = /"(?:userbouquet|subbouquet)\.([^".]+)\.(?:tv|radio)"/.exec(r);
+  if (m) return m[1];
+  return n || r;
 }
 /* a list entry that opens another list (a satellite, a provider): flag "is directory" in the 2nd field */
 function e2IsDir(ref) { const p = String(ref || '').split(':'); return p.length > 2 && p[0] === '1' && (parseInt(p[1], 10) & 1) === 1; }
@@ -56,7 +75,7 @@ function e2ParseServices(text) {
   try {
     const j = JSON.parse(text);
     return (j.services || []).filter(s => s && s.servicereference && !e2IsMarker(s.servicereference))
-      .map(s => ({ ref: s.servicereference, name: s.servicename || s.servicereference, iptv: !!e2StreamOf(s.servicereference), dir: e2IsDir(s.servicereference) }));
+      .map(s => ({ ref: s.servicereference, name: e2Name(s.servicename, s.servicereference), iptv: !!e2StreamOf(s.servicereference), dir: e2IsDir(s.servicereference) }));
   } catch (e) { return []; }
 }
 /* Enigma2 key codes (KEY_* of the Linux input layer, what OpenWebif's remote control expects) */
@@ -79,6 +98,11 @@ async function e2Connect() {
   const r = await e2Api('/api/about');
   if (!r.ok) { E2.loading = ''; E2.err = e2Err(r); e2Render(); return; }
   try { E2.info = JSON.parse(r.text).info || null; } catch (e) { E2.info = null; }
+  /* some images report the box only through /api/deviceinfo */
+  if (!E2.info || !E2.info.model) {
+    const d = await e2Api('/api/deviceinfo', b, 15000);
+    try { const j = JSON.parse(d.text || '{}'); const di = j.info || j; if (d.ok && di && (di.model || di.brand)) E2.info = { ...(E2.info || {}), ...di }; } catch (e) { /* keep what /api/about gave */ }
+  }
   E2.infoFor = b.id;
   E2.settings = null; E2.timers = null; E2.movies = null;
   E2.loading = '';
@@ -104,8 +128,8 @@ async function e2LoadServices(ref) {
   const r = await e2Api(`/api/getservices?sRef=${encodeURIComponent(ref)}`, undefined, 45000);
   E2.loading = '';
   E2.services = r.ok ? e2ParseServices(r.text) : [];
-  /* some images give the satellite list only through /api/getsatellites */
-  if (!E2.services.length && !E2.stack.length && E2.src === 'sat') {
+  /* some images give the satellite list only through /api/getsatellites (and that one carries the names) */
+  if (!E2.stack.length && E2.src === 'sat' && (!E2.services.length || E2.services.every(x => /^-?\d+\.\d°[EW]/.test(x.name)))) {
     const rs = await e2Api(`/api/getsatellites?stype=${E2.stype}`, undefined, 30000);
     if (rs.ok) { E2.services = e2ParseSatellites(rs.text); if (E2.services.length) { E2.err = ''; e2Render(); return; } }
   }
@@ -128,7 +152,7 @@ async function e2LoadEpgNow(ref) {
 function e2ParseSatellites(text) {
   try {
     const j = typeof text === 'string' ? JSON.parse(text) : text;
-    return (j.satellites || []).filter(x => x && x.service).map(x => ({ ref: x.service, name: x.name || x.service, iptv: false, dir: true }));
+    return (j.satellites || []).filter(x => x && x.service).map(x => ({ ref: x.service, name: e2Name(x.name, x.service), iptv: false, dir: true }));
   } catch (e) { return []; }
 }
 function e2OpenDir(svc) { E2.stack.push({ ref: svc.ref, name: svc.name }); e2LoadServices(svc.ref); }
@@ -188,7 +212,7 @@ function e2Key(name) {
 let e2LiveT = 0, e2LiveBusy = false;
 function e2LiveTick() {
   clearTimeout(e2LiveT);
-  if (S.view !== 'enigma2' || E2.tab !== 'remote' || E2.live === false || !e2Box() || document.hidden) return;
+  if (S.view !== 'enigma2' || (E2.tab !== 'remote' && E2.tab !== 'box') || E2.live === false || !e2Box() || document.hidden) return;
   if (e2LiveBusy) return;
   e2LiveBusy = true;
   e2Api('/grab?format=jpg&r=720&mode=all', undefined, 10000).then(r => {
@@ -202,7 +226,7 @@ function e2LiveTick() {
   });
 }
 
-/* ---------- watching a receiver channel in MouadDVB ---------- */
+/* ---------- watching a receiver channel in YOURINADVB ---------- */
 function e2Watch(svc) {
   const b = e2Box(); if (!b || !svc) return;
   const url = e2StreamOf(svc.ref);
@@ -325,22 +349,30 @@ function e2BoxHTML(b) {
   /* every other plain value the receiver reports, so nothing it tells is hidden */
   const shown = new Set(['friendlyname', 'brand', 'model', 'imagedistro', 'imagever', 'enigmaver', 'kernelver', 'chipset', 'mem1', 'mem2', 'uptime', 'webifver', 'driverdate', 'tuners', 'hdd', 'ifaces']);
   const extra = Object.entries(i).filter(([k, v]) => !shown.has(k) && v != null && v !== '' && (typeof v !== 'object')).map(([k, v]) => [k, String(v)]);
-  return `<div class="panes" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start">
+  const st = E2.statusinfo || {};
+  if (E2.statusFor !== b.id) { E2.statusFor = b.id; setTimeout(e2StatusInfo, 0); }
+  if (E2.live !== false) setTimeout(e2LiveTick, 60);
+  /* the receiver as it is now: its own screen live, standby or on, what it shows and records */
+  const live = `<section class="card e2-screen" style="grid-column:1/-1"><div class="row" style="padding:8px 10px;gap:8px"><b class="sp">${t('Receiver screen')}</b>
+      ${st.inStandby != null ? `<span class="badge ${String(st.inStandby) === 'true' ? '' : 'good'}">${t(String(st.inStandby) === 'true' ? 'Standby' : 'On')}</span>` : ''}${String(st.isRecording) === 'true' ? `<span class="badge">${t('Recording')}</span>` : ''}
+      <label class="row" style="gap:6px"><input type="checkbox" data-chg="e2-live" ${E2.live !== false ? 'checked' : ''}>${t('Live')}</label></div>
+    <div class="e2-screen-img">${E2.live !== false ? `<img id="e2-live" alt="${t('Receiver screen')}" ${E2.liveImg ? `src="${E2.liveImg}"` : 'hidden'}>${E2.liveImg ? '' : `<span id="e2-live-wait" class="muted">${t('Loading…')}</span>`}` : `<span class="muted">${t('Live screen is off.')}</span>`}</div></section>`;
+  return `<div class="panes" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start">${live}
     <section class="card pane" style="padding:12px;display:grid;gap:10px"><div class="card-head">${ic('info')}<h2>${t('Receiver')}</h2></div>
       <dl class="kv">${row('Name', i.friendlyname || b.name)}${row('Model', [i.brand, i.model].filter(Boolean).join(' '))}${row('Image', [i.imagedistro, i.imagever].filter(Boolean).join(' '))}
         ${row('Enigma2', i.enigmaver)}${row('Kernel', i.kernelver)}${row('Chipset', i.chipset)}${row('Memory', [i.mem1, i.mem2].filter(Boolean).join(' / '))}${row('Uptime', i.uptime)}
         ${row('Web interface', i.webifver)}${row('Driver date', i.driverdate)}${row('Tuners', tuners)}${row('Hard disk', hdd)}${row('Network', ifaces)}${row('Address', `${b.host}:${b.port}`)}</dl>
       ${extra.length ? `<details><summary>${t('All details')} (${extra.length})</summary><dl class="kv">${extra.map(([k, v]) => `<dt class="ltr">${esc(k)}</dt><dd dir="auto">${esc(v)}</dd>`).join('')}</dl></details>` : ''}
       <div class="card-head">${ic('signal')}<h2>${t('On the receiver now')}</h2><span class="sp"></span><button class="btn sm" data-act="e2-status">${ic('refresh')}${t('Refresh')}</button></div>
-      <dl class="kv">${row('Channel', cur.name)}${row('Programme', now.title)}${row('SNR', sg.snr_db || (sg.snr != null ? `${sg.snr}%` : ''))}${row('AGC', sg.agc != null ? `${sg.agc}%` : '')}${row('BER', sg.ber)}</dl></section>
+      <dl class="kv">${row('Channel', cur.name || st.currservice_station || st.currservice_name)}${row('Now', st.currservice_name && st.currservice_station ? st.currservice_name : '')}${row('Programme', now.title)}${row('SNR', sg.snr_db || (sg.snr != null ? `${sg.snr}%` : ''))}${row('AGC', sg.agc != null ? `${sg.agc}%` : '')}${row('BER', sg.ber)}</dl></section>
     <section class="card pane" style="padding:12px;display:grid;gap:10px"><div class="card-head">${ic('power')}<h2>${t('Power')}</h2></div>
       <div class="row" style="flex-wrap:wrap;gap:6px">
         <button class="btn sm" data-act="e2-power" data-v="0">${t('Standby / wake')}</button><button class="btn sm" data-act="e2-power" data-v="3">${t('Restart the interface')}</button>
         <button class="btn sm" data-act="e2-power" data-v="2">${t('Reboot')}</button><button class="btn sm danger" data-act="e2-power" data-v="1">${t('Deep standby')}</button></div>
       <div class="card-head">${ic('chat')}<h2>${t('Message on the TV')}</h2></div>
       <div class="row" style="gap:6px"><label class="field sp" style="margin:0"><input id="e2-msg" dir="auto" maxlength="200" placeholder="${t('Text shown on the receiver screen')}" aria-label="${t('Message on the TV')}"></label><button class="btn sm primary" data-act="e2-msg">${t('Send')}</button></div>
-      <div class="card-head">${ic('camera')}<h2>${t('Receiver screenshot')}</h2><span class="sp"></span><button class="btn sm" data-act="e2-grab">${ic('refresh')}${t('Take')}</button></div>
-      ${E2.grab ? `<img src="${E2.grab}" alt="${t('Receiver screenshot')}" style="width:100%;border-radius:8px">` : `<p class="hint">${t('Shows what the receiver shows on its TV, picture and menus.')}</p>`}</section></div>`;
+      <div class="card-head">${ic('vol')}<h2>${t('Volume')}</h2><span class="sp"></span>${st.volume != null ? `<span class="muted ltr">${esc(String(st.volume))}${st.muted ? ' 🔇' : ''}</span>` : ''}</div>
+      <div class="row" style="gap:6px"><button class="btn sm" data-act="e2-vol" data-v="down">${ic('min')}</button><button class="btn sm" data-act="e2-vol" data-v="up">${ic('plus')}</button><button class="btn sm" data-act="e2-vol" data-v="mute">${ic('mute')}${t('Mute')}</button></div></section></div>`;
 }
 
 function e2Waiting(v, load, emptyText) {
@@ -384,6 +416,13 @@ function e2MoviesHTML() {
       <button class="icon-btn" data-act="e2-movie-del" data-v="${i}" data-tip="${t('Delete')}" aria-label="${t('Delete')}">${ic('trash')}</button></div>`).join('')}</div></section>`;
 }
 
+/* standby, volume, what is on and whether it records (/api/statusinfo) */
+async function e2StatusInfo() {
+  const r = await e2Api('/api/statusinfo', undefined, 10000);
+  try { if (r.ok) E2.statusinfo = JSON.parse(r.text); } catch (e) { /* older images have no statusinfo */ }
+  if (S.view === 'enigma2' && E2.tab === 'box') e2Render();
+}
+
 /* ---------- actions ---------- */
 function e2Form(b) {
   return `<div class="grid2">${field('Name', 'e2name', b.name || '')}${field('Address', 'e2host', b.host || '', 'dir="ltr" placeholder="192.168.1.20"')}</div>
@@ -409,12 +448,13 @@ A['e2-edit'] = el => {
 };
 A['e2-save'] = el => e2Save(el.dataset.v);
 A['e2-del'] = el => { const s = E2S(); s.boxes = s.boxes.filter(x => x.id !== el.dataset.v); s.cur = s.boxes[0]?.id || ''; save(); closeModal(); E2.infoFor = ''; E2.err = ''; e2Render(); };
-A['e2-pick-box'] = el => { E2S().cur = el.dataset.v; save(); E2.infoFor = ''; E2.err = ''; E2.grab = ''; E2.settings = null; E2.timers = null; E2.movies = null; e2Render(); };
+A['e2-pick-box'] = el => { E2S().cur = el.dataset.v; save(); E2.infoFor = ''; E2.err = ''; E2.grab = ''; E2.liveImg = ''; E2.statusFor = ''; E2.statusinfo = null; E2.settings = null; E2.timers = null; E2.movies = null; e2Render(); };
 A['e2-connect'] = () => { E2.err = ''; e2Connect(); };
 A['e2-tab'] = el => { E2.tab = el.dataset.v; if (E2.tab === 'box') e2Status(); e2Render(); };
 A['e2-watch'] = el => e2Watch(E2.services.find(s => s.ref === el.dataset.v));
 A['e2-open'] = el => { const d = E2.services.find(s => s.ref === el.dataset.v); if (d) e2OpenDir(d); };
 A['e2-back'] = () => e2Back();
+A['e2-vol'] = el => e2Api(`/api/vol?set=${encodeURIComponent(el.dataset.v)}`, undefined, 6000).then(r => { if (!r.ok) toast(e2Err(r), 'warn'); else setTimeout(e2StatusInfo, 300); });
 A['e2-src'] = el => { E2.src = el.dataset.v; E2.q = ''; e2LoadList(); };
 A['e2-stype'] = el => { E2.stype = el.dataset.v; E2.q = ''; e2LoadList(); };
 A['e2-settings-reload'] = () => e2LoadSettings();
@@ -490,4 +530,4 @@ if (typeof NAV !== 'undefined' && !NAV.some(x => x[0] === 'enigma2')) {
 }
 VIEWS.push('enigma2');
 
-if (typeof module !== 'undefined') module.exports = { e2Sid, e2StreamOf, e2StreamUrl, e2ParseBouquets, e2ParseServices, e2IsMarker, e2IsDir, e2RootRef, e2MovieUrl, e2ParseSatellites, E2_KEYS };
+if (typeof module !== 'undefined') module.exports = { e2Sid, e2StreamOf, e2StreamUrl, e2ParseBouquets, e2ParseServices, e2IsMarker, e2IsDir, e2RootRef, e2MovieUrl, e2ParseSatellites, e2Name, E2_KEYS };
