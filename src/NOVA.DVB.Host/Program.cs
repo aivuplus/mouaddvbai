@@ -105,6 +105,9 @@ internal static class Program
             case "satipDiscover":
                 SatIpDiscover(c);
                 break;
+            case "satipProbe":
+                SatIpProbe(c);
+                break;
             case "enigma2Load":
                 Enigma2Load(c);
                 break;
@@ -151,7 +154,8 @@ internal static class Program
                     if (_tuner is NetworkTsTuner net)               // live monitor for a network source (no RF signal)
                         o["net"] = new JsonObject { ["bytes"] = net.BytesReceived, ["packets"] = net.PacketsReceived, ["reconnects"] = net.Reconnects, ["errors"] = net.Errors, ["idleMs"] = net.IdleMs, ["lastError"] = net.LastError };
                     if (_tuner is SatIpTuner sat)                   // live monitor for a SAT>IP source (RTSP + TS)
-                        o["satip"] = new JsonObject { ["state"] = sat.RtspState, ["session"] = sat.SessionId, ["bytes"] = sat.BytesReceived, ["packets"] = sat.PacketsReceived, ["errors"] = sat.Errors, ["idleMs"] = sat.IdleMs };
+                        o["satip"] = new JsonObject { ["state"] = sat.RtspState, ["session"] = sat.SessionId, ["bytes"] = sat.BytesReceived, ["packets"] = sat.PacketsReceived, ["errors"] = sat.Errors, ["idleMs"] = sat.IdleMs,
+                            ["lastError"] = sat.LastError, ["playingMs"] = sat.PlayingMs, ["rtpPort"] = sat.RtpPort };
                     Emit("signal", o);
                 }
                 if (!((bool?)c["fast"] ?? false)) EmitPlugins();
@@ -246,6 +250,41 @@ internal static class Program
     }
 
     /// <summary>Discovers SAT&gt;IP servers on the network (SSDP) off the command thread, then emits the list.</summary>
+    /// <summary>
+    /// Is there a SAT&gt;IP (RTSP) server at this address? Connects to the RTSP port and sends OPTIONS. The answer tells
+    /// apart a wrong address, a device without a SAT&gt;IP server (connection refused / no answer) and a real server.
+    /// </summary>
+    private static void SatIpProbe(JsonObject c)
+    {
+        string host = ((string?)c["host"] ?? "").Trim();
+        int port = (int?)c["port"] ?? 554;
+        _ = Task.Run(async () =>
+        {
+            var r = new JsonObject { ["host"] = host, ["port"] = port };
+            try
+            {
+                using var cts = new CancellationTokenSource(4000);
+                using var tcp = new System.Net.Sockets.TcpClient();
+                await tcp.ConnectAsync(host, port, cts.Token).ConfigureAwait(false);
+                var ns = tcp.GetStream();
+                var req = System.Text.Encoding.ASCII.GetBytes($"OPTIONS rtsp://{host}:{port}/ RTSP/1.0\r\nCSeq: 1\r\nUser-Agent: YOURINADVB\r\n\r\n");
+                await ns.WriteAsync(req, cts.Token).ConfigureAwait(false);
+                var buf = new byte[2048];
+                int n = await ns.ReadAsync(buf, cts.Token).ConfigureAwait(false);
+                string text = System.Text.Encoding.ASCII.GetString(buf, 0, Math.Max(0, n));
+                var lines = text.Split("\r\n");
+                r["ok"] = lines.Length > 0 && lines[0].StartsWith("RTSP/", StringComparison.OrdinalIgnoreCase);
+                r["status"] = lines.Length > 0 ? lines[0] : "";
+                r["public"] = lines.FirstOrDefault(l => l.StartsWith("Public:", StringComparison.OrdinalIgnoreCase))?[7..].Trim() ?? "";
+                r["server"] = lines.FirstOrDefault(l => l.StartsWith("Server:", StringComparison.OrdinalIgnoreCase))?[7..].Trim() ?? "";
+            }
+            catch (OperationCanceledException) { r["ok"] = false; r["error"] = "no answer within 4 s"; }
+            catch (Exception ex) { r["ok"] = false; r["error"] = ex.Message; }
+            Log.Info($"SAT>IP probe {host}:{port}: {r.ToJsonString()}");
+            Emit("satipProbe", r);
+        });
+    }
+
     private static void SatIpDiscover(JsonObject c)
     {
         int timeout = (int?)c["timeoutMs"] ?? 3000;

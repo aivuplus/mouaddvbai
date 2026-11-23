@@ -63,6 +63,21 @@ public sealed class StreamReaderTuner : ITunerDevice
 
     public static string? FindLibrary() => Candidates().FirstOrDefault(File.Exists);
 
+    private const uint LoadWithAlteredSearchPath = 0x00000008;
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr LoadLibraryExW(string fileName, IntPtr reserved, uint flags);
+
+    /// <summary>The usual Windows loader errors in words, with what to do.</summary>
+    public static string LoadErrorText(int code) => code switch
+    {
+        126 => "a file it needs is missing (ksproxy.ax / Windows media components, or a file that came with this StreamReader.dll)",
+        193 => "wrong build: a 32-bit StreamReader.dll is needed",
+        998 => "it crashed while starting (often a driver or protection problem)",
+        1114 => "it refused to start: StreamReader found no supported card, or its driver is not installed",
+        5 => "access denied (unblock the file in its Properties, or check the antivirus)",
+        _ => new System.ComponentModel.Win32Exception(code).Message,
+    };
+
     /// <summary>Loads StreamReader.dll. False (with the reason) when it is missing or cannot load (wrong bitness).</summary>
     public static bool EnsureLoaded(out string error)
     {
@@ -72,18 +87,33 @@ public sealed class StreamReaderTuner : ITunerDevice
             if (_lib != IntPtr.Zero) return true;
             var path = FindLibrary();
             if (path == null) { error = "StreamReader.dll not found"; return false; }
+            // Loaded with the Windows loader directly, so the real reason of a failure is known (.NET only says
+            // "Dll was not found" for every failure). Its own folder is the search path for its dependencies and the
+            // current folder while it starts, so StreamReader.ini and the log beside it are found.
+            string? dir = Path.GetDirectoryName(path);
+            string cwd = Environment.CurrentDirectory;
             try
             {
-                _lib = NativeLibrary.Load(path);      // its StreamReader.ini is read from the same folder
+                if (dir != null) Environment.CurrentDirectory = dir;
+                IntPtr h = LoadLibraryExW(path, IntPtr.Zero, LoadWithAlteredSearchPath);
+                int code = h == IntPtr.Zero ? Marshal.GetLastWin32Error() : 0;
+                if (h == IntPtr.Zero)
+                {
+                    error = $"StreamReader.dll could not be loaded: {LoadErrorText(code)} (Windows error {code}, {path})";
+                    Log.Warn($"StreamReader: {error}; this process is {(Environment.Is64BitProcess ? "64" : "32")}-bit");
+                    return false;
+                }
+                _lib = h;
                 _libPath = path;
                 Log.Info($"StreamReader: loaded {path}");
                 return true;
             }
             catch (Exception ex)
             {
-                error = $"StreamReader.dll could not be loaded ({ex.Message}). It must be the 32-bit build.";
+                error = $"StreamReader.dll could not be loaded ({ex.Message}).";
                 return false;
             }
+            finally { try { Environment.CurrentDirectory = cwd; } catch (IOException) { } }
         }
     }
 

@@ -251,4 +251,12 @@ Object.assign(AR, {
   'Standby': 'وضع الاستعداد',
   'On': 'يعمل',
   'Now': 'الآن',
+  'The server accepted the channel but no data reaches this PC. Allow YOURINADVB.Engine.exe in Windows Firewall (or set this network to Private), then tune again.': 'الجهاز قبل القناة لكن البيانات لا تصل إلى الحاسوب. اسمح لـ YOURINADVB.Engine.exe في جدار حماية ويندوز (أو اجعل الشبكة خاصة Private)، ثم افتح القناة من جديد.',
+  'Connected: now open a channel or start a scan. The server is asked for a transponder only then.': 'تم الاتصال: افتح قناة الآن أو ابدأ البحث. لا يُطلب التردد من الجهاز إلا عندها.',
+  'Test': 'اختبار',
+  'A SAT>IP (RTSP) server answers at': 'يوجد خادم SAT>IP (RTSP) يجيب على',
+  'Connect, then open a channel or scan a satellite.': 'اضغط اتصال، ثم افتح قناة أو ابحث في قمر.',
+  'No SAT>IP server answers at': 'لا يوجد خادم SAT>IP يجيب على',
+  'Check the address, and that the SAT>IP server is switched on in the receiver menu (port 554).': 'تحقق من العنوان، ومن تفعيل خادم SAT>IP في قائمة الجهاز (المنفذ 554).',
+  'This is not a valid IP address (four numbers with dots, e.g. 192.168.1.10).': 'هذا ليس عنوان IP صحيحاً (أربعة أرقام تفصلها نقاط، مثل 192.168.1.10).',
 });

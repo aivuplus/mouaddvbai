@@ -771,13 +771,24 @@ if (NATIVE) (() => {
       <div class="ts-card">
         <label class="field wide"><span>${t('Add a server by address')}</span>
           <span class="row nw" style="gap:8px"><input id="satip-manual" dir="ltr" value="${esc(sat.manual)}" placeholder="192.168.1.50 ${t('or')} rtsp://192.168.1.50:554" data-chg="satip-manual" autocomplete="off" style="flex:1">
-          <button class="btn sm" data-act="satip-add">${ic('plus')}${t('Add')}</button></span></label>
+          <button class="btn sm" data-act="satip-add">${ic('plus')}${t('Add')}</button>
+          <button class="btn sm" data-act="satip-test" ${sat.host ? '' : 'disabled'}>${ic('signal')}${t('Test')}</button></span></label>
+        ${satipProbeNote()}
         <div class="set-row"><div><b>${t('Satellite source (DiSEqC)')}</b><small>${t('Which input on the SAT>IP server, for a multi-LNB/DiSEqC setup.')}</small></div>
           <div class="ctl"><select class="sel" id="satip-src" data-chg="satip-src">${srcSel}</select></div></div>
         <p class="hint">${t('Frequency, polarization, symbol rate and LNB come from the channel or the scan, exactly like a local card — the server does the LNB switching.')}</p>
         <div class="row">${connected ? `<button class="btn danger" data-act="net-disconnect">${ic('x')}${t('Disconnect')}</button>` : (sat.host ? `<button class="btn primary" data-act="satip-connect">${ic('play')}${t('Connect')}</button>` : '')}</div>
       </div>
       <div class="set-h">${t('Live monitor')}</div><div class="ts-card" id="satip-monitor">${satipMonitorBody()}</div>`;
+  }
+
+  /* result of "Test": is there an RTSP (SAT>IP) server at the chosen address? */
+  function satipProbeNote() {
+    const p = Engine.satipProbe;
+    if (!p) return '';
+    if (p.pending) return `<p class="hint">${ic('clock')} ${t('Testing')} ${esc(p.host)}:${p.port}…</p>`;
+    if (p.ok) return `<div class="note good">${ic('check')}<div>${t('A SAT>IP (RTSP) server answers at')} <b class="ltr">${esc(p.host)}:${p.port}</b>${p.server ? ` — <span class="ltr">${esc(p.server)}</span>` : ''}. ${t('Connect, then open a channel or scan a satellite.')}</div></div>`;
+    return `<div class="note bad">${ic('alert')}<div>${t('No SAT>IP server answers at')} <b class="ltr">${esc(p.host)}:${p.port}</b> (<span class="ltr">${esc(p.error || p.status || '')}</span>). ${t('Check the address, and that the SAT>IP server is switched on in the receiver menu (port 554).')}</div></div>`;
   }
 
   function satipMonitorBody() {
@@ -799,7 +810,10 @@ if (NATIVE) (() => {
         ${cell('Packet errors', sp && sp.errors != null ? sp.errors : '—')}
         ${cell('RTSP session', sp && sp.session ? sp.session : '—')}
       </div>
-      <div class="row nw" style="margin-top:8px;gap:8px"><span class="sub">${t('TS reception')}</span>${tsTag}</div>`;
+      <div class="row nw" style="margin-top:8px;gap:8px"><span class="sub">${t('TS reception')}</span>${tsTag}</div>
+      ${live && sp?.lastError ? `<div class="note bad" style="margin-top:8px">${ic('alert')}<div dir="ltr">${esc(sp.lastError)}</div></div>` : ''}
+      ${live && rtsp === 'playing' && !sp?.bytes && sp?.playingMs > 6000 ? `<div class="note warn" style="margin-top:8px">${ic('alert')}<div>${t('The server accepted the channel but no data reaches this PC. Allow YOURINADVB.Engine.exe in Windows Firewall (or set this network to Private), then tune again.')}${sp.rtpPort ? ` (UDP ${sp.rtpPort})` : ''}</div></div>` : ''}
+      ${live && rtsp === 'idle' ? `<p class="hint" style="margin-top:8px">${t('Connected: now open a channel or start a scan. The server is asked for a transponder only then.')}</p>` : ''}`;
   }
 
   /* ----- Enigma2 panel: enter the receiver, load its channels over OpenWebif, pick one to stream ----- */
@@ -885,15 +899,24 @@ if (NATIVE) (() => {
     const m = /^(?:rtsp:\/\/)?([^/:\s]+)(?::(\d+))?/i.exec(raw);
     if (!m) { toast(t('Enter a valid SAT>IP server address.'), 'warn'); return; }
     host = m[1]; if (m[2]) port = Number(m[2]);
+    /* "192168.1.10" (a dot missing) is not an address: say so instead of trying it as a name */
+    if (/^[\d.]+$/.test(host) && !isIp(host)) { toast(t('This is not a valid IP address (four numbers with dots, e.g. 192.168.1.10).'), 'bad'); return; }
     const sat = TSsat(); sat.host = host; sat.port = port; sat.name = host;
+    Engine.satipProbe = null;
     // add to the visible list (deduplicated) so it can be re-picked
     const list = Engine.satipServers = (Engine.satipServers || []).filter(s => !(s.host === host && (s.rtspPort || 554) === port));
     list.unshift({ host, rtspPort: port, name: host, manufacturer: '', model: t('Added by hand'), frontendCount: 0 });
     TS().kind = 'satip'; save(); refresh();
   };
+  A['satip-test'] = () => {
+    const sat = TSsat(); if (!sat.host) return;
+    Engine.satipProbe = { pending: true, host: sat.host, port: sat.port || 554 };
+    engine('satipProbe', { host: sat.host, port: sat.port || 554 }); refresh();
+  };
   A['satip-connect'] = () => {
     const sat = TSsat();
     if (!sat.host) { toast(t('Choose or add a SAT>IP server first.'), 'warn'); return; }
+    if (/^[\d.]+$/.test(sat.host) && !isIp(sat.host)) { toast(t('This is not a valid IP address (four numbers with dots, e.g. 192.168.1.10).'), 'bad'); return; }
     TS().kind = 'satip'; save();
     Engine.lastTune = null;
     engine('open', { source: 'satip', url: satipServerUrl(sat) });
@@ -1126,6 +1149,7 @@ if (NATIVE) (() => {
         if (Engine.resumeTune && chById(Engine.resumeTune)) { const id = Engine.resumeTune; Engine.resumeTune = ''; tune(id); break; }
         if (S.settings.startup === 'last' && S.channels.length && chById(S.player.ch)) tune(S.player.ch); break;
       case 'closed': Engine.opened = false; setMode('nodevice'); if (S.view === 'preferences') refresh(); break;
+      case 'satipProbe': Engine.satipProbe = m; if (S.view === 'preferences' && setCat === 'tunersource') refresh(); break;
       case 'satipServers': Engine.satipServers = m.servers || []; Engine.satipScanning = false; if (m.error) toast(`${t('SAT>IP search failed')}: ${m.error}`, 'warn'); if (S.view === 'preferences' && setCat === 'tunersource') refresh(); break;
       case 'enigma2Services': Engine.enigma2Services = m.services || []; Engine.enigma2Loading = false; if (m.error) toast(`${t('Could not load channels')}: ${m.error}`, 'warn'); else if (m.name) toast(`${m.name}: ${(m.services || []).length} ${t('channels')}`, 'good'); if (S.view === 'preferences' && setCat === 'tunersource') refresh(); break;
       case 'appInfo': Engine.appVersion = m.version || ''; if (S.view === 'preferences') refresh(); break;

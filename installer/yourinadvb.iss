@@ -66,12 +66,16 @@ Filename: "{tmp}\dotnet-desktop-x64.exe"; Parameters: "/install /quiet /norestar
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""MouadDVB"""; Flags: runhidden
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""YOURINADVB"""; Flags: runhidden
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""YOURINADVB"" dir=in action=allow program=""{app}\YOURINADVB.exe"" profile=private enable=yes"; Flags: runhidden
+; The engine receives the SAT>IP (RTP), Network-TS (UDP / multicast) and Enigma2 streams: it needs its own rule
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""YOURINADVB Engine"""; Flags: runhidden
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""YOURINADVB Engine"" dir=in action=allow program=""{app}\engine\YOURINADVB.Engine.exe"" profile=private,domain enable=yes"; Flags: runhidden
 Filename: "{app}\YOURINADVB.exe"; Description: "Start YOURINADVB"; Flags: nowait postinstall skipifsilent
 ; Silent (in-app) update: relaunch YOURINADVB automatically once the new files are in place.
 Filename: "{app}\YOURINADVB.exe"; Flags: nowait skipifnotsilent
 
 [UninstallRun]
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""YOURINADVB"""; Flags: runhidden; RunOnceId: "MouadDvbFirewall"
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""YOURINADVB Engine"""; Flags: runhidden; RunOnceId: "YourinaEngineFirewall"
 
 ; User data lives in %LOCALAPPDATA%\YOURINADVB (channels, settings, Plugins = MD-API DLLs, addons = JavaScript add-ons, Csa), so updates and uninstalling keep them.
 ; The 32-bit engine (MD-API plugins) is in {app}\engine.

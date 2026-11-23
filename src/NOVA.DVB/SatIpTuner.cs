@@ -48,6 +48,14 @@ public sealed class SatIpTuner : ITunerDevice
     public int Errors => Volatile.Read(ref _errors);
     public long IdleMs => Environment.TickCount64 - Interlocked.Read(ref _lastDataTicks);
     public string RtspState => _state;
+    /// <summary>The last failure in words (connection refused, "SETUP: 404 Not Found"...), "" while it works.</summary>
+    public string LastError => _lastError;
+    private volatile string _lastError = "";
+    /// <summary>Milliseconds since PLAY succeeded (0 when not playing): with no data after a few seconds the RTP packets
+    /// do not reach this PC (Windows Firewall on the engine, another network).</summary>
+    public long PlayingMs { get { long at = Interlocked.Read(ref _playAt); return at == 0 ? 0 : Environment.TickCount64 - at; } }
+    private long _playAt;
+    public int RtpPort => _rtpPort;
     public string? SessionId => _client?.SessionId;
     public SatIpTunerStatus Status { get { lock (_statusGate) return _status; } }
 
@@ -110,26 +118,35 @@ public sealed class SatIpTuner : ITunerDevice
             if (_client == null)
             {
                 _state = "setup";
-                BindRtpPair();                               // reserve the UDP ports before SETUP announces them
-                _client = new SatIpClient(_host, _port);
-                await _client.ConnectAsync(ct).ConfigureAwait(false);
-                var setup = await _client.SetupAsync(query, _rtpPort, ct).ConfigureAwait(false);
-                if (!setup.Ok) { _state = "error"; Interlocked.Increment(ref _errors); Log.Warn($"SAT>IP SETUP failed: {setup.Status}"); return; }
-                _rtpLoop = Task.Run(() => RtpReceiveLoop(ct), ct);
-                _rtcpLoop = Task.Run(() => RtcpReceiveLoop(ct), ct);
+                if (_rtp == null) BindRtpPair();             // reserve the UDP ports before SETUP announces them (once)
+                var client = new SatIpClient(_host, _port);
+                try
+                {
+                    await client.ConnectAsync(ct).ConfigureAwait(false);
+                    var setup = await client.SetupAsync(query, _rtpPort, ct).ConfigureAwait(false);
+                    if (!setup.Ok) { Fail($"SETUP: {setup.Status}"); client.Dispose(); return; }
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    client.Dispose();                        // not kept: the next tune tries a fresh connection
+                    Fail($"{_host}:{_port}: {ex.Message}");
+                    return;
+                }
+                _client = client;
+                _rtpLoop ??= Task.Run(() => RtpReceiveLoop(ct), ct);
+                _rtcpLoop ??= Task.Run(() => RtcpReceiveLoop(ct), ct);
                 var play = await _client.PlayAsync(null, ct).ConfigureAwait(false);
-                _state = play.Ok ? "playing" : "error";
+                if (play.Ok) Played(); else Fail($"PLAY: {play.Status}");
                 StartKeepAlive();
             }
             else
             {
                 var play = await _client.PlayAsync(query, ct).ConfigureAwait(false);   // retune on the existing stream
-                _state = play.Ok ? "playing" : "error";
-                if (!play.Ok) Interlocked.Increment(ref _errors);
+                if (play.Ok) Played(); else Fail($"PLAY: {play.Status}");
             }
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) { _state = "error"; Interlocked.Increment(ref _errors); Log.Warn($"SAT>IP tune: {ex.Message}"); }
+        catch (Exception ex) { Fail(ex.Message); }
         finally { try { _tuneLock.Release(); } catch (ObjectDisposedException) { } }
     }
 
@@ -154,6 +171,23 @@ public sealed class SatIpTuner : ITunerDevice
 
     /// <summary>SAT&gt;IP carries DiSEqC inside the tuning query (src=), so there is no raw DiSEqC channel.</summary>
     public bool SendDiseqc(byte[] message) => false;
+
+    private void Fail(string why)
+    {
+        _state = "error";
+        Interlocked.Exchange(ref _playAt, 0);
+        _lastError = why;
+        Interlocked.Increment(ref _errors);
+        Log.Warn($"SAT>IP: {why}");
+    }
+
+    private void Played()
+    {
+        _state = "playing";
+        _lastError = "";
+        Interlocked.Exchange(ref _playAt, Environment.TickCount64);
+        Log.Info($"SAT>IP playing from {_host}:{_port}, RTP to UDP port {_rtpPort}");
+    }
 
     // ---------- UDP transport ----------
 
