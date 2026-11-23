@@ -5,6 +5,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading.Channels;
 using NOVA.Core.Psi;
+using NOVA.Logging;
 
 namespace NOVA.UI;
 
@@ -20,14 +21,17 @@ internal sealed class LanServer : IDisposable
     private readonly TcpListener _listener;
     private readonly CancellationTokenSource _cts = new();
     private readonly Func<LanRequest, Stream, CancellationToken, Task> _handler;
+    private readonly string? _logName;
 
     public int Port { get; }
 
     /// <param name="loopbackOnly">true = reachable only from this PC (127.0.0.1), e.g. for an external player; no firewall prompt.</param>
-    public LanServer(int port, Func<LanRequest, Stream, CancellationToken, Task> handler, bool loopbackOnly = false)
+    /// <param name="logName">set = every request (and every request that cannot be read) goes to app-log under this name.</param>
+    public LanServer(int port, Func<LanRequest, Stream, CancellationToken, Task> handler, bool loopbackOnly = false, string? logName = null)
     {
         Port = port;
         _handler = handler;
+        _logName = logName;
         _listener = new TcpListener(loopbackOnly ? IPAddress.Loopback : IPAddress.Any, port);
         _listener.Start();
         _ = AcceptLoop();
@@ -63,21 +67,52 @@ internal sealed class LanServer : IDisposable
         {
             client.NoDelay = true;
             var stream = client.GetStream();
+            string remote = client.Client.RemoteEndPoint?.ToString() ?? "";
+            var raw = new RawHead();
+            bool read = false;
             try
             {
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
                 timeout.CancelAfter(TimeSpan.FromSeconds(10));
-                var req = await ReadRequest(stream, client.Client.RemoteEndPoint?.ToString() ?? "", timeout.Token);
-                if (req is null) return;
+                var req = await ReadRequest(stream, remote, timeout.Token, raw);
+                read = true;
+                if (req is null)
+                {
+                    if (_logName != null) Log.Warn($"{_logName}: request from {remote} not understood: \"{raw.Text()}\"");
+                    return;
+                }
+                if (_logName != null) Log.Info($"{_logName}: {remote} {req.Method} {req.Path} - header \"{raw.Text()}\"");
                 await _handler(req, stream, _cts.Token);
             }
-            catch (Exception ex) when (ex is IOException or SocketException or OperationCanceledException or ObjectDisposedException or InvalidOperationException) { }
+            catch (Exception ex) when (ex is IOException or SocketException or OperationCanceledException or ObjectDisposedException or InvalidOperationException)
+            {
+                if (_logName != null && !read)
+                    Log.Warn($"{_logName}: request from {remote} not complete ({ex.GetType().Name}), received {raw.Length} bytes: \"{raw.Text()}\"");
+            }
         }
     }
 
-    private static async Task<LanRequest?> ReadRequest(Stream s, string remote, CancellationToken ct)
+    /// <summary>What a client sent before its request was read (for the log): escaped, at most 600 characters.</summary>
+    private sealed class RawHead
+    {
+        public byte[] Buf = [];
+        public int Length;
+        public string Text()
+        {
+            var sb = new StringBuilder();
+            for (int i = 0; i < Math.Min(Length, 600); i++)
+            {
+                byte b = Buf[i];
+                sb.Append(b switch { (byte)'\r' => "\\r", (byte)'\n' => "\\n", (byte)'"' => "\\\"", >= 32 and < 127 => ((char)b).ToString(), _ => $"\\x{b:X2}" });
+            }
+            return sb.ToString();
+        }
+    }
+
+    private static async Task<LanRequest?> ReadRequest(Stream s, string remote, CancellationToken ct, RawHead? raw = null)
     {
         var buf = new byte[16384];
+        if (raw != null) raw.Buf = buf;
         int have = 0, headEnd = -1;
         while (headEnd < 0)
         {
@@ -85,6 +120,7 @@ internal sealed class LanServer : IDisposable
             int n = await s.ReadAsync(buf.AsMemory(have), ct);
             if (n == 0) return null;
             have += n;
+            if (raw != null) raw.Length = have;
             // the header ends with an empty line: "\r\n\r\n" from browsers and players, "\n\n" from OSCam Stream Relay
             // (its request lines end with a bare "\n"; without this the request was never read and OSCam got no data)
             for (int i = 1; i < have; i++)
@@ -152,11 +188,14 @@ internal sealed class TsStreamer : IDisposable
     private int _oneLen, _allLen;
     private ServiceFilter? _filter;
     private readonly LanServer _server;
+    private readonly string? _logName;
 
-    public TsStreamer(int port, bool loopbackOnly = false)
+    /// <param name="logName">set = requests and bytes sent go to app-log (Stream Relay source).</param>
+    public TsStreamer(int port, bool loopbackOnly = false, string? logName = null)
     {
+        _logName = logName;
         _aligner = new TsAligner(OnPacket);
-        _server = new LanServer(port, Handle, loopbackOnly);
+        _server = new LanServer(port, Handle, loopbackOnly, logName);
     }
 
     public int Port => _server.Port;
@@ -222,13 +261,15 @@ internal sealed class TsStreamer : IDisposable
         var entry = (queue, whole);
         await s.WriteAsync(Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nContent-Type: video/mp2t\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n"), ct);
         lock (_gate) _clients.Add(entry);
+        long sent = 0;
         try
         {
-            await foreach (var chunk in queue.Reader.ReadAllAsync(ct)) await s.WriteAsync(chunk, ct);
+            await foreach (var chunk in queue.Reader.ReadAllAsync(ct)) { await s.WriteAsync(chunk, ct); sent += chunk.Length; }
         }
         finally
         {
             lock (_gate) _clients.Remove(entry);
+            if (_logName != null) Log.Info($"{_logName}: {req.Remote} {req.Path} closed after {sent} bytes{(sent == 0 ? " (no packets of this service: check the channel plays and its PAT/PMT)" : "")}");
         }
     }
 
