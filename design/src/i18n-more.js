@@ -259,4 +259,6 @@ Object.assign(AR, {
   'No SAT>IP server answers at': 'لا يوجد خادم SAT>IP يجيب على',
   'Check the address, and that the SAT>IP server is switched on in the receiver menu (port 554).': 'تحقق من العنوان، ومن تفعيل خادم SAT>IP في قائمة الجهاز (المنفذ 554).',
   'This is not a valid IP address (four numbers with dots, e.g. 192.168.1.10).': 'هذا ليس عنوان IP صحيحاً (أربعة أرقام تفصلها نقاط، مثل 192.168.1.10).',
+  'This channel is in a multistream carrier, and the card driver has no stream selection: this card cannot show it.': 'هذه القناة داخل حامل متعدد البث (Multistream)، وتعريف الكرت لا يدعم اختيار البث: هذا الكرت لا يستطيع عرضها.',
+  'This channel is in a multistream carrier, and the card driver refused the stream number: this card cannot show it.': 'هذه القناة داخل حامل متعدد البث (Multistream)، وتعريف الكرت رفض رقم البث: هذا الكرت لا يستطيع عرضها.',
 });

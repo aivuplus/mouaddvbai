@@ -1146,6 +1146,7 @@ if (NATIVE) (() => {
         if (m.capabilities?.sourceKind === 'enigma2' && typeof e2OnOpened === 'function' && e2OnOpened()) break;
         toast(`${t('Tuner ready')}: ${m.name}`, 'good');
         if (m.capabilities?.sourceKind === 'enigma2') break;      /* a satellite channel cannot be tuned through the receiver stream */
+        if (Engine.e2Resume && typeof e2Watch === 'function' && m.capabilities?.sourceKind !== 'enigma2') { const p = Engine.e2Resume; Engine.e2Resume = null; e2Watch(p); break; }
         if (Engine.resumeTune && chById(Engine.resumeTune)) { const id = Engine.resumeTune; Engine.resumeTune = ''; tune(id); break; }
         if (S.settings.startup === 'last' && S.channels.length && chById(S.player.ch)) tune(S.player.ch); break;
       case 'closed': Engine.opened = false; setMode('nodevice'); if (S.view === 'preferences') refresh(); break;
@@ -1211,7 +1212,12 @@ if (NATIVE) (() => {
         break;
       case 'update': onUpdate(m); break;
       case 'signal': onSignal(m); break;
-      case 'tuned': if (m.seq) Engine.tuneSeq = m.seq; break;
+      case 'tuned': if (m.seq) Engine.tuneSeq = m.seq;
+        /* a multistream channel on a card whose driver cannot pick the stream: say so instead of a silent black picture */
+        if (m.stream === 'unsupported' || /^refused/.test(m.stream || '')) toast(t(m.stream === 'unsupported'
+          ? 'This channel is in a multistream carrier, and the card driver has no stream selection: this card cannot show it.'
+          : 'This channel is in a multistream carrier, and the card driver refused the stream number: this card cannot show it.'), 'warn');
+        break;
       case 'scanResult': onScanResult(m); break;
       case 'analyzeResult': onAnalyzeResult(m); break;
       case 'stats': onStats(m); break;
@@ -1238,7 +1244,10 @@ if (NATIVE) (() => {
       case 'fileSaved': toast(`${t('Saved')} ${m.path}`, 'good'); break;
       case 'folderPicked': S.settings[m.key] = m.path; save(); refresh(); break;
       case 'player': if (m.state === 'error') toast(t('The player could not open this stream.'), 'bad'); break;
-      case 'engineExit': Engine.opening = false; Engine.opened = false; Engine.lastTune = null; setMode('nodevice'); toast(t('The tuner engine stopped. Restarting it.'), 'bad'); setTimeout(() => engine('list'), 1500); break;
+      case 'engineExit':
+        /* an Enigma2 channel was playing: after the restart it is opened again, not the satellite card's channel */
+        Engine.e2Resume = typeof E2 !== 'undefined' && E2.borrowed && E2.playing && !E2.playing.iptv ? { ref: E2.playing.ref, name: E2.playing.name } : null;
+        Engine.opening = false; Engine.opened = false; Engine.lastTune = null; setMode('nodevice'); toast(t('The tuner engine stopped. Restarting it.'), 'bad'); setTimeout(() => engine('list'), 1500); break;
       case 'error': if (m.cmd === 'open' && Engine.srOpening) {
           Engine.srOpening = false; Engine.opening = false;
           toast(`${t('StreamReader could not open the card, so YOURINADVB uses BDA.')} (${m.message || ''})`, 'warn');
