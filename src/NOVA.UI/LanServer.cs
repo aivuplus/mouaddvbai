@@ -206,7 +206,7 @@ internal sealed class TsStreamer : IDisposable
     {
         lock (_gate)
         {
-            _filter = new ServiceFilter(sid, AddOne);
+            _filter = new ServiceFilter(sid, AddOne, withCa: _logName != null);   // Stream Relay source: ECMs too, as Enigma2
             _oneLen = 0;
         }
     }
@@ -251,25 +251,41 @@ internal sealed class TsStreamer : IDisposable
     {
         bool whole = req.Path.Equals("/transponder.ts", StringComparison.OrdinalIgnoreCase);
         // an Enigma2 style address (/1:0:19:SID:TSID:ONID:NS:0:0:0:), as OSCam Stream Relay asks for it: the channel on screen
-        bool e2Ref = req.Path.StartsWith("/1:0:", StringComparison.Ordinal);
+        // OSCam builds may send it as "/1:0:...", "//1:0:..." or a full "http://host:port/1:0:..." address, so any
+        // address holding a service reference counts; the Stream Relay source (it has a log name) serves any address.
+        bool e2Ref = req.Path.Contains("1:0:", StringComparison.Ordinal) || (_logName != null && !whole);
         if (!whole && !e2Ref && !req.Path.Equals("/live.ts", StringComparison.OrdinalIgnoreCase))
         {
+            if (_logName != null) Log.Warn($"{_logName}: {req.Remote} asked for {req.Path} - 404");
             await LanServer.Reply(s, 404, "text/plain", "Use /live.ts or /transponder.ts", ct);
             return;
         }
         var queue = Channel.CreateBounded<byte[]>(new BoundedChannelOptions(2000) { FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true });
         var entry = (queue, whole);
-        await s.WriteAsync(Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nContent-Type: video/mp2t\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n"), ct);
+        // the Stream Relay source answers exactly as the Enigma2 stream server on 8001 does, which OSCam is made for
+        string answer = _logName != null
+            ? "HTTP/1.0 200 OK\r\nConnection: Close\r\nContent-Type: video/mpeg\r\nServer: streamserver\r\n\r\n"
+            : "HTTP/1.1 200 OK\r\nContent-Type: video/mp2t\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n";
+        await s.WriteAsync(Encoding.ASCII.GetBytes(answer), ct);
+        await s.FlushAsync(ct);
         lock (_gate) _clients.Add(entry);
         long sent = 0;
+        long started = Environment.TickCount64;
+        string why = "stream ended";
         try
         {
             await foreach (var chunk in queue.Reader.ReadAllAsync(ct)) { await s.WriteAsync(chunk, ct); sent += chunk.Length; }
         }
+        catch (Exception ex)
+        {
+            // who closed: "aborted/reset/forcibly closed" = the client (OSCam) closed the connection
+            why = $"{ex.GetType().Name}: {(ex.InnerException ?? ex).Message}";
+            throw;
+        }
         finally
         {
             lock (_gate) _clients.Remove(entry);
-            if (_logName != null) Log.Info($"{_logName}: {req.Remote} {req.Path} closed after {sent} bytes{(sent == 0 ? " (no packets of this service: check the channel plays and its PAT/PMT)" : "")}");
+            if (_logName != null) Log.Info($"{_logName}: {req.Remote} {req.Path} closed after {sent} bytes in {Environment.TickCount64 - started} ms - {why}{(sent == 0 ? " (no packets of this service: check the channel plays and its PAT/PMT)" : "")}");
         }
     }
 
