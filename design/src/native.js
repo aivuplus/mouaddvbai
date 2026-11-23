@@ -44,7 +44,7 @@ if (NATIVE) (() => {
     const pos = sat ? Math.round((Number(sat.pos) || 0) * 10) * (sat.dir === 'W' ? -1 : 1) : 0;
     return { cmd: 'play', sid: ch.sid, name: ch.name || '', provider: ch.provider || '', freqMHz: tp ? tp.freq : 0, pol: tp ? tp.pol : 'H', symbolRate: tp ? tp.sr : 0,
       satPosition: pos, number: Number(ch.lcn) || 0, serviceType: Number(ch.svcType) || 0, diseqcPort: req && req.port >= 0 ? req.port + 1 : 0,
-      ...bissFields(ch, sat, tp), opts: playOpts(ch) };
+      ...bissFields(ch, sat, tp), ...(typeof relayField === 'function' && relayField(ch, sat) ? { relay: relayField(ch, sat) } : {}), opts: playOpts(ch) };
   }
   /* The BISS key for a channel (biss.js rules: hand link, saved identity, or SID/ONID/TSID, frequency, polarization,
      satpos and PID from the key file; never PID or satpos alone). Two different keys at the same rank: none is sent. */
@@ -93,6 +93,18 @@ if (NATIVE) (() => {
     post(playMsg(ch, satById(ch.sat), tpOf(ch)));               /* re-init VLC on the now-clean stream */
   }
   const sendAudio = () => { post({ cmd: 'volume', value: S.player.vol }); post({ cmd: 'mute', value: S.player.muted }); };
+  /* leave the Enigma2 receiver stream and give the engine back to the satellite card (then the last channel plays again) */
+  window.e2BackToCard = () => {
+    if (typeof E2 === 'undefined') return false;
+    const wasE2 = E2.borrowed || Engine.caps?.sourceKind === 'enigma2' || Engine.e2Resume;
+    E2.borrowed = false; E2.playing = null; E2.pending = null; Engine.e2Resume = null;
+    if (!wasE2) return false;
+    post({ cmd: 'stop' });
+    Engine.resumeTune = S.player?.ch && chById(S.player.ch) ? S.player.ch : ''; Engine.opening = true; Engine.lastTune = null;
+    engine('open', TS().kind === 'streamreader' ? { source: 'streamreader', index: Number(TSsr().index) || 0 } : { index: Number(S.settings.device) || 0 });
+    toast(t('Switching back to the satellite card…'));
+    return true;
+  };
   tune = id => {
     const ch = chById(id);
     if (!ch) return;
@@ -1146,7 +1158,7 @@ if (NATIVE) (() => {
         if (m.capabilities?.sourceKind === 'enigma2' && typeof e2OnOpened === 'function' && e2OnOpened()) break;
         toast(`${t('Tuner ready')}: ${m.name}`, 'good');
         if (m.capabilities?.sourceKind === 'enigma2') break;      /* a satellite channel cannot be tuned through the receiver stream */
-        if (Engine.e2Resume && typeof e2Watch === 'function' && m.capabilities?.sourceKind !== 'enigma2') { const p = Engine.e2Resume; Engine.e2Resume = null; e2Watch(p); break; }
+        if (Engine.e2Resume && typeof e2Watch === 'function' && m.capabilities?.sourceKind !== 'enigma2') { const p = Engine.e2Resume; Engine.e2Resume = null; Engine.e2ResumedAt = Date.now(); e2Watch(p); break; }
         if (Engine.resumeTune && chById(Engine.resumeTune)) { const id = Engine.resumeTune; Engine.resumeTune = ''; tune(id); break; }
         if (S.settings.startup === 'last' && S.channels.length && chById(S.player.ch)) tune(S.player.ch); break;
       case 'closed': Engine.opened = false; setMode('nodevice'); if (S.view === 'preferences') refresh(); break;
@@ -1218,6 +1230,7 @@ if (NATIVE) (() => {
           ? 'This channel is in a multistream carrier, and the card driver has no stream selection: this card cannot show it.'
           : 'This channel is in a multistream carrier, and the card driver refused the stream number: this card cannot show it.'), 'warn');
         break;
+      case 'relayError': toast(`${t('Stream Relay: the source port cannot be opened')} (${m.port}): ${m.detail || ''}`, 'bad'); break;
       case 'scanResult': onScanResult(m); break;
       case 'analyzeResult': onAnalyzeResult(m); break;
       case 'stats': onStats(m); break;
@@ -1246,7 +1259,10 @@ if (NATIVE) (() => {
       case 'player': if (m.state === 'error') toast(t('The player could not open this stream.'), 'bad'); break;
       case 'engineExit':
         /* an Enigma2 channel was playing: after the restart it is opened again, not the satellite card's channel */
-        Engine.e2Resume = typeof E2 !== 'undefined' && E2.borrowed && E2.playing && !E2.playing.iptv ? { ref: E2.playing.ref, name: E2.playing.name } : null;
+        /* only once in 2 minutes: if the engine stops again on the same stream, the card comes back instead (no loop) */
+        Engine.e2Resume = typeof E2 !== 'undefined' && E2.borrowed && E2.playing && !E2.playing.iptv && Date.now() - (Engine.e2ResumedAt || 0) > 120000
+          ? { ref: E2.playing.ref, name: E2.playing.name } : null;
+        if (!Engine.e2Resume && typeof E2 !== 'undefined' && E2.borrowed) { E2.borrowed = false; E2.playing = null; toast(t('The Enigma2 stream stopped the engine again. Back to the satellite card.'), 'warn'); }
         Engine.opening = false; Engine.opened = false; Engine.lastTune = null; setMode('nodevice'); toast(t('The tuner engine stopped. Restarting it.'), 'bad'); setTimeout(() => engine('list'), 1500); break;
       case 'error': if (m.cmd === 'open' && Engine.srOpening) {
           Engine.srOpening = false; Engine.opening = false;

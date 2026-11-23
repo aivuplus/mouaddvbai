@@ -31,6 +31,8 @@ public partial class MainWindow : Window
     private VideoWindow? _video;
     private OsdWindow? _osd;
     private TsStreamer? _streamer;
+    /// <summary>Stream source for OSCam Stream Relay: OSCam reads the channel here (Enigma2 style address).</summary>
+    private TsStreamer? _relaySrc;
     private double[] _pic = [1, 1, 1, 1, 0];  // brightness, contrast, saturation, gamma, hue (neutral)
     private string _stereo = "stereo";
     private TsStreamer? _extStreamer;
@@ -92,6 +94,7 @@ public partial class MainWindow : Window
         {
             _player?.Push(buf, n);
             _streamer?.Push(buf, n);
+            _relaySrc?.Push(buf, n);
             _extStreamer?.Push(buf, n);
             _udpOut?.Push(buf, n);
             foreach (var pw in _pips) pw.Push(buf, n);
@@ -453,7 +456,11 @@ public partial class MainWindow : Window
                 _streamer?.SetService(_currentSid);
                 _extStreamer?.SetService(_currentSid);
                 _udpOut?.SetService(_currentSid);
-                if (!PlayWithLav(m))
+                if (m["relay"] is JsonObject relay && _player != null && PlayRelay(relay, m))
+                {
+                    _pendingPlay = null;
+                }
+                else if (!PlayWithLav(m))
                 {
                     if (_player is null) { _pendingPlay = m; Log.Info("Channel asked for before LibVLC was ready: played when it is"); }
                     else _pendingPlay = null;
@@ -1570,6 +1577,41 @@ public partial class MainWindow : Window
         Post(reply.ToJsonString());
     }
 
+    /// <summary>
+    /// OSCam Stream Relay (ICAM channels): YOURINADVB serves the channel as it comes from the card on the source port
+    /// (as an Enigma2 receiver does on 8001), OSCam reads it there, descrambles it and sends it back on its relay port,
+    /// which the player opens. The ECMs still reach OSCam through the MD-API plugin.
+    /// </summary>
+    private bool PlayRelay(JsonObject r, JsonObject m)
+    {
+        string host = ((string?)r["host"] ?? "127.0.0.1").Trim();
+        int port = (int?)r["port"] ?? 17999, src = (int?)r["sourcePort"] ?? 8001;
+        string sref = ((string?)r["ref"] ?? "").Trim();
+        if (host.Length == 0 || port is < 1 or > 65535 || src is < 1 or > 65535 || !sref.StartsWith("1:", StringComparison.Ordinal)) return false;
+        bool local = host is "127.0.0.1" or "localhost" or "::1";
+        if (_streamer is { } net && net.Port == src) { _relaySrc?.Dispose(); _relaySrc = null; }   // the network stream already serves this port
+        else if (_relaySrc is null || _relaySrc.Port != src)
+        {
+            _relaySrc?.Dispose();
+            _relaySrc = null;
+            try { _relaySrc = new TsStreamer(src, loopbackOnly: local); }
+            catch (SocketException ex)
+            {
+                Log.Warn($"Stream Relay: source port {src} cannot be opened: {ex.Message}");
+                Post(new JsonObject { ["evt"] = "relayError", ["error"] = "source", ["port"] = src, ["detail"] = ex.Message }.ToJsonString());
+                return false;
+            }
+        }
+        _relaySrc?.SetService(_currentSid);
+        _lav?.Stop();
+        string url = $"http://{(host.Contains(':') && !host.StartsWith('[') ? $"[{host}]" : host)}:{port}/{sref}";
+        Log.Info($"Stream Relay: source http://{(local ? "127.0.0.1" : "*")}:{src}/{sref}, player {url}");
+        _player!.PlayUrl(url, ReadPlayOptions(m["opts"] as JsonObject), "Stream Relay");
+        _player.SetVolume(_volume);
+        _player.SetMute(_muted);
+        return true;
+    }
+
     private static int FreeTcpPort()
     {
         var l = new TcpListener(System.Net.IPAddress.Loopback, 0);
@@ -1710,6 +1752,7 @@ public partial class MainWindow : Window
         _statsTimer.Stop();
         _licenseTimer.Stop();
         _streamer?.Dispose();
+        _relaySrc?.Dispose();
         _extStreamer?.Dispose();
         _udpOut?.Dispose();
         foreach (var w in _pips.ToArray())

@@ -206,7 +206,9 @@ internal sealed class TsStreamer : IDisposable
     private async Task Handle(LanRequest req, Stream s, CancellationToken ct)
     {
         bool whole = req.Path.Equals("/transponder.ts", StringComparison.OrdinalIgnoreCase);
-        if (!whole && !req.Path.Equals("/live.ts", StringComparison.OrdinalIgnoreCase))
+        // an Enigma2 style address (/1:0:19:SID:TSID:ONID:NS:0:0:0:), as OSCam Stream Relay asks for it: the channel on screen
+        bool e2Ref = req.Path.StartsWith("/1:0:", StringComparison.Ordinal);
+        if (!whole && !e2Ref && !req.Path.Equals("/live.ts", StringComparison.OrdinalIgnoreCase))
         {
             await LanServer.Reply(s, 404, "text/plain", "Use /live.ts or /transponder.ts", ct);
             return;

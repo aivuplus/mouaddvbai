@@ -1545,6 +1545,22 @@ Object.assign(AR, {
   'Second accent': 'لون التمييز الثاني',
   'Show in folder': 'عرض في المجلد',
   'Switching back to the satellite card…': 'جارٍ الرجوع إلى بطاقة الستلايت…',
+  'Stop · back to card': 'إيقاف · رجوع للكارت',
+  'OSCam Stream Relay': 'OSCam Stream Relay',
+  'For ICAM channels (Sky...): the channel from the satellite card goes to OSCam, which descrambles it with Stream Relay and sends it back to the player. The MD-API plugin (mdvbapi) must stay on, so OSCam gets the ECMs.': 'لقنوات ICAM (سكاي...): القناة من كارت الستلايت تذهب إلى OSCam، فيفك شفرتها بـ Stream Relay ويرجعها إلى المشغّل. يجب أن تبقى إضافة MD-API (mdvbapi) مفعّلة ليصل الـ ECM إلى OSCam.',
+  'OSCam address': 'عنوان OSCam',
+  'Stream Relay port': 'منفذ Stream Relay',
+  'Source port (YOURINADVB)': 'منفذ المصدر (YOURINADVB)',
+  'CAIDs through Stream Relay': 'CAID التي تمر عبر Stream Relay',
+  'This channel plays through Stream Relay': 'هذه القناة تعمل عبر Stream Relay',
+  'This channel plays directly': 'هذه القناة تعمل مباشرة',
+  'OSCam settings (oscam.conf)': 'إعدادات OSCam (oscam.conf)',
+  'the address of this PC': 'عنوان هذا الكمبيوتر',
+  'Names as in recent OSCam versions; check them against your OSCam. OSCam must also run its dvbapi for the MD-API plugin.': 'الأسماء كما في إصدارات OSCam الحديثة، تحقق منها في نسختك. ويجب أن يعمل dvbapi في OSCam من أجل إضافة MD-API.',
+  'Stream Relay: the source port cannot be opened': 'Stream Relay: لا يمكن فتح منفذ المصدر',
+  'Always': 'دائماً', 'Never': 'أبداً',
+  'Stop Enigma2 and go back to the satellite card': 'إيقاف بث الإنيجما والرجوع إلى كارت الستلايت',
+  'The Enigma2 stream stopped the engine again. Back to the satellite card.': 'بث الإنيجما أوقف المحرك مرة أخرى. تم الرجوع إلى كارت الستلايت.',
   'T2-MI channels': 'قنوات T2-MI',
   'Text': 'النص',
   'Theme deleted': 'تم حذف الثيم',
@@ -4012,7 +4028,72 @@ SCREENS.cam = () => `<div class="page">${pageHead('card', 'CAM Manager', 'MD-API
           ${s.status === 'testing' ? stateTag('warn', 'Testing') : s.status === 'checked' ? stateTag('idle', 'Details valid, not connected') : stateTag('idle', 'Not tested')}<label class="switch" data-tip="${t(s.enabled ? 'Enabled' : 'Disabled')}"><input id="srv-${s.id}" type="checkbox" data-chg="srv-on" data-v="${s.id}" ${s.enabled ? 'checked' : ''} aria-label="${t('Enabled')}"><i></i></label></div>
         <div class="row"><span class="sub" style="flex:1">${t('Password')}: <span class="mono">••••••••</span></span>${NATIVE ? '' : `<button class="btn sm" data-act="srv-test" data-v="${s.id}">${ic('zap')}${t('Test connection')}</button>`}<button class="btn sm" data-act="srv-edit" data-v="${s.id}">${ic('edit')}${t('Edit')}</button><button class="btn sm danger" data-act="srv-del" data-v="${s.id}">${ic('trash')}${t('Delete')}</button></div></article>`).join('') || `<div class="empty">${ic('server')}<span>${t('No servers yet. Add the details your provider gave you.')}</span></div>`}</div>
       <p class="hint">${t('Server profiles are stored only. A plugin connects to a server with its own configuration file.')}</p></section>
-  </div></div>`;
+  </div>
+  <section class="card" style="padding:12px;margin-top:12px" id="relay-box">${relayPane()}</section></div>`;
+
+/* ---------- OSCam Stream Relay (ICAM channels such as Sky) with the satellite card ----------
+   YOURINADVB serves the channel from the card on the source port, Enigma2 style (/1:0:19:SID:TSID:ONID:NS:0:0:0:);
+   OSCam reads it there, descrambles it with its Stream Relay and sends it back on its relay port, which the player
+   opens. OSCam still gets the ECMs from the MD-API plugin (dvbapi). */
+const RELAY_DEF = { on: false, host: '127.0.0.1', port: 17999, src: 8001, caids: '098C, 098D' };
+const relayCfg = () => ({ ...RELAY_DEF, ...((typeof S !== 'undefined' && S.settings?.relay) || {}) });
+function relayCaids(text) {
+  return String(text || '').split(/[\s,;]+/).map(x => parseInt(x.replace(/^0x/i, ''), 16)).filter(n => Number.isFinite(n) && n > 0 && n <= 0xFFFF);
+}
+/* through Stream Relay? the channel's own choice first, then its CA systems against the list */
+function relayFor(ch, cfg = relayCfg()) {
+  if (!ch || !cfg.on) return false;
+  if (ch.relay === true || ch.relay === false) return ch.relay;
+  const ids = relayCaids(cfg.caids);
+  return (ch.caids || []).some(id => ids.includes(Number(id)));
+}
+/* Enigma2 service reference: orbital position (west = 3600 - x) in the namespace's upper 16 bits */
+function relayRef(ch, sat) {
+  const h = v => (Number(v) >>> 0).toString(16).toUpperCase();
+  let pos = Math.round((Number(sat?.pos) || 0) * 10);
+  if (String(sat?.dir || 'E').toUpperCase() === 'W') pos = 3600 - pos;
+  const ns = ((pos & 0xFFFF) * 0x10000) >>> 0;
+  return `1:0:${h(Number(ch.svcType) || 1)}:${h(ch.sid)}:${h(ch.tsid || 0)}:${h(ch.onid || 0)}:${h(ns)}:0:0:0:`;
+}
+function relayField(ch, sat) {
+  const c = relayCfg();
+  if (!relayFor(ch, c)) return null;
+  return { host: String(c.host || '127.0.0.1').trim(), port: Number(c.port) || 17999, sourcePort: Number(c.src) || 8001, ref: relayRef(ch, sat) };
+}
+function relayPane() {
+  const c = relayCfg(), ch = typeof curCh === 'function' && S.player?.ch ? curCh() : null;
+  const sat = ch && typeof satById === 'function' ? satById(ch.sat) : null;
+  const mode = ch ? (ch.relay === true ? 'on' : ch.relay === false ? 'off' : 'auto') : 'auto';
+  const f = (label, key, val, extra = '') => `<label class="field"><span>${t(label)}</span><input data-chg="relay-set" data-v="${key}" value="${esc(String(val))}" dir="ltr" ${extra}></label>`;
+  return `<div class="card-head">${ic('link')}<h2>${t('OSCam Stream Relay')}</h2><span class="sp"></span><label class="switch"><input type="checkbox" data-chg="relay-on" ${c.on ? 'checked' : ''} aria-label="${t('Enabled')}"><i></i></label></div>
+    <p class="hint">${t('For ICAM channels (Sky...): the channel from the satellite card goes to OSCam, which descrambles it with Stream Relay and sends it back to the player. The MD-API plugin (mdvbapi) must stay on, so OSCam gets the ECMs.')}</p>
+    <div class="grid2">${f('OSCam address', 'host', c.host, 'placeholder="127.0.0.1"')}${f('Stream Relay port', 'port', c.port, 'inputmode="numeric"')}</div>
+    <div class="grid2">${f('Source port (YOURINADVB)', 'src', c.src, 'inputmode="numeric"')}${f('CAIDs through Stream Relay', 'caids', c.caids, 'placeholder="098C, 098D"')}</div>
+    ${ch ? `<div class="set-row"><div><b dir="auto">${esc(ch.name)}</b><small class="ltr">${esc(relayRef(ch, sat))}${(ch.caids || []).length ? ` · CA ${(ch.caids || []).map(x => Number(x).toString(16).toUpperCase().padStart(4, '0')).join(', ')}` : ''}</small></div>
+      <div class="seg">${[['auto', 'Auto'], ['on', 'Always'], ['off', 'Never']].map(([k, l]) => `<button data-act="relay-ch" data-v="${k}" aria-pressed="${mode === k}">${t(l)}</button>`).join('')}</div></div>
+      <div class="row"><span class="badge ${relayFor(ch, c) ? 'good' : ''}">${t(relayFor(ch, c) ? 'This channel plays through Stream Relay' : 'This channel plays directly')}</span></div>` : ''}
+    <details><summary>${t('OSCam settings (oscam.conf)')}</summary><pre class="mono ltr" style="white-space:pre-wrap;user-select:text">[streamrelay]
+stream_relay_enabled = 1
+stream_relay_port    = ${Number(c.port) || 17999}
+stream_relay_ctab    = ${relayCaids(c.caids).map(x => x.toString(16).toUpperCase().padStart(4, '0')).join(',')}
+stream_source_host   = ${String(c.host || '').trim() === '127.0.0.1' || !String(c.host || '').trim() ? '127.0.0.1' : t('the address of this PC')}
+stream_source_port   = ${Number(c.src) || 8001}</pre><p class="hint">${t('Names as in recent OSCam versions; check them against your OSCam. OSCam must also run its dvbapi for the MD-API plugin.')}</p></details>`;
+}
+const relayRender = () => { const b = document.getElementById('relay-box'); if (b) b.innerHTML = relayPane(); };
+/* replays the channel on screen, so a change takes effect at once */
+function relayReplay() { if (typeof post === 'function' && typeof playMsg === 'function' && S.player?.ch && S.player.playing !== false && NATIVE) { const c = curCh(); if (c) post(playMsg(c)); } }
+CHG['relay-on'] = el => { S.settings.relay = { ...relayCfg(), on: el.checked }; save(); relayRender(); relayReplay(); };
+CHG['relay-set'] = el => {
+  const k = el.dataset.v, v = el.value.trim();
+  const val = k === 'port' || k === 'src' ? (Math.round(Number(v)) || RELAY_DEF[k]) : (v || RELAY_DEF[k]);
+  S.settings.relay = { ...relayCfg(), [k]: val }; save(); relayRender(); relayReplay();
+};
+A['relay-ch'] = el => {
+  const ch = S.player?.ch ? curCh() : null; if (!ch) return;
+  if (el.dataset.v === 'on') ch.relay = true; else if (el.dataset.v === 'off') ch.relay = false; else delete ch.relay;
+  save(); relayRender(); relayReplay();
+};
+if (typeof module !== 'undefined') module.exports = { ...(module.exports || {}), relayCaids, relayFor, relayRef, relayField, RELAY_DEF };
 
 /* ---------- MD-API plugins and FFDecsa (live status from the engine) ---------- */
 Object.assign(AR, {
@@ -5389,7 +5470,7 @@ if (NATIVE) (() => {
     const pos = sat ? Math.round((Number(sat.pos) || 0) * 10) * (sat.dir === 'W' ? -1 : 1) : 0;
     return { cmd: 'play', sid: ch.sid, name: ch.name || '', provider: ch.provider || '', freqMHz: tp ? tp.freq : 0, pol: tp ? tp.pol : 'H', symbolRate: tp ? tp.sr : 0,
       satPosition: pos, number: Number(ch.lcn) || 0, serviceType: Number(ch.svcType) || 0, diseqcPort: req && req.port >= 0 ? req.port + 1 : 0,
-      ...bissFields(ch, sat, tp), opts: playOpts(ch) };
+      ...bissFields(ch, sat, tp), ...(typeof relayField === 'function' && relayField(ch, sat) ? { relay: relayField(ch, sat) } : {}), opts: playOpts(ch) };
   }
   /* The BISS key for a channel (biss.js rules: hand link, saved identity, or SID/ONID/TSID, frequency, polarization,
      satpos and PID from the key file; never PID or satpos alone). Two different keys at the same rank: none is sent. */
@@ -5438,6 +5519,18 @@ if (NATIVE) (() => {
     post(playMsg(ch, satById(ch.sat), tpOf(ch)));               /* re-init VLC on the now-clean stream */
   }
   const sendAudio = () => { post({ cmd: 'volume', value: S.player.vol }); post({ cmd: 'mute', value: S.player.muted }); };
+  /* leave the Enigma2 receiver stream and give the engine back to the satellite card (then the last channel plays again) */
+  window.e2BackToCard = () => {
+    if (typeof E2 === 'undefined') return false;
+    const wasE2 = E2.borrowed || Engine.caps?.sourceKind === 'enigma2' || Engine.e2Resume;
+    E2.borrowed = false; E2.playing = null; E2.pending = null; Engine.e2Resume = null;
+    if (!wasE2) return false;
+    post({ cmd: 'stop' });
+    Engine.resumeTune = S.player?.ch && chById(S.player.ch) ? S.player.ch : ''; Engine.opening = true; Engine.lastTune = null;
+    engine('open', TS().kind === 'streamreader' ? { source: 'streamreader', index: Number(TSsr().index) || 0 } : { index: Number(S.settings.device) || 0 });
+    toast(t('Switching back to the satellite card…'));
+    return true;
+  };
   tune = id => {
     const ch = chById(id);
     if (!ch) return;
@@ -6491,7 +6584,7 @@ if (NATIVE) (() => {
         if (m.capabilities?.sourceKind === 'enigma2' && typeof e2OnOpened === 'function' && e2OnOpened()) break;
         toast(`${t('Tuner ready')}: ${m.name}`, 'good');
         if (m.capabilities?.sourceKind === 'enigma2') break;      /* a satellite channel cannot be tuned through the receiver stream */
-        if (Engine.e2Resume && typeof e2Watch === 'function' && m.capabilities?.sourceKind !== 'enigma2') { const p = Engine.e2Resume; Engine.e2Resume = null; e2Watch(p); break; }
+        if (Engine.e2Resume && typeof e2Watch === 'function' && m.capabilities?.sourceKind !== 'enigma2') { const p = Engine.e2Resume; Engine.e2Resume = null; Engine.e2ResumedAt = Date.now(); e2Watch(p); break; }
         if (Engine.resumeTune && chById(Engine.resumeTune)) { const id = Engine.resumeTune; Engine.resumeTune = ''; tune(id); break; }
         if (S.settings.startup === 'last' && S.channels.length && chById(S.player.ch)) tune(S.player.ch); break;
       case 'closed': Engine.opened = false; setMode('nodevice'); if (S.view === 'preferences') refresh(); break;
@@ -6563,6 +6656,7 @@ if (NATIVE) (() => {
           ? 'This channel is in a multistream carrier, and the card driver has no stream selection: this card cannot show it.'
           : 'This channel is in a multistream carrier, and the card driver refused the stream number: this card cannot show it.'), 'warn');
         break;
+      case 'relayError': toast(`${t('Stream Relay: the source port cannot be opened')} (${m.port}): ${m.detail || ''}`, 'bad'); break;
       case 'scanResult': onScanResult(m); break;
       case 'analyzeResult': onAnalyzeResult(m); break;
       case 'stats': onStats(m); break;
@@ -6591,7 +6685,10 @@ if (NATIVE) (() => {
       case 'player': if (m.state === 'error') toast(t('The player could not open this stream.'), 'bad'); break;
       case 'engineExit':
         /* an Enigma2 channel was playing: after the restart it is opened again, not the satellite card's channel */
-        Engine.e2Resume = typeof E2 !== 'undefined' && E2.borrowed && E2.playing && !E2.playing.iptv ? { ref: E2.playing.ref, name: E2.playing.name } : null;
+        /* only once in 2 minutes: if the engine stops again on the same stream, the card comes back instead (no loop) */
+        Engine.e2Resume = typeof E2 !== 'undefined' && E2.borrowed && E2.playing && !E2.playing.iptv && Date.now() - (Engine.e2ResumedAt || 0) > 120000
+          ? { ref: E2.playing.ref, name: E2.playing.name } : null;
+        if (!Engine.e2Resume && typeof E2 !== 'undefined' && E2.borrowed) { E2.borrowed = false; E2.playing = null; toast(t('The Enigma2 stream stopped the engine again. Back to the satellite card.'), 'warn'); }
         Engine.opening = false; Engine.opened = false; Engine.lastTune = null; setMode('nodevice'); toast(t('The tuner engine stopped. Restarting it.'), 'bad'); setTimeout(() => engine('list'), 1500); break;
       case 'error': if (m.cmd === 'open' && Engine.srOpening) {
           Engine.srOpening = false; Engine.opening = false;
@@ -7586,7 +7683,8 @@ function e2ChannelsHTML() {
       <button class="icon-btn" data-act="e2-zap" data-v="-1" ${E2.playing ? '' : 'disabled'} data-tip="${t('Previous channel')}" aria-label="${t('Previous channel')}">${ic('up')}</button>
       <button class="icon-btn" data-act="e2-zap" data-v="1" ${E2.playing ? '' : 'disabled'} data-tip="${t('Next channel')}" aria-label="${t('Next channel')}">${ic('down')}</button>
       <button class="icon-btn" data-act="e2-zap-box" ${E2.playing && !E2.playing.iptv ? '' : 'disabled'} data-tip="${t('Show this channel on the receiver too')}" aria-label="${t('Show this channel on the receiver too')}">${ic('tv')}</button>
-      <button class="icon-btn" data-act="e2-full" ${E2.playing ? '' : 'disabled'} data-tip="${t('Full screen')}" aria-label="${t('Full screen')}">${ic('expand')}</button></div>
+      <button class="icon-btn" data-act="e2-full" ${E2.playing ? '' : 'disabled'} data-tip="${t('Full screen')}" aria-label="${t('Full screen')}">${ic('expand')}</button>
+      <button class="btn sm danger" data-act="e2-stop" ${E2.playing || E2.borrowed ? '' : 'disabled'} data-tip="${t('Stop Enigma2 and go back to the satellite card')}">${ic('stop')}${t('Stop · back to card')}</button></div>
     <div id="e2-flow" class="hint" style="padding:0 8px 8px" dir="auto">${e2FlowText()}</div></section>`;
   const nowOf = x => E2.epg[x.ref] || E2.epg[x.ref.replace(/:$/, '')] || '';
   const rows = E2.loading === 'services' || E2.loading === 'connect'
@@ -7763,6 +7861,12 @@ CHG['e2-setq'] = el => { E2.setQ = el.value; clearTimeout(e2sT); e2sT = setTimeo
 A['e2-zap'] = el => e2Zap(Number(el.dataset.v) || 1);
 A['e2-zap-box'] = () => { if (E2.playing) e2Api(`/api/zap?sRef=${encodeURIComponent(E2.playing.ref)}`).then(r => toast(r.ok ? t('The receiver shows this channel now.') : e2Err(r), r.ok ? 'good' : 'warn')); };
 A['e2-full'] = () => e2Theater(!E2.theater);
+A['e2-stop'] = () => {
+  if (E2.theater) e2Theater(false);
+  const iptv = E2.playing?.iptv;
+  if (!(typeof e2BackToCard === 'function' && e2BackToCard())) { if (iptv || E2.playing) e2Post({ cmd: 'stop' }); E2.playing = null; E2.pending = null; }
+  e2Render();
+};
 A['e2-stage'] = () => {};
 A['e2-key'] = el => e2Key(el.dataset.v);
 A['e2-status'] = () => e2Status();

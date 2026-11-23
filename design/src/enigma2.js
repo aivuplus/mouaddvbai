@@ -302,7 +302,8 @@ function e2ChannelsHTML() {
       <button class="icon-btn" data-act="e2-zap" data-v="-1" ${E2.playing ? '' : 'disabled'} data-tip="${t('Previous channel')}" aria-label="${t('Previous channel')}">${ic('up')}</button>
       <button class="icon-btn" data-act="e2-zap" data-v="1" ${E2.playing ? '' : 'disabled'} data-tip="${t('Next channel')}" aria-label="${t('Next channel')}">${ic('down')}</button>
       <button class="icon-btn" data-act="e2-zap-box" ${E2.playing && !E2.playing.iptv ? '' : 'disabled'} data-tip="${t('Show this channel on the receiver too')}" aria-label="${t('Show this channel on the receiver too')}">${ic('tv')}</button>
-      <button class="icon-btn" data-act="e2-full" ${E2.playing ? '' : 'disabled'} data-tip="${t('Full screen')}" aria-label="${t('Full screen')}">${ic('expand')}</button></div>
+      <button class="icon-btn" data-act="e2-full" ${E2.playing ? '' : 'disabled'} data-tip="${t('Full screen')}" aria-label="${t('Full screen')}">${ic('expand')}</button>
+      <button class="btn sm danger" data-act="e2-stop" ${E2.playing || E2.borrowed ? '' : 'disabled'} data-tip="${t('Stop Enigma2 and go back to the satellite card')}">${ic('stop')}${t('Stop · back to card')}</button></div>
     <div id="e2-flow" class="hint" style="padding:0 8px 8px" dir="auto">${e2FlowText()}</div></section>`;
   const nowOf = x => E2.epg[x.ref] || E2.epg[x.ref.replace(/:$/, '')] || '';
   const rows = E2.loading === 'services' || E2.loading === 'connect'
@@ -479,6 +480,12 @@ CHG['e2-setq'] = el => { E2.setQ = el.value; clearTimeout(e2sT); e2sT = setTimeo
 A['e2-zap'] = el => e2Zap(Number(el.dataset.v) || 1);
 A['e2-zap-box'] = () => { if (E2.playing) e2Api(`/api/zap?sRef=${encodeURIComponent(E2.playing.ref)}`).then(r => toast(r.ok ? t('The receiver shows this channel now.') : e2Err(r), r.ok ? 'good' : 'warn')); };
 A['e2-full'] = () => e2Theater(!E2.theater);
+A['e2-stop'] = () => {
+  if (E2.theater) e2Theater(false);
+  const iptv = E2.playing?.iptv;
+  if (!(typeof e2BackToCard === 'function' && e2BackToCard())) { if (iptv || E2.playing) e2Post({ cmd: 'stop' }); E2.playing = null; E2.pending = null; }
+  e2Render();
+};
 A['e2-stage'] = () => {};
 A['e2-key'] = el => e2Key(el.dataset.v);
 A['e2-status'] = () => e2Status();

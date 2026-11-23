@@ -9,7 +9,72 @@ SCREENS.cam = () => `<div class="page">${pageHead('card', 'CAM Manager', 'MD-API
           ${s.status === 'testing' ? stateTag('warn', 'Testing') : s.status === 'checked' ? stateTag('idle', 'Details valid, not connected') : stateTag('idle', 'Not tested')}<label class="switch" data-tip="${t(s.enabled ? 'Enabled' : 'Disabled')}"><input id="srv-${s.id}" type="checkbox" data-chg="srv-on" data-v="${s.id}" ${s.enabled ? 'checked' : ''} aria-label="${t('Enabled')}"><i></i></label></div>
         <div class="row"><span class="sub" style="flex:1">${t('Password')}: <span class="mono">••••••••</span></span>${NATIVE ? '' : `<button class="btn sm" data-act="srv-test" data-v="${s.id}">${ic('zap')}${t('Test connection')}</button>`}<button class="btn sm" data-act="srv-edit" data-v="${s.id}">${ic('edit')}${t('Edit')}</button><button class="btn sm danger" data-act="srv-del" data-v="${s.id}">${ic('trash')}${t('Delete')}</button></div></article>`).join('') || `<div class="empty">${ic('server')}<span>${t('No servers yet. Add the details your provider gave you.')}</span></div>`}</div>
       <p class="hint">${t('Server profiles are stored only. A plugin connects to a server with its own configuration file.')}</p></section>
-  </div></div>`;
+  </div>
+  <section class="card" style="padding:12px;margin-top:12px" id="relay-box">${relayPane()}</section></div>`;
+
+/* ---------- OSCam Stream Relay (ICAM channels such as Sky) with the satellite card ----------
+   YOURINADVB serves the channel from the card on the source port, Enigma2 style (/1:0:19:SID:TSID:ONID:NS:0:0:0:);
+   OSCam reads it there, descrambles it with its Stream Relay and sends it back on its relay port, which the player
+   opens. OSCam still gets the ECMs from the MD-API plugin (dvbapi). */
+const RELAY_DEF = { on: false, host: '127.0.0.1', port: 17999, src: 8001, caids: '098C, 098D' };
+const relayCfg = () => ({ ...RELAY_DEF, ...((typeof S !== 'undefined' && S.settings?.relay) || {}) });
+function relayCaids(text) {
+  return String(text || '').split(/[\s,;]+/).map(x => parseInt(x.replace(/^0x/i, ''), 16)).filter(n => Number.isFinite(n) && n > 0 && n <= 0xFFFF);
+}
+/* through Stream Relay? the channel's own choice first, then its CA systems against the list */
+function relayFor(ch, cfg = relayCfg()) {
+  if (!ch || !cfg.on) return false;
+  if (ch.relay === true || ch.relay === false) return ch.relay;
+  const ids = relayCaids(cfg.caids);
+  return (ch.caids || []).some(id => ids.includes(Number(id)));
+}
+/* Enigma2 service reference: orbital position (west = 3600 - x) in the namespace's upper 16 bits */
+function relayRef(ch, sat) {
+  const h = v => (Number(v) >>> 0).toString(16).toUpperCase();
+  let pos = Math.round((Number(sat?.pos) || 0) * 10);
+  if (String(sat?.dir || 'E').toUpperCase() === 'W') pos = 3600 - pos;
+  const ns = ((pos & 0xFFFF) * 0x10000) >>> 0;
+  return `1:0:${h(Number(ch.svcType) || 1)}:${h(ch.sid)}:${h(ch.tsid || 0)}:${h(ch.onid || 0)}:${h(ns)}:0:0:0:`;
+}
+function relayField(ch, sat) {
+  const c = relayCfg();
+  if (!relayFor(ch, c)) return null;
+  return { host: String(c.host || '127.0.0.1').trim(), port: Number(c.port) || 17999, sourcePort: Number(c.src) || 8001, ref: relayRef(ch, sat) };
+}
+function relayPane() {
+  const c = relayCfg(), ch = typeof curCh === 'function' && S.player?.ch ? curCh() : null;
+  const sat = ch && typeof satById === 'function' ? satById(ch.sat) : null;
+  const mode = ch ? (ch.relay === true ? 'on' : ch.relay === false ? 'off' : 'auto') : 'auto';
+  const f = (label, key, val, extra = '') => `<label class="field"><span>${t(label)}</span><input data-chg="relay-set" data-v="${key}" value="${esc(String(val))}" dir="ltr" ${extra}></label>`;
+  return `<div class="card-head">${ic('link')}<h2>${t('OSCam Stream Relay')}</h2><span class="sp"></span><label class="switch"><input type="checkbox" data-chg="relay-on" ${c.on ? 'checked' : ''} aria-label="${t('Enabled')}"><i></i></label></div>
+    <p class="hint">${t('For ICAM channels (Sky...): the channel from the satellite card goes to OSCam, which descrambles it with Stream Relay and sends it back to the player. The MD-API plugin (mdvbapi) must stay on, so OSCam gets the ECMs.')}</p>
+    <div class="grid2">${f('OSCam address', 'host', c.host, 'placeholder="127.0.0.1"')}${f('Stream Relay port', 'port', c.port, 'inputmode="numeric"')}</div>
+    <div class="grid2">${f('Source port (YOURINADVB)', 'src', c.src, 'inputmode="numeric"')}${f('CAIDs through Stream Relay', 'caids', c.caids, 'placeholder="098C, 098D"')}</div>
+    ${ch ? `<div class="set-row"><div><b dir="auto">${esc(ch.name)}</b><small class="ltr">${esc(relayRef(ch, sat))}${(ch.caids || []).length ? ` · CA ${(ch.caids || []).map(x => Number(x).toString(16).toUpperCase().padStart(4, '0')).join(', ')}` : ''}</small></div>
+      <div class="seg">${[['auto', 'Auto'], ['on', 'Always'], ['off', 'Never']].map(([k, l]) => `<button data-act="relay-ch" data-v="${k}" aria-pressed="${mode === k}">${t(l)}</button>`).join('')}</div></div>
+      <div class="row"><span class="badge ${relayFor(ch, c) ? 'good' : ''}">${t(relayFor(ch, c) ? 'This channel plays through Stream Relay' : 'This channel plays directly')}</span></div>` : ''}
+    <details><summary>${t('OSCam settings (oscam.conf)')}</summary><pre class="mono ltr" style="white-space:pre-wrap;user-select:text">[streamrelay]
+stream_relay_enabled = 1
+stream_relay_port    = ${Number(c.port) || 17999}
+stream_relay_ctab    = ${relayCaids(c.caids).map(x => x.toString(16).toUpperCase().padStart(4, '0')).join(',')}
+stream_source_host   = ${String(c.host || '').trim() === '127.0.0.1' || !String(c.host || '').trim() ? '127.0.0.1' : t('the address of this PC')}
+stream_source_port   = ${Number(c.src) || 8001}</pre><p class="hint">${t('Names as in recent OSCam versions; check them against your OSCam. OSCam must also run its dvbapi for the MD-API plugin.')}</p></details>`;
+}
+const relayRender = () => { const b = document.getElementById('relay-box'); if (b) b.innerHTML = relayPane(); };
+/* replays the channel on screen, so a change takes effect at once */
+function relayReplay() { if (typeof post === 'function' && typeof playMsg === 'function' && S.player?.ch && S.player.playing !== false && NATIVE) { const c = curCh(); if (c) post(playMsg(c)); } }
+CHG['relay-on'] = el => { S.settings.relay = { ...relayCfg(), on: el.checked }; save(); relayRender(); relayReplay(); };
+CHG['relay-set'] = el => {
+  const k = el.dataset.v, v = el.value.trim();
+  const val = k === 'port' || k === 'src' ? (Math.round(Number(v)) || RELAY_DEF[k]) : (v || RELAY_DEF[k]);
+  S.settings.relay = { ...relayCfg(), [k]: val }; save(); relayRender(); relayReplay();
+};
+A['relay-ch'] = el => {
+  const ch = S.player?.ch ? curCh() : null; if (!ch) return;
+  if (el.dataset.v === 'on') ch.relay = true; else if (el.dataset.v === 'off') ch.relay = false; else delete ch.relay;
+  save(); relayRender(); relayReplay();
+};
+if (typeof module !== 'undefined') module.exports = { ...(module.exports || {}), relayCaids, relayFor, relayRef, relayField, RELAY_DEF };
 
 /* ---------- MD-API plugins and FFDecsa (live status from the engine) ---------- */
 Object.assign(AR, {

@@ -35,6 +35,13 @@ internal static class Program
     private static FileStream? _recording;
     private static bool _mock;
     private static Plug.PluginEngine? _plugins;
+    /// <summary>An Enigma2 receiver sends channels it has already descrambled: plugins (MD-API, softcams) are not
+    /// given that stream at all - they have nothing to do there, and a plugin that crashes on it took the whole
+    /// engine down (the picture then fell back to the satellite card).</summary>
+    private static volatile bool _bypassPlugins;
+    /// <summary>The program goes to OSCam Stream Relay (ICAM channels): plugins still get its ECMs, but the player
+    /// side receives the packets untouched, because OSCam descrambles them itself (a plugin key would spoil them).</summary>
+    private static volatile bool _relayRaw;
     // Channel change measurements and the signal of the current tuning only
     private static int _tuneSeq;
     private static long _tuneAt, _programAt, _fastPollUntil;
@@ -166,9 +173,12 @@ internal static class Program
                 Interlocked.Exchange(ref _programBytes, 0);
                 _programBytesLast = 0;
                 _programBytesAt = Environment.TickCount64;
-                _plugins?.SetProgram(c.Deserialize<Plug.ProgramRequest>(Wire.Json)!);
+                _relayRaw = c["relay"] is JsonObject;
+                if (_relayRaw) Log.Info("Program: Stream Relay - packets go out as received, OSCam descrambles them");
+                if (!_bypassPlugins) _plugins?.SetProgram(c.Deserialize<Plug.ProgramRequest>(Wire.Json)!);
                 break;
             case "programStop":
+                _relayRaw = false;
                 _plugins?.StopProgram();
                 break;
             case "programKey":
@@ -240,6 +250,9 @@ internal static class Program
             Url = (string?)c["url"] ?? "",
         };
         _tuner = TunerManager.Create(settings, _mock);
+        _bypassPlugins = _tuner.Capabilities.SourceKind == "enigma2";
+        _relayRaw = false;
+        if (_bypassPlugins) { try { _plugins?.StopProgram(); } catch (Exception ex) { Log.Warn($"Plugins: stop for Enigma2: {ex.Message}"); } }
         _tuner.Data += OnData;
         _aligner = new TsAligner((p, o) =>
         {
@@ -656,11 +669,11 @@ internal static class Program
     private static void Process(byte[] data, int length)
     {
         if (_scanner != null || Guide.Enabled) _aligner?.Feed(data, length);
-        var plugins = _plugins;
+        var plugins = _bypassPlugins ? null : _plugins;
         if (plugins != null)
         {
             plugins.Push(data, length);                  // plugin filters, PMT watcher, descrambling -> OnProgram
-            if (plugins.ProgramActive) return;           // the program stream is sent from OnProgram
+            if (plugins.ProgramActive && !_relayRaw) return;   // the program stream is sent from OnProgram
         }
         Output(data, 0, length);
     }
@@ -674,6 +687,7 @@ internal static class Program
             Log.Info($"Zap: program stream (PMT known) {Environment.TickCount64 - _programAt} ms after the channel request");
         }
         Interlocked.Add(ref _programBytes, length);
+        if (_relayRaw) return;                          // Stream Relay: the untouched packets were already sent by Process
         Output(data, offset, length);
     }
 
