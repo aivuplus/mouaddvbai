@@ -1230,7 +1230,9 @@ if (NATIVE) (() => {
           ? 'This channel is in a multistream carrier, and the card driver has no stream selection: this card cannot show it.'
           : 'This channel is in a multistream carrier, and the card driver refused the stream number: this card cannot show it.'), 'warn');
         break;
-      case 'relayError': toast(`${t('Stream Relay: the source port cannot be opened')} (${m.port}): ${m.detail || ''}`, 'bad'); break;
+      case 'relayError': toast(m.error === 'relay'
+        ? `${t('Stream Relay: OSCam does not answer. Start OSCam and check its Stream Relay port')} (${m.host}:${m.port})`
+        : `${t('Stream Relay: the source port cannot be opened')} (${m.port}): ${m.detail || ''}`, 'bad'); break;
       case 'scanResult': onScanResult(m); break;
       case 'analyzeResult': onAnalyzeResult(m); break;
       case 'stats': onStats(m); break;

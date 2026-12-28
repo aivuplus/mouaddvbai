@@ -2,7 +2,7 @@ namespace NOVA.Core.Psi;
 
 /// <summary>
 /// Keeps one service out of a whole transponder: a new PAT that lists only that service, its PMT,
-/// its elementary streams and its PCR. Players on other devices then open the right channel by
+/// its elementary streams and its PCR (and, when asked, its ECM PIDs). Players on other devices then open the right channel by
 /// themselves. Feed whole 188-byte packets from one thread.
 /// </summary>
 public sealed class ServiceFilter
@@ -16,9 +16,13 @@ public sealed class ServiceFilter
     private int _pmtPid = -1;
     private byte _patCc;
     private bool _patReady;
+    private readonly bool _includeEcm;
 
-    public ServiceFilter(int sid, Action<byte[], int> output)
+    /// <param name="includeEcm">Also pass the PIDs named by the PMT's CA descriptors, as an Enigma2 receiver does on
+    /// port 8001: OSCam Stream Relay reads the ECMs from the stream itself.</param>
+    public ServiceFilter(int sid, Action<byte[], int> output, bool includeEcm = false)
     {
+        _includeEcm = includeEcm;
         _sid = sid;
         _output = output;
         _pat = new SectionAssembler(OnPat);
@@ -72,12 +76,25 @@ public sealed class ServiceFilter
         var pids = new HashSet<int> { ((s[8] & 0x1F) << 8) | s[9] };   // PCR
         int info = ((s[10] & 0x0F) << 8) | s[11];
         int i = 12 + info, end = s.Length - 4;
+        if (_includeEcm) AddEcmPids(s, 12, Math.Min(12 + info, end), pids);
         while (i + 5 <= end)
         {
             pids.Add(((s[i + 1] & 0x1F) << 8) | s[i + 2]);
-            i += 5 + (((s[i + 3] & 0x0F) << 8) | s[i + 4]);
+            int esInfo = ((s[i + 3] & 0x0F) << 8) | s[i + 4];
+            if (_includeEcm) AddEcmPids(s, i + 5, Math.Min(i + 5 + esInfo, end), pids);
+            i += 5 + esInfo;
         }
         _pids = pids;
+    }
+
+    private static void AddEcmPids(byte[] s, int i, int end, HashSet<int> pids)
+    {
+        for (; i + 2 <= end; i += 2 + s[i + 1])
+        {
+            if (s[i] != 0x09 || s[i + 1] < 4 || i + 6 > end) continue;
+            int pid = ((s[i + 4] & 0x1F) << 8) | s[i + 5];
+            if (pid is not 0 and not 0x1FFF) pids.Add(pid);
+        }
     }
 
     private void BuildPat(int tsid, int pmtPid)
