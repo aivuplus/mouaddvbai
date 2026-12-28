@@ -1,5 +1,8 @@
 using System.IO;
+using System.Linq;
+using System.Net;
 using System.Net.Http;
+using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -23,6 +26,57 @@ internal sealed class LicenseService
     private readonly Store _store;
     private readonly HttpClient _http;
     private readonly string _serverUrl, _publicKey;
+
+    /// <summary>
+    /// A client built for the license check only. It bypasses two things that make the check time out while a
+    /// browser on the same PC still works: a broken auto-proxy (UseProxy = false) and a dead IPv6 route (the
+    /// connect callback resolves the host and tries IPv4 first, then IPv6, each with its own short timeout).
+    /// </summary>
+    private static readonly HttpClient Net = BuildClient();
+
+    private static HttpClient BuildClient()
+    {
+        var handler = new SocketsHttpHandler
+        {
+            UseProxy = false,
+            AutomaticDecompression = DecompressionMethods.All,
+            ConnectTimeout = TimeSpan.FromSeconds(8),
+            PooledConnectionLifetime = TimeSpan.FromMinutes(2),
+            ConnectCallback = async (ctx, ct) =>
+            {
+                var host = ctx.DnsEndPoint.Host;
+                var port = ctx.DnsEndPoint.Port;
+                IPAddress[] addrs;
+                try { addrs = await Dns.GetHostAddressesAsync(host, ct); }
+                catch (SocketException) { addrs = Array.Empty<IPAddress>(); }
+                var ordered = addrs.Where(a => a.AddressFamily == AddressFamily.InterNetwork)
+                                   .Concat(addrs.Where(a => a.AddressFamily == AddressFamily.InterNetworkV6))
+                                   .ToArray();
+                if (ordered.Length == 0 && IPAddress.TryParse(host, out var literal)) ordered = new[] { literal };
+                Exception? last = null;
+                foreach (var ip in ordered)
+                {
+                    var sock = new Socket(ip.AddressFamily, SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
+                    try
+                    {
+                        using var attempt = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                        attempt.CancelAfter(TimeSpan.FromSeconds(5));
+                        await sock.ConnectAsync(new IPEndPoint(ip, port), attempt.Token);
+                        return new NetworkStream(sock, ownsSocket: true);
+                    }
+                    catch (Exception ex) when (ex is SocketException or OperationCanceledException)
+                    {
+                        last = ex;
+                        sock.Dispose();
+                    }
+                }
+                throw last ?? new SocketException((int)SocketError.HostNotFound);
+            }
+        };
+        var http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(60) };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("YOURINADVB-License/1.1");
+        return http;
+    }
     public string MachineId { get; }
     public bool Configured => _serverUrl.Length > 0 && _publicKey.Length > 0;
     public LicenseDecision Decision { get; private set; } = new(true, "checking", null, false, "");
@@ -178,31 +232,39 @@ internal sealed class LicenseService
         var nonce = LicenseLogic.NewNonce();
         var body = new JsonObject { ["mid"] = MachineId, ["nonce"] = nonce, ["app"] = typeof(LicenseService).Assembly.GetName().Version?.ToString(3) ?? "" };
         if (key != null) body["key"] = key;
-        try
+        var json = body.ToJsonString();
+        // Up to three tries: a slow network or a just-woken Wi-Fi often fails the first connect and succeeds right after.
+        Exception? last = null;
+        for (var attempt = 1; attempt <= 3; attempt++)
         {
-            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(12));
-            using var content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
-            using var resp = await _http.PostAsync(_serverUrl + path, content, cts.Token);
-            var text = await resp.Content.ReadAsStringAsync(cts.Token);
-            var o = JsonNode.Parse(text)?.AsObject();
-            if (!resp.IsSuccessStatusCode) return (null, (string?)o?["error"] ?? $"http {(int)resp.StatusCode}");
-            var payload = (string?)o?["payload"];
-            var sig = (string?)o?["sig"];
-            if (payload is null || sig is null) return (null, "server");
-            var status = LicenseLogic.Accept(payload, sig, _publicKey, MachineId, nonce);
-            if (status is null)
+            try
             {
-                Log.Warn("License: the server answer is not signed by the license key, ignored");
-                return (null, "signature");
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(12));
+                using var content = new StringContent(json, Encoding.UTF8, "application/json");
+                using var resp = await Net.PostAsync(_serverUrl + path, content, cts.Token);
+                var text = await resp.Content.ReadAsStringAsync(cts.Token);
+                var o = JsonNode.Parse(text)?.AsObject();
+                if (!resp.IsSuccessStatusCode) return (null, (string?)o?["error"] ?? $"http {(int)resp.StatusCode}");
+                var payload = (string?)o?["payload"];
+                var sig = (string?)o?["sig"];
+                if (payload is null || sig is null) return (null, "server");
+                var status = LicenseLogic.Accept(payload, sig, _publicKey, MachineId, nonce);
+                if (status is null)
+                {
+                    Log.Warn("License: the server answer is not signed by the license key, ignored");
+                    return (null, "signature");
+                }
+                WriteCache(payload, sig);
+                return (status, null);
             }
-            WriteCache(payload, sig);
-            return (status, null);
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException or InvalidOperationException)
+            {
+                last = ex;
+                if (attempt < 3) { try { await Task.Delay(700); } catch (Exception d) when (d is TaskCanceledException) { } }
+            }
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException or InvalidOperationException)
-        {
-            Log.Info($"License server not reachable ({ex.GetType().Name})");
-            return (null, "offline");
-        }
+        Log.Info($"License server not reachable ({last?.GetType().Name}) after 3 tries");
+        return (null, "offline");
     }
 
     private void Set(LicenseDecision d, LicenseStatus? s = null)

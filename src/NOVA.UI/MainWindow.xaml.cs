@@ -1594,7 +1594,7 @@ public partial class MainWindow : Window
         {
             _relaySrc?.Dispose();
             _relaySrc = null;
-            try { _relaySrc = new TsStreamer(src, loopbackOnly: local, logName: $"Stream Relay source :{src}"); }
+            try { _relaySrc = new TsStreamer(src, loopbackOnly: local); }
             catch (SocketException ex)
             {
                 Log.Warn($"Stream Relay: source port {src} cannot be opened: {ex.Message}");

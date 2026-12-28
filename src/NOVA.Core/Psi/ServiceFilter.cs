@@ -16,15 +16,11 @@ public sealed class ServiceFilter
     private int _pmtPid = -1;
     private byte _patCc;
     private bool _patReady;
-    private readonly bool _withCa;
 
-    /// <param name="withCa">also keep the service's ECM PIDs (CA descriptors of its PMT) and the CAT (PID 1),
-    /// as an Enigma2 receiver streams them to OSCam Stream Relay, which reads the ECMs from the stream.</param>
-    public ServiceFilter(int sid, Action<byte[], int> output, bool withCa = false)
+    public ServiceFilter(int sid, Action<byte[], int> output)
     {
         _sid = sid;
         _output = output;
-        _withCa = withCa;
         _pat = new SectionAssembler(OnPat);
     }
 
@@ -47,18 +43,7 @@ public sealed class ServiceFilter
             _output(p, off);
             return;
         }
-        if (_pids.Contains(pid) || (_withCa && pid == 1)) _output(p, off);
-    }
-
-    /// <summary>The ECM PID of every CA descriptor (tag 0x09) in a descriptor loop.</summary>
-    private static void AddCaPids(byte[] s, int from, int end, HashSet<int> pids)
-    {
-        for (int i = from; i + 2 <= end;)
-        {
-            int tag = s[i], len = s[i + 1];
-            if (tag == 0x09 && len >= 4 && i + 6 <= end) pids.Add(((s[i + 4] & 0x1F) << 8) | s[i + 5]);
-            i += 2 + len;
-        }
+        if (_pids.Contains(pid)) _output(p, off);
     }
 
     private void OnPat(byte[] s)
@@ -87,13 +72,10 @@ public sealed class ServiceFilter
         var pids = new HashSet<int> { ((s[8] & 0x1F) << 8) | s[9] };   // PCR
         int info = ((s[10] & 0x0F) << 8) | s[11];
         int i = 12 + info, end = s.Length - 4;
-        if (_withCa) AddCaPids(s, 12, Math.Min(12 + info, end), pids);
         while (i + 5 <= end)
         {
             pids.Add(((s[i + 1] & 0x1F) << 8) | s[i + 2]);
-            int esInfo = ((s[i + 3] & 0x0F) << 8) | s[i + 4];
-            if (_withCa) AddCaPids(s, i + 5, Math.Min(i + 5 + esInfo, end), pids);
-            i += 5 + esInfo;
+            i += 5 + (((s[i + 3] & 0x0F) << 8) | s[i + 4]);
         }
         _pids = pids;
     }
