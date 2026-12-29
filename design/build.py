@@ -5,8 +5,8 @@ root = Path(__file__).parent
 src = root / 'src'
 css = (src / 'tokens.css').read_text(encoding='utf-8') + (src / 'app.css').read_text(encoding='utf-8')
 js = ''.join((src / f).read_text(encoding='utf-8') + '\n' for f in [
-    'icons.js', 'data.js', 'i18n.js', 'i18n-more.js', 'i18n-plugins.js', 'i18n-mouad.js', 'core.js', 'biss.js', 'video.js', 'shell.js',
-    'screens/tuning.js', 'screens/library.js', 'screens/access.js', 'screens/system.js',
+    'icons.js', 'data.js', 'i18n.js', 'i18n-more.js', 'i18n-plugins.js', 'i18n-mouad.js', 'core.js', 'biss.js', 'feeds.js', 'video.js', 'shell.js',
+    'screens/tuning.js', 'screens/library.js', 'screens/access.js', 'screens/feeds.js', 'screens/system.js',
     'scanmerge.js', 'satini.js', 'm3u.js', 'epg.js', 'translate.js', 'picons-online.js', 'native.js', 'license.js', 'ipaudio.js', 'iptv.js', 'enigma2.js', 'weather.js', 'mouad-ui.js', 'infobar.js', 'plugins.js', 'plugins-builtin.js', 'boot.js'])
 WEB_HEAD = '''<title>YOURINADVB</title>
 <meta name="claude:viewport-fit-sides" content="cover">

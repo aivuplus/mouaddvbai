@@ -549,6 +549,9 @@ public partial class MainWindow : Window
             case "fetchText":
                 _ = FetchAsync((string)m["url"]!, (string?)m["id"], (string?)m["cache"], (bool?)m["preferCache"] ?? false);
                 break;
+            case "feedsFetch":
+                _ = FeedsFetchAsync();
+                break;
             case "osd":
                 _osd?.Update(m["data"] as JsonObject, (bool?)m["show"] ?? false);
                 break;
@@ -1021,6 +1024,42 @@ public partial class MainWindow : Window
     /// Downloads text for the interface. Gzip files (XMLTV guides) are unpacked. With a cache name the text
     /// is also kept on disk, so logo indexes work offline; preferCache uses a copy younger than a week.
     /// </summary>
+    /// <summary>
+    /// Feed keys (Feed Keys screen): the posts of the owner's key channel through the license server. The last good
+    /// answer is kept in feeds-cache.json and sent when the server cannot be reached, marked "cached".
+    /// </summary>
+    private async Task FeedsFetchAsync()
+    {
+        var reply = new JsonObject { ["evt"] = "feeds", ["ok"] = false };
+        var cacheFile = Path.Combine(App.DataDir, "feeds-cache.json");
+        try
+        {
+            if (_license is null) { reply["error"] = "unconfigured"; Post(reply.ToJsonString()); return; }
+            var (text, error) = await _license.FeedsAsync();
+            if (text != null)
+            {
+                reply["ok"] = true;
+                reply["text"] = text;
+                try { Directory.CreateDirectory(Path.GetDirectoryName(cacheFile)!); await File.WriteAllTextAsync(cacheFile, text); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log.Warn($"Feed keys cache: {ex.Message}"); }
+            }
+            else
+            {
+                reply["error"] = error ?? "offline";
+                if (File.Exists(cacheFile))
+                {
+                    try { reply["text"] = await File.ReadAllTextAsync(cacheFile); reply["ok"] = true; reply["cached"] = true; }
+                    catch (IOException) { /* stays a failure */ }
+                }
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            reply["error"] = ex.Message;
+        }
+        Post(reply.ToJsonString());
+    }
+
     private async Task FetchAsync(string url, string? id, string? cache, bool preferCache)
     {
         var reply = new JsonObject { ["evt"] = "fetched", ["ok"] = false, ["id"] = id };
@@ -1609,24 +1648,7 @@ public partial class MainWindow : Window
         _player!.PlayUrl(url, ReadPlayOptions(m["opts"] as JsonObject), "Stream Relay");
         _player.SetVolume(_volume);
         _player.SetMute(_muted);
-        _ = CheckRelayPortAsync(host.Trim('[', ']'), port);
         return true;
-    }
-
-    /// <summary>A relay port nobody listens on would only give a black picture: say so.</summary>
-    private async Task CheckRelayPortAsync(string host, int port)
-    {
-        try
-        {
-            using var tcp = new TcpClient();
-            using var timeout = new CancellationTokenSource(2500);
-            await tcp.ConnectAsync(host, port, timeout.Token);
-        }
-        catch (Exception ex) when (ex is SocketException or OperationCanceledException)
-        {
-            Log.Warn($"Stream Relay: nothing answers on {host}:{port}: {ex.Message}");
-            Post(new JsonObject { ["evt"] = "relayError", ["error"] = "relay", ["host"] = host, ["port"] = port }.ToJsonString());
-        }
     }
 
     private static int FreeTcpPort()

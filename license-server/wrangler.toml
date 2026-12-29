@@ -7,10 +7,13 @@ compatibility_date = "2025-10-01"
 TRIAL_DAYS = "90"
 OWNER_NAME = "Mouad"
 OWNER_TELEGRAM = "https://t.me/Kingsharing1"
+# Feed keys (Feed Keys screen): the relay that holds the private channel's posts. Its read key is a secret:
+#   wrangler secret put FEED_READ_KEY
+FEED_URL = "https://feed.sft.ma/e2sk/keys.php"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "mouaddvb-license"
 database_id = "PUT-THE-ID-FROM-wrangler-d1-create-HERE"
 
-# Secrets (never in this file): wrangler secret put SIGNING_KEY   and   wrangler secret put ADMIN_TOKEN
+# Secrets (never in this file): wrangler secret put SIGNING_KEY   and   wrangler secret put ADMIN_TOKEN   and   wrangler secret put FEED_READ_KEY

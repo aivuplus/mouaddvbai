@@ -15,8 +15,7 @@ SCREENS.cam = () => `<div class="page">${pageHead('card', 'CAM Manager', 'MD-API
 /* ---------- OSCam Stream Relay (ICAM channels such as Sky) with the satellite card ----------
    YOURINADVB serves the channel from the card on the source port, Enigma2 style (/1:0:19:SID:TSID:ONID:NS:0:0:0:);
    OSCam reads it there, descrambles it with its Stream Relay and sends it back on its relay port, which the player
-   opens. The source stream carries the channel's ECM PID, so OSCam (with its Radegast module) reads the ECMs from it,
-   as on Enigma2; an MD-API plugin that sends the ECMs over dvbapi works too. */
+   opens. OSCam still gets the ECMs from the MD-API plugin (dvbapi). */
 const RELAY_DEF = { on: false, host: '127.0.0.1', port: 17999, src: 8001, caids: '098C, 098D' };
 const relayCfg = () => ({ ...RELAY_DEF, ...((typeof S !== 'undefined' && S.settings?.relay) || {}) });
 function relayCaids(text) {
@@ -42,45 +41,24 @@ function relayField(ch, sat) {
   if (!relayFor(ch, c)) return null;
   return { host: String(c.host || '127.0.0.1').trim(), port: Number(c.port) || 17999, sourcePort: Number(c.src) || 8001, ref: relayRef(ch, sat) };
 }
-/* Enigma2's whitelist_streamrelay: one service reference a line. The channels it names (SID, TSID, ONID and orbital
-   position) are set to "Always"; lines for channels that are not in the list are counted. */
-function relayWhitelist(text, channels, satOf) {
-  const key = ref => {
-    const p = ref.split(':'), n = i => parseInt(p[i], 16) || 0;
-    return p.length < 10 ? '' : `${n(3)}:${n(4)}:${n(5)}:${n(6) >>> 16}`;
-  };
-  const wanted = new Set(String(text || '').split(/\r?\n/).map(l => l.trim()).filter(l => l.startsWith('1:0:')).map(key).filter(Boolean));
-  const found = new Set(), matched = [];
-  for (const ch of channels) {
-    const k = key(relayRef(ch, satOf(ch)));
-    if (wanted.has(k)) { matched.push(ch); found.add(k); }
-  }
-  return { matched, lines: wanted.size, missing: wanted.size - found.size };
-}
 function relayPane() {
   const c = relayCfg(), ch = typeof curCh === 'function' && S.player?.ch ? curCh() : null;
   const sat = ch && typeof satById === 'function' ? satById(ch.sat) : null;
   const mode = ch ? (ch.relay === true ? 'on' : ch.relay === false ? 'off' : 'auto') : 'auto';
   const f = (label, key, val, extra = '') => `<label class="field"><span>${t(label)}</span><input data-chg="relay-set" data-v="${key}" value="${esc(String(val))}" dir="ltr" ${extra}></label>`;
   return `<div class="card-head">${ic('link')}<h2>${t('OSCam Stream Relay')}</h2><span class="sp"></span><label class="switch"><input type="checkbox" data-chg="relay-on" ${c.on ? 'checked' : ''} aria-label="${t('Enabled')}"><i></i></label></div>
-    <p class="hint">${t('For ICAM channels (Sky...): the channel from the satellite card goes to OSCam, which descrambles it with Stream Relay and sends it back to the player. OSCam reads the ECMs from that stream.')}</p>
+    <p class="hint">${t('For ICAM channels (Sky...): the channel from the satellite card goes to OSCam, which descrambles it with Stream Relay and sends it back to the player. The MD-API plugin (mdvbapi) must stay on, so OSCam gets the ECMs.')}</p>
     <div class="grid2">${f('OSCam address', 'host', c.host, 'placeholder="127.0.0.1"')}${f('Stream Relay port', 'port', c.port, 'inputmode="numeric"')}</div>
     <div class="grid2">${f('Source port (YOURINADVB)', 'src', c.src, 'inputmode="numeric"')}${f('CAIDs through Stream Relay', 'caids', c.caids, 'placeholder="098C, 098D"')}</div>
     ${ch ? `<div class="set-row"><div><b dir="auto">${esc(ch.name)}</b><small class="ltr">${esc(relayRef(ch, sat))}${(ch.caids || []).length ? ` · CA ${(ch.caids || []).map(x => Number(x).toString(16).toUpperCase().padStart(4, '0')).join(', ')}` : ''}</small></div>
       <div class="seg">${[['auto', 'Auto'], ['on', 'Always'], ['off', 'Never']].map(([k, l]) => `<button data-act="relay-ch" data-v="${k}" aria-pressed="${mode === k}">${t(l)}</button>`).join('')}</div></div>
       <div class="row"><span class="badge ${relayFor(ch, c) ? 'good' : ''}">${t(relayFor(ch, c) ? 'This channel plays through Stream Relay' : 'This channel plays directly')}</span></div>` : ''}
-    <div class="row"><button class="btn sm" data-act="relay-import">${ic('upload')}${t('Import whitelist_streamrelay')}</button></div>
     <details><summary>${t('OSCam settings (oscam.conf)')}</summary><pre class="mono ltr" style="white-space:pre-wrap;user-select:text">[streamrelay]
 stream_relay_enabled = 1
 stream_relay_port    = ${Number(c.port) || 17999}
 stream_relay_ctab    = ${relayCaids(c.caids).map(x => x.toString(16).toUpperCase().padStart(4, '0')).join(',')}
-stream_client_source_host = 0
 stream_source_host   = ${String(c.host || '').trim() === '127.0.0.1' || !String(c.host || '').trim() ? '127.0.0.1' : t('the address of this PC')}
-stream_source_port   = ${Number(c.src) || 8001}
-
-[radegast]
-port    = 9090
-allowed = 127.0.0.1</pre><p class="hint">${t('Names as in recent OSCam versions; check them against your OSCam. OSCam must be built with Stream Relay and Radegast.')}</p></details>`;
+stream_source_port   = ${Number(c.src) || 8001}</pre><p class="hint">${t('Names as in recent OSCam versions; check them against your OSCam. OSCam must also run its dvbapi for the MD-API plugin.')}</p></details>`;
 }
 const relayRender = () => { const b = document.getElementById('relay-box'); if (b) b.innerHTML = relayPane(); };
 /* replays the channel on screen, so a change takes effect at once */
@@ -91,22 +69,12 @@ CHG['relay-set'] = el => {
   const val = k === 'port' || k === 'src' ? (Math.round(Number(v)) || RELAY_DEF[k]) : (v || RELAY_DEF[k]);
   S.settings.relay = { ...relayCfg(), [k]: val }; save(); relayRender(); relayReplay();
 };
-A['relay-import'] = async () => {
-  const [file] = await pickFiles('');
-  if (!file) return;
-  const r = relayWhitelist(await readText(file), S.channels, ch => satById(ch.sat));
-  if (!r.matched.length) { toast(`${t('No channel of your list is in this file')} (${r.lines})`, 'warn'); return; }
-  for (const ch of r.matched) ch.relay = true;
-  S.settings.relay = { ...relayCfg(), on: true };
-  save(); relayRender(); relayReplay();
-  toast(`${t('Channels set to Stream Relay')}: ${r.matched.length} · ${t('Lines without a channel')}: ${r.missing}`, 'good');
-};
 A['relay-ch'] = el => {
   const ch = S.player?.ch ? curCh() : null; if (!ch) return;
   if (el.dataset.v === 'on') ch.relay = true; else if (el.dataset.v === 'off') ch.relay = false; else delete ch.relay;
   save(); relayRender(); relayReplay();
 };
-if (typeof module !== 'undefined') module.exports = { ...(module.exports || {}), relayWhitelist, relayCaids, relayFor, relayRef, relayField, RELAY_DEF };
+if (typeof module !== 'undefined') module.exports = { ...(module.exports || {}), relayCaids, relayFor, relayRef, relayField, RELAY_DEF };
 
 /* ---------- MD-API plugins and FFDecsa (live status from the engine) ---------- */
 Object.assign(AR, {
@@ -278,7 +246,7 @@ function bissModal(b) {
     setErr(m, 'label', v.label.trim() ? '' : t('Enter a name.')); setErr(m, 'key', c.ok ? '' : t(c.msg)); setErr(m, 'target', '');
     if (!v.label.trim() || !c.ok) return;
     const link = bissLinkFor(v.target, S.channels, S.sats);
-    const cand = { ...(b || {}), label: v.label.trim(), key: c.key, target: v.target };
+    const cand = { ...(b || {}), label: v.label.trim(), key: c.key, target: v.target, savedAt: new Date().toISOString() };   /* savedAt: a key you type later wins over an older feed post */
     if (link) cand.link = link; else delete cand.link;
     if (m.querySelector('#f-scope')?.checked) {
       if (link?.kind !== 'tp' || link.t2miPid == null) { setErr(m, 'target', t('Link the key to a transponder that has T2-MI on.')); return; }

@@ -74,5 +74,25 @@ await call('/admin/api/block', { mid: A, blocked: true }, env.ADMIN_TOKEN);
 ok(JSON.parse((await call('/api/check', { mid: A, nonce })).body.payload).state === 'blocked', 'owner can block a PC');
 const panel = await worker.fetch(new Request('https://lic.example/admin'), env);
 ok(panel.status === 200 && (await panel.text()).includes('© Mouad'), 'owner panel page with the copyright');
+/* ---------- feed keys ---------- */
+{
+  const realFetch = globalThis.fetch; let asked = 0, upstream = { ok: true, now: 5, posts: [{ id: 1, ts: 5, text: 'Feed\n11554 H 7200\nKEY 1122334455667788', extra: 'dropped' }] };
+  globalThis.fetch = async url => { asked++; if (!String(url).includes('k=read-secret')) return new Response('no', { status: 403 }); return upstream ? new Response(JSON.stringify(upstream)) : new Response('down', { status: 500 }); };
+  const fenv = { ...env, FEED_URL: 'https://relay.example/keys.php', FEED_READ_KEY: 'read-secret' };
+  const fcall = async (body, e = fenv) => { const r = await worker.fetch(new Request('https://lic.example/api/feeds', { method: 'POST', body: JSON.stringify(body) }), e); return { status: r.status, body: await r.json() }; };
+  const nc = 'q'.repeat(24);
+  ok((await fcall({ mid: 'd'.repeat(64), nonce: nc })).status === 403, 'feeds: a machine that never checked its license is refused');
+  await call('/api/check', { mid: 'd'.repeat(64), nonce: nc, app: '1.3.0' });
+  const f1 = await fcall({ mid: 'd'.repeat(64), nonce: nc });
+  ok(f1.status === 200 && f1.body.ok && f1.body.posts.length === 1 && f1.body.posts[0].text.includes('11554') && !('extra' in f1.body.posts[0]), 'feeds: trial machine gets the posts (only id, ts, text)');
+  ok(!JSON.stringify(f1.body).includes('read-secret'), 'feeds: the read key never reaches the app');
+  ok((await fcall({ mid: A, nonce: nc })).status === 403, 'feeds: a blocked machine is refused');
+  ok((await fcall({ mid: 'd'.repeat(64), nonce: nc }, { ...env })).status === 503, 'feeds: not configured -> 503');
+  upstream = null;
+  const f2 = await fcall({ mid: 'd'.repeat(64), nonce: nc });
+  ok(f2.status === 200 && f2.body.posts.length === 1, 'feeds: relay down -> last good answer');
+  ok((await fcall({ mid: 'bad' })).status === 400, 'feeds: bad machine id refused');
+  globalThis.fetch = realFetch;
+}
 console.log(`\nPassed ${pass}, failed ${fail.length}`);
 if (fail.length) process.exitCode = 1;

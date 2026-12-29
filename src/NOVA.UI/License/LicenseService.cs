@@ -227,6 +227,36 @@ internal sealed class LicenseService
         return r.Error ?? "offline";
     }
 
+    /// <summary>
+    /// Feed keys: the posts of the owner's private key channel, through the license server (POST /api/feeds, the same
+    /// machine id as the check). The relay's read key stays on the server; this PC only ever sees the posts.
+    /// Returns (json text, null) or (null, error code: unconfigured, offline, unknown_machine, expired, relay, ...).
+    /// </summary>
+    public async Task<(string? Text, string? Error)> FeedsAsync()
+    {
+        if (!Configured) return (null, "unconfigured");
+        var json = new JsonObject { ["mid"] = MachineId, ["nonce"] = LicenseLogic.NewNonce(), ["app"] = typeof(LicenseService).Assembly.GetName().Version?.ToString(3) ?? "" }.ToJsonString();
+        for (var attempt = 1; attempt <= 2; attempt++)
+        {
+            try
+            {
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(12));
+                using var content = new StringContent(json, Encoding.UTF8, "application/json");
+                using var resp = await Net.PostAsync(_serverUrl + "/api/feeds", content, cts.Token);
+                var text = await resp.Content.ReadAsStringAsync(cts.Token);
+                var o = JsonNode.Parse(text)?.AsObject();
+                if (!resp.IsSuccessStatusCode || (bool?)o?["ok"] != true) return (null, (string?)o?["error"] ?? $"http {(int)resp.StatusCode}");
+                return (text, null);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException or InvalidOperationException)
+            {
+                if (attempt == 2) { Log.Info($"Feed keys: license server not reachable ({ex.GetType().Name})"); return (null, "offline"); }
+                try { await Task.Delay(700); } catch (Exception d) when (d is TaskCanceledException) { }
+            }
+        }
+        return (null, "offline");
+    }
+
     private async Task<(LicenseStatus? Status, string? Error)> AskAsync(string path, string? key)
     {
         var nonce = LicenseLogic.NewNonce();

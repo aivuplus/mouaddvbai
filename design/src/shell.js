@@ -5,10 +5,10 @@ const NAV = [
 ];
 const SIDE = [
   ['live', 'tv', 'Live TV'], ['channels', 'list', 'Channel Manager'], ['satellites', 'sat', 'Satellite Manager'], ['scan', 'dish', 'Transponder Scan'], ['cam', 'card', 'Plugins'],
-  ['biss', 'key', 'BISS Manager'], ['picons', 'pic', 'Picons Manager'], ['recordings', 'rec', 'Recordings'], ['epg', 'cal', 'EPG (Program Guide)'], ['skins', 'skin', 'Skins & Themes'], ['backup', 'disk', 'Backup & Restore'],
+  ['biss', 'key', 'BISS Manager'], ['feeds', 'zap', 'Feed Keys'], ['picons', 'pic', 'Picons Manager'], ['recordings', 'rec', 'Recordings'], ['epg', 'cal', 'EPG (Program Guide)'], ['skins', 'skin', 'Skins & Themes'], ['backup', 'disk', 'Backup & Restore'],
 ];
 const SCREENS = {};  /* filled by screens/*.js: name -> render() returning HTML */
-const VIEWS = ['live', 'satellites', 'scan', 'channels', 'epg', 'recordings', 'cam', 'biss', 'picons', 'skins', 'preferences', 'backup'];
+const VIEWS = ['live', 'satellites', 'scan', 'channels', 'epg', 'recordings', 'cam', 'biss', 'feeds', 'picons', 'skins', 'preferences', 'backup'];
 let preview = null;  /* skin being previewed before it is applied */
 
 /* YOURINADVB icon (design/brand/mouaddvb-icon.svg; the Windows icon is made from the same drawing) */

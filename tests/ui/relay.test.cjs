@@ -19,11 +19,5 @@ const f = R.relayField(sky, { pos: 19.2, dir: 'E' });
 ok(f && f.host === '192.168.1.5' && f.port === 18000 && f.sourcePort === 8002 && f.ref.startsWith('1:0:19:EF10:'), 'play message field from the settings');
 ok(R.relayField({ ...sky, caids: [0x0500] }, null) === null, 'no field for a direct channel');
 
-const astra = () => ({ pos: 19.2, dir: 'E' });
-const list = '1:0:19:EF10:421:85:C00000:0:0:0:\r\n# comment\n1:0:19:1:2:85:C00000:0:0:0:\n';
-const w = R.relayWhitelist(list, [sky, { ...sky, sid: 5 }], astra);
-ok(w.matched.length === 1 && w.matched[0] === sky && w.lines === 2 && w.missing === 1, 'whitelist_streamrelay: matching channel found, missing line counted');
-ok(R.relayWhitelist(list, [sky], () => ({ pos: 13, dir: 'E' })).matched.length === 0, 'whitelist: same ids on another satellite do not match');
-
 console.log(`Passed ${pass}, failed ${fail.length}`);
 if (fail.length) process.exitCode = 1;

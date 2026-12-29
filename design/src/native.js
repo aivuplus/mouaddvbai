@@ -54,9 +54,40 @@ if (NATIVE) (() => {
   }
   function bissFields(ch, sat, tp) {
     const m = bissMatch(ch, sat, tp);
+    /* Feed keys (Feed Keys screen): the newest key posted for this transponder, unless your own key is newer
+       (feeds.js feedChoice). A T2-MI inner channel takes its key from the T2-MI rules only. */
+    const feed = S.settings.feedAuto !== false && FEEDS.list.length && !(tp && tp.t2mi)
+      ? feedFor(FEEDS.list, Number(tp?.freq ?? ch.f), tp?.pol ?? ch.p, satTenths(sat), Number(tp?.sr) || 0) : null;
+    const pick = feedChoice(m, feed);
+    if (pick.use === 'feed') return { biss: feed.key, bissId: feedKeyId(feed), bissLabel: feed.name, bissHow: 'feed' };
     if (!m.key) return { biss: '', bissId: '', bissLabel: '', bissHow: m.ambiguous ? 'conflict' : '' };
     return { biss: bissCheck(m.key.key).key, bissId: String(m.key.id), bissLabel: m.key.label || '', bissHow: m.how };
   }
+  /* ---------- Feed keys: posts of the owner's key channel, through the license server ---------- */
+  feedsFetch = force => {
+    if (FEEDS.loading && !force) return;
+    FEEDS.loading = true; FEEDS.tried = Date.now();
+    post({ cmd: 'feedsFetch' });
+    setTimeout(() => { if (FEEDS.loading && Date.now() - FEEDS.tried >= 30000) { FEEDS.loading = false; if (S.view === 'feeds') refresh(); } }, 30500);
+  };
+  function onFeeds(m) {
+    const ch = Engine.opened && S.player.playing ? curCh() : null;
+    const before = ch ? bissFields(ch, satById(ch.sat), tpOf(ch)).biss : '';
+    if (!feedsOnData(m)) return;
+    if (!ch) return;
+    const f = bissFields(ch, satById(ch.sat), tpOf(ch));
+    if (f.biss !== before) {
+      bissApplyNow();                                       /* a new key for the channel that plays: used at once */
+      if (f.bissHow === 'feed') toast(`${t('Key from your key channel applied')}: ${f.bissLabel}`, 'good');
+    }
+  }
+  /* every 30 s: a new list when the last one is older than the chosen interval (default 2 minutes) */
+  setInterval(() => {
+    if (S.settings.feedAuto === false && S.view !== 'feeds') return;
+    const every = (Number(S.settings.feedEvery) || 2) * 60e3, since = Date.now() - (FEEDS.at || 0);
+    if (since >= every && Date.now() - (FEEDS.tried || 0) >= Math.min(every, 60e3)) feedsFetch();
+  }, 30e3);
+  setTimeout(() => feedsFetch(), 8000);                    /* after the license check of the start */
   /* Keys changed while a channel plays: the engine takes the new key without restarting the picture. */
   bissApplyNow = () => {
     if (!Engine.opened || !S.player.playing) return;
@@ -69,6 +100,13 @@ if (NATIVE) (() => {
     const L = m.biss, now = L && L.id ? `${L.id}|${L.state}` : '';
     if (now === Engine.bissState) return;
     Engine.bissState = now;
+    if (L && String(L.id || '').startsWith('feed:')) {         /* a feed key (Feed Keys screen) */
+      if (L.state === 'verified') toast(`${t('Feed key verified')}: ${L.label || ''}`, 'good');
+      else if (L.state === 'failed') toast(`${L.label || ''} (${t('from your key channel')}): ${t('Applied, not descrambling (wrong key?)')}`, 'bad');
+      else if (L.state === 'nocsa') toast(t('A BISS key is linked, but FFDecsa.dll is not loaded (CAM page).'), 'warn');
+      if (S.view === 'feeds' && !modals.length) refresh();
+      return;
+    }
     const b = L && L.id ? (S.biss || []).find(x => String(x.id) === String(L.id)) : null;
     if (b && L.state === 'verified') {
       b.verifiedAt = new Date().toISOString(); b.verifiedOn = L.channel || curCh()?.name || ''; save();
@@ -357,7 +395,7 @@ if (NATIVE) (() => {
   }
   function scanNext() {
     if (scan.status !== 'running') return;
-    if (scan.i >= scan.tps.length) { scan.status = 'done'; scan.pct = 100; if (S.view === 'scan') refresh(); toast(`${t('Scan finished')}: ${scan.found.length}`, 'good'); return; }
+    if (scan.i >= scan.tps.length) { scan.status = 'done'; scan.pct = 100; if (feedScanDone()) return; if (S.view === 'scan') refresh(); toast(`${t('Scan finished')}: ${scan.found.length}`, 'good'); return; }
     /* Faster per-transponder dwell (early-out when PAT+SDT are in). The NIT lists the whole network, so it is read
        once and then not waited for on every remaining transponder. */
     const wantNit = !!scan.net && !scan.gotNit;
@@ -1152,6 +1190,7 @@ if (NATIVE) (() => {
         break;
       }
       case 'ready': engine('list'); engine('pluginStatus'); break;
+      case 'feeds': onFeeds(m); break;
       case 'devices': onDevices(m); break;
       case 'opened': Engine.srOpening = false; epgConfig(); Engine.opening = false; Engine.opened = true; Engine.name = m.name; Engine.caps = m.capabilities; Engine.index = Number(S.settings.device) || 0; Engine.lastTune = null; setMode('ready'); renderStatus(); if (S.view === 'preferences') refresh();
         /* a channel of an Enigma2 receiver (Enigma2 screen): play it, no "tuner ready" on every zap */
@@ -1230,9 +1269,7 @@ if (NATIVE) (() => {
           ? 'This channel is in a multistream carrier, and the card driver has no stream selection: this card cannot show it.'
           : 'This channel is in a multistream carrier, and the card driver refused the stream number: this card cannot show it.'), 'warn');
         break;
-      case 'relayError': toast(m.error === 'relay'
-        ? `${t('Stream Relay: OSCam does not answer. Start OSCam and check its Stream Relay port')} (${m.host}:${m.port})`
-        : `${t('Stream Relay: the source port cannot be opened')} (${m.port}): ${m.detail || ''}`, 'bad'); break;
+      case 'relayError': toast(`${t('Stream Relay: the source port cannot be opened')} (${m.port}): ${m.detail || ''}`, 'bad'); break;
       case 'scanResult': onScanResult(m); break;
       case 'analyzeResult': onAnalyzeResult(m); break;
       case 'stats': onStats(m); break;

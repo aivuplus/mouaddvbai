@@ -56,6 +56,43 @@ async function status(env, mid, nonce, app) {
   return signed(env, { mid, nonce, serverTime: now(), ...st, owner: env.OWNER_NAME || 'Mouad', telegram: env.OWNER_TELEGRAM || '' });
 }
 
+/* ---------- feed keys (BISS keys posted in the owner's private Telegram channel) ----------
+   The relay that holds the channel's posts (keys.php on the owner's hosting) needs a secret read key. That key
+   lives only here, as the Worker secret FEED_READ_KEY, never in the app or in GitHub. The app asks
+   POST /api/feeds with the same machine id as the license check; only a machine in trial or licensed gets the
+   posts. The answer is kept 45 s in Cloudflare's cache, so the relay is asked at most about once a minute
+   however many PCs ask. Settings: FEED_URL (var, e.g. https://feed.sft.ma/e2sk/keys.php), FEED_READ_KEY (secret). */
+const FEED_TTL = 45;
+let feedMem = null;                          /* last good answer in this isolate, used if the relay is down */
+async function feeds(env, mid) {
+  const m = await env.DB.prepare('SELECT * FROM machines WHERE machine_id = ?').bind(mid).first();
+  if (!m) return json({ ok: false, error: 'unknown_machine' }, 403);           /* the app checks its license first */
+  const st = await stateOf(env, m);
+  if (st.state !== 'trial' && st.state !== 'licensed') return json({ ok: false, error: st.state }, 403);
+  if (!env.FEED_URL || !env.FEED_READ_KEY) return json({ ok: false, error: 'not_configured' }, 503);
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const cacheKey = new Request('https://feeds.cache.local/v1');
+  if (cache) { const hit = await cache.match(cacheKey); if (hit) return new Response(hit.body, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-feeds': 'cache' } }); }
+  let text = null;
+  try {
+    const url = env.FEED_URL + (env.FEED_URL.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(env.FEED_READ_KEY);
+    const up = await fetch(url, { headers: { 'cache-control': 'no-cache', 'user-agent': 'MouadDVB-License/feeds' } });
+    const body = up.ok ? await up.text() : '';
+    const data = body ? JSON.parse(body) : null;
+    if (data && data.ok === true && Array.isArray(data.posts)) {
+      /* only what the app reads: id, time and text of each post */
+      text = JSON.stringify({ ok: true, now: Number(data.now) || now(), posts: data.posts.slice(0, 300).map(p => ({ id: Number(p.id) || 0, ts: Number(p.ts) || 0, text: String(p.text || '').slice(0, 4000) })) });
+      feedMem = text;
+    }
+  } catch { /* relay down or not JSON: fall back below */ }
+  if (!text) {
+    if (!feedMem) return json({ ok: false, error: 'relay' }, 502);
+    return new Response(feedMem, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-feeds': 'stale' } });
+  }
+  if (cache) await cache.put(cacheKey, new Response(text, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': `max-age=${FEED_TTL}` } }));
+  return new Response(text, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-feeds': 'fresh' } });
+}
+
 /* ---------- app API ---------- */
 async function readBody(req) {
   const text = await req.text();
@@ -69,6 +106,7 @@ async function api(req, env, path) {
   const mid = String(b.mid || ''), nonce = String(b.nonce || '').slice(0, 64), app = String(b.app || '').slice(0, 32);
   if (!MID.test(mid) || nonce.length < 16) return json({ error: 'bad request' }, 400);
   if (path === '/api/check') return status(env, mid, nonce, app);
+  if (path === '/api/feeds') return feeds(env, mid);
   if (path === '/api/activate') {
     const key = String(b.key || '').trim().toUpperCase();
     if (!KEY.test(key)) return json({ error: 'invalid_key' }, 400);
