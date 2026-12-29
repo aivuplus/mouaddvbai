@@ -4,7 +4,9 @@ using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading.Channels;
+using NOVA.Core;
 using NOVA.Core.Psi;
+using NOVA.Logging;
 
 namespace NOVA.UI;
 
@@ -85,10 +87,9 @@ internal sealed class LanServer : IDisposable
             int n = await s.ReadAsync(buf.AsMemory(have), ct);
             if (n == 0) return null;
             have += n;
-            for (int i = 3; i < have; i++)
-                if (buf[i - 3] == '\r' && buf[i - 2] == '\n' && buf[i - 1] == '\r' && buf[i] == '\n') { headEnd = i + 1; break; }
+            headEnd = HttpHead.End(buf.AsSpan(0, have));
         }
-        var head = Encoding.ASCII.GetString(buf, 0, headEnd).Split("\r\n");
+        var head = HttpHead.Lines(Encoding.ASCII.GetString(buf, 0, headEnd));
         var first = head[0].Split(' ');
         if (first.Length < 2) return null;
         int length = 0;
@@ -162,7 +163,7 @@ internal sealed class TsStreamer : IDisposable
     {
         lock (_gate)
         {
-            _filter = new ServiceFilter(sid, AddOne);
+            _filter = new ServiceFilter(sid, AddOne, includeEcm: true);
             _oneLen = 0;
         }
     }
@@ -217,6 +218,7 @@ internal sealed class TsStreamer : IDisposable
         var entry = (queue, whole);
         await s.WriteAsync(Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nContent-Type: video/mp2t\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n"), ct);
         lock (_gate) _clients.Add(entry);
+        if (e2Ref) Log.Info($"Stream Relay: OSCam reads the source stream {req.Path}");
         try
         {
             await foreach (var chunk in queue.Reader.ReadAllAsync(ct)) await s.WriteAsync(chunk, ct);
