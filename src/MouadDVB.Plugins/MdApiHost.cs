@@ -1155,7 +1155,16 @@ namespace MouadDVB.Plugins
                 // checksum, and rewriting bytes 3 and 7 would corrupt the key - the stream "descrambles" to garbage
                 // (bits cleared, no valid PES). Channels whose CW happens to carry the checksum (e.g. DAZN) are
                 // unaffected, so verbatim is always correct here - like AltDVB and SmartDVB.
-                _app.Csa.SetControlWord(parity, cw, "MD-API plugin", false);
+                // ICAM / constant-CW systems (Sky 19.2E 098C/098D/09F0, and others): each ECM delivers only ONE
+                // parity; the other 8 bytes arrive all-zero. Applying that zero would overwrite the good key of that
+                // parity and leave half the packets scrambled (a black picture) - which is why these channels fail
+                // without OSCam Stream Relay. A real control word is never all-zero, so an all-zero CW is ignored and
+                // the previous key of that parity is kept. After the first two ECMs both parities are valid and the
+                // card descrambles the channel locally, exactly as Stream Relay would, with no relay at all.
+                bool zeroCw = cw[0] == 0 && cw[1] == 0 && cw[2] == 0 && cw[3] == 0
+                           && cw[4] == 0 && cw[5] == 0 && cw[6] == 0 && cw[7] == 0;
+                if (!zeroCw)
+                    _app.Csa.SetControlWord(parity, cw, "MD-API plugin", false);
                 if (_cwLogCount < 8)
                 {
                     _cwLogCount++;
@@ -1164,6 +1173,7 @@ namespace MouadDVB.Plugins
                     // key (e.g. a channel with two ECM PIDs) can be compared against what OSCam reports it found.
                     Log.Info("MD-API", "CW #" + _cwLogCount + " " + (parity == 0 ? "even" : "odd") +
                                        " (pbyte 0x" + buf[4].ToString("X2") + ") " + CsaDescrambler.Hex(cw) +
+                                       (zeroCw ? " [ICAM zero - kept previous key]" : "") +
                                        (chMs > 0 ? " at +" + (System.Environment.TickCount64 - chMs) + " ms" : ""));
                 }
                 if (!_app.Csa.Loaded)
