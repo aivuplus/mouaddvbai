@@ -1648,7 +1648,24 @@ public partial class MainWindow : Window
         _player!.PlayUrl(url, ReadPlayOptions(m["opts"] as JsonObject), "Stream Relay");
         _player.SetVolume(_volume);
         _player.SetMute(_muted);
+        _ = CheckRelayPortAsync(host.Trim('[', ']'), port);
         return true;
+    }
+
+    /// <summary>A relay port nobody listens on would only give a black picture: say so.</summary>
+    private async Task CheckRelayPortAsync(string host, int port)
+    {
+        try
+        {
+            using var tcp = new TcpClient();
+            using var timeout = new CancellationTokenSource(2500);
+            await tcp.ConnectAsync(host, port, timeout.Token);
+        }
+        catch (Exception ex) when (ex is SocketException or OperationCanceledException)
+        {
+            Log.Warn($"Stream Relay: nothing answers on {host}:{port}: {ex.Message}");
+            Post(new JsonObject { ["evt"] = "relayError", ["error"] = "relay", ["host"] = host, ["port"] = port }.ToJsonString());
+        }
     }
 
     private static int FreeTcpPort()
