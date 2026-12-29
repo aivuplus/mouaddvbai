@@ -26,6 +26,10 @@ Object.assign(AR, {
   'Use only keys for feeds you are authorized to receive.': 'استعمل فقط شفرات الفيدات المصرح لك باستقبالها.',
 });
 
+/* a button in the top bar too (the sidebar can be hidden): right after BISS */
+if (typeof NAV !== 'undefined' && !NAV.some(x => x[0] === 'feeds')) NAV.splice(NAV.findIndex(x => x[0] === 'biss') + 1, 0, ['feeds', 'zap', 'Feeds']);
+AR['Feeds'] = 'الفيدات';
+
 /* State of the list (filled by feedsOnData from native.js). */
 const FEEDS = { list: [], at: 0, tried: 0, loading: false, cached: false, error: '', f: 'all', q: '', shown: new Set(), lastSat: '' };
 const feedAgo = ts => {
