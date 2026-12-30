@@ -216,7 +216,9 @@ internal sealed class TsStreamer : IDisposable
         }
         var queue = Channel.CreateBounded<byte[]>(new BoundedChannelOptions(2000) { FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true });
         var entry = (queue, whole);
-        await s.WriteAsync(Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nContent-Type: video/mp2t\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n"), ct);
+        // The payload is the local satellite-card TS. Use the HTTP/1.0 live-source
+        // response format that OSCam Stream Relay expects from Enigma2-compatible sources.
+        await s.WriteAsync(Encoding.ASCII.GetBytes("HTTP/1.0 200 OK\r\nConnection: Close\r\nContent-Type: video/mpeg\r\nServer: stream_enigma2\r\n\r\n"), ct);
         lock (_gate) _clients.Add(entry);
         if (e2Ref) Log.Info($"Stream Relay: OSCam reads the source stream {req.Path}");
         try
