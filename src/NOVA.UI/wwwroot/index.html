@@ -1558,6 +1558,10 @@ Object.assign(AR, {
   'the address of this PC': 'عنوان هذا الكمبيوتر',
   'Names as in recent OSCam versions; check them against your OSCam. OSCam must be built with Stream Relay and Radegast.': 'الأسماء كما في إصدارات OSCam الحديثة، تحقق منها في نسختك. ويجب أن يكون OSCam مبنياً مع Stream Relay و Radegast.',
   'Import whitelist_streamrelay': 'استيراد whitelist_streamrelay',
+  'Import OSCam relay settings': 'استيراد إعدادات Stream Relay من OSCam',
+  'No Stream Relay settings found in this file': 'لم أعثر على إعدادات Stream Relay في هذا الملف',
+  'OSCam relay settings imported': 'تم استيراد إعدادات OSCam Relay',
+  'Relay enabled': 'Relay مفعّل',
   'No channel of your list is in this file': 'لا توجد أي قناة من قائمتك في هذا الملف',
   'Channels set to Stream Relay': 'قنوات ضُبطت على Stream Relay',
   'Lines without a channel': 'أسطر بلا قناة',
@@ -4214,6 +4218,23 @@ const relayCfg = () => ({ ...RELAY_DEF, ...((typeof S !== 'undefined' && S.setti
 function relayCaids(text) {
   return String(text || '').split(/[\s,;]+/).map(x => parseInt(x.replace(/^0x/i, ''), 16)).filter(n => Number.isFinite(n) && n > 0 && n <= 0xFFFF);
 }
+/* Read only the Stream Relay section from OSCam/Ncam config; importing a file never touches it. */
+function relayParseOscamConfig(text) {
+  let section = '', enabled = null, port = null, caids = [];
+  for (const raw of String(text || '').split(/\r?\n/)) {
+    const line = raw.replace(/[;#].*$/, '').trim();
+    if (!line) continue;
+    const head = line.match(/^\[([^\]]+)\]$/);
+    if (head) { section = head[1].trim().toLowerCase(); continue; }
+    if (section !== 'streamrelay') continue;
+    const eq = line.indexOf('='); if (eq < 0) continue;
+    const key = line.slice(0, eq).trim().toLowerCase(), value = line.slice(eq + 1).trim();
+    if (key === 'stream_relay_ctab') caids = [...new Set([...caids, ...relayCaids(value)])];
+    else if (key === 'stream_relay_port') { const n = Number(value); if (Number.isInteger(n) && n > 0 && n <= 65535) port = n; }
+    else if (key === 'stream_relay_enabled') enabled = /^(1|true|yes|on)$/i.test(value);
+  }
+  return { caids, port, enabled };
+}
 /* through Stream Relay? the channel's own choice first, then its CA systems against the list */
 function relayFor(ch, cfg = relayCfg()) {
   if (!ch || !cfg.on) return false;
@@ -4261,7 +4282,7 @@ function relayPane() {
     ${ch ? `<div class="set-row"><div><b dir="auto">${esc(ch.name)}</b><small class="ltr">${esc(relayRef(ch, sat))}${(ch.caids || []).length ? ` · CA ${(ch.caids || []).map(x => Number(x).toString(16).toUpperCase().padStart(4, '0')).join(', ')}` : ''}</small></div>
       <div class="seg">${[['auto', 'Auto'], ['on', 'Always'], ['off', 'Never']].map(([k, l]) => `<button data-act="relay-ch" data-v="${k}" aria-pressed="${mode === k}">${t(l)}</button>`).join('')}</div></div>
       <div class="row"><span class="badge ${relayFor(ch, c) ? 'good' : ''}">${t(relayFor(ch, c) ? 'This channel plays through Stream Relay' : 'This channel plays directly')}</span></div>` : ''}
-    <div class="row"><button class="btn sm" data-act="relay-import">${ic('upload')}${t('Import whitelist_streamrelay')}</button></div>
+    <div class="row"><button class="btn sm" data-act="relay-import">${ic('upload')}${t('Import whitelist_streamrelay')}</button><button class="btn sm" data-act="relay-config-import">${ic('upload')}${t('Import OSCam relay settings')}</button></div>
     <details><summary>${t('OSCam settings (oscam.conf)')}</summary><pre class="mono ltr" style="white-space:pre-wrap;user-select:text">[streamrelay]
 stream_relay_enabled = 1
 stream_relay_port    = ${Number(c.port) || 17999}
@@ -4293,12 +4314,28 @@ A['relay-import'] = async () => {
   save(); relayRender(); relayReplay();
   toast(`${t('Channels set to Stream Relay')}: ${r.matched.length} · ${t('Lines without a channel')}: ${r.missing}`, 'good');
 };
+A['relay-config-import'] = async () => {
+  const [file] = await pickFiles('.conf,.cfg,.txt');
+  if (!file) return;
+  const cfg = relayParseOscamConfig(await readText(file));
+  if (!cfg.caids.length && !cfg.port && cfg.enabled === null) { toast(t('No Stream Relay settings found in this file'), 'warn'); return; }
+  const old = relayCfg(), next = { ...old };
+  if (cfg.caids.length) next.caids = cfg.caids.map(x => x.toString(16).toUpperCase().padStart(4, '0')).join(', ');
+  if (cfg.port) next.port = cfg.port;
+  if (cfg.enabled !== null) next.on = cfg.enabled;
+  S.settings.relay = next; save(); relayRender(); relayReplay();
+  const bits = [];
+  if (cfg.caids.length) bits.push(`${t('CAIDs')}: ${cfg.caids.length}`);
+  if (cfg.port) bits.push(`${t('Stream Relay port')}: ${cfg.port}`);
+  if (cfg.enabled !== null) bits.push(`${t('Relay enabled')}: ${cfg.enabled ? t('Yes') : t('No')}`);
+  toast(`${t('OSCam relay settings imported')} · ${bits.join(' · ')}`, 'good');
+};
 A['relay-ch'] = el => {
   const ch = S.player?.ch ? curCh() : null; if (!ch) return;
   if (el.dataset.v === 'on') ch.relay = true; else if (el.dataset.v === 'off') ch.relay = false; else delete ch.relay;
   save(); relayRender(); relayReplay();
 };
-if (typeof module !== 'undefined') module.exports = { ...(module.exports || {}), relayWhitelist, relayCaids, relayFor, relayRef, relayField, RELAY_DEF };
+if (typeof module !== 'undefined') module.exports = { ...(module.exports || {}), relayWhitelist, relayCaids, relayParseOscamConfig, relayFor, relayRef, relayField, RELAY_DEF };
 
 /* ---------- MD-API plugins and FFDecsa (live status from the engine) ---------- */
 Object.assign(AR, {

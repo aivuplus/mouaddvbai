@@ -33,6 +33,7 @@ public partial class MainWindow : Window
     private TsStreamer? _streamer;
     /// <summary>Stream source for OSCam Stream Relay: OSCam reads the channel here (Enigma2 style address).</summary>
     private TsStreamer? _relaySrc;
+    private int _relayPlayGeneration;
     private double[] _pic = [1, 1, 1, 1, 0];  // brightness, contrast, saturation, gamma, hue (neutral)
     private string _stereo = "stereo";
     private TsStreamer? _extStreamer;
@@ -452,13 +453,15 @@ public partial class MainWindow : Window
                 _player?.SetWindowSize((int)(double)m["w"]!, (int)(double)m["h"]!);
                 break;
             case "play":
+                int relayGeneration = Interlocked.Increment(ref _relayPlayGeneration);
                 _currentSid = (int)m["sid"]!;
                 _streamer?.SetService(_currentSid);
                 _extStreamer?.SetService(_currentSid);
                 _udpOut?.SetService(_currentSid);
-                if (m["relay"] is JsonObject relay && _player != null && PlayRelay(relay, m))
+                if (m["relay"] is JsonObject relay && _player != null)
                 {
                     _pendingPlay = null;
+                    _ = PlayRelayAsync(relay, m, relayGeneration);
                 }
                 else if (!PlayWithLav(m))
                 {
@@ -1621,12 +1624,16 @@ public partial class MainWindow : Window
     /// (as an Enigma2 receiver does on 8001), OSCam reads it there, descrambles it and sends it back on its relay port,
     /// which the player opens. The ECMs still reach OSCam through the MD-API plugin.
     /// </summary>
-    private bool PlayRelay(JsonObject r, JsonObject m)
+    private async Task PlayRelayAsync(JsonObject r, JsonObject m, int generation)
     {
         string host = ((string?)r["host"] ?? "127.0.0.1").Trim();
         int port = (int?)r["port"] ?? 17999, src = (int?)r["sourcePort"] ?? 8001;
         string sref = ((string?)r["ref"] ?? "").Trim();
-        if (host.Length == 0 || port is < 1 or > 65535 || src is < 1 or > 65535 || !sref.StartsWith("1:", StringComparison.Ordinal)) return false;
+        if (host.Length == 0 || port is < 1 or > 65535 || src is < 1 or > 65535 || !sref.StartsWith("1:", StringComparison.Ordinal))
+        {
+            PlayDirect(m);
+            return;
+        }
         bool local = host is "127.0.0.1" or "localhost" or "::1";
         if (_streamer is { } net && net.Port == src) { _relaySrc?.Dispose(); _relaySrc = null; }   // the network stream already serves this port
         else if (_relaySrc is null || _relaySrc.Port != src)
@@ -1638,33 +1645,52 @@ public partial class MainWindow : Window
             {
                 Log.Warn($"Stream Relay: source port {src} cannot be opened: {ex.Message}");
                 Post(new JsonObject { ["evt"] = "relayError", ["error"] = "source", ["port"] = src, ["detail"] = ex.Message }.ToJsonString());
-                return false;
+                PlayDirect(m);
+                return;
             }
         }
         _relaySrc?.SetService(_currentSid);
+        if (!await RelayPortAvailableAsync(host.Trim('[', ']'), port))
+        {
+            if (generation != Volatile.Read(ref _relayPlayGeneration)) return;
+            Log.Warn($"Stream Relay: nothing answers on {host}:{port}; using direct playback");
+            Post(new JsonObject { ["evt"] = "relayError", ["error"] = "relay", ["host"] = host, ["port"] = port }.ToJsonString());
+            PlayDirect(m);
+            return;
+        }
+        if (generation != Volatile.Read(ref _relayPlayGeneration)) return;
         _lav?.Stop();
         string url = $"http://{(host.Contains(':') && !host.StartsWith('[') ? $"[{host}]" : host)}:{port}/{sref}";
         Log.Info($"Stream Relay: source http://{(local ? "127.0.0.1" : "*")}:{src}/{sref}, player {url}");
         _player!.PlayUrl(url, ReadPlayOptions(m["opts"] as JsonObject), "Stream Relay");
         _player.SetVolume(_volume);
         _player.SetMute(_muted);
-        _ = CheckRelayPortAsync(host.Trim('[', ']'), port);
-        return true;
     }
 
-    /// <summary>A relay port nobody listens on would only give a black picture: say so.</summary>
-    private async Task CheckRelayPortAsync(string host, int port)
+    private async Task<bool> RelayPortAvailableAsync(string host, int port)
     {
         try
         {
             using var tcp = new TcpClient();
-            using var timeout = new CancellationTokenSource(2500);
+            using var timeout = new CancellationTokenSource(1000);
             await tcp.ConnectAsync(host, port, timeout.Token);
+            return true;
         }
         catch (Exception ex) when (ex is SocketException or OperationCanceledException)
         {
-            Log.Warn($"Stream Relay: nothing answers on {host}:{port}: {ex.Message}");
-            Post(new JsonObject { ["evt"] = "relayError", ["error"] = "relay", ["host"] = host, ["port"] = port }.ToJsonString());
+            return false;
+        }
+    }
+
+    private void PlayDirect(JsonObject m)
+    {
+        if (!PlayWithLav(m))
+        {
+            if (_player is null) { _pendingPlay = m; Log.Info("Channel asked for before LibVLC was ready: played when it is"); }
+            else _pendingPlay = null;
+            _player?.Play(_currentSid, ReadPlayOptions(m["opts"] as JsonObject));
+            _player?.SetVolume(_volume);
+            _player?.SetMute(_muted);
         }
     }
 
