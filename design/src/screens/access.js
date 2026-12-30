@@ -97,7 +97,8 @@ stream_source_port   = ${Number(c.src) || 8001}
 
 [radegast]
 port    = 9090
-allowed = 127.0.0.1</pre><p class="hint">${t('Names as in recent OSCam versions; check them against your OSCam. OSCam must be built with Stream Relay and Radegast.')}</p></details>`;
+allowed = 127.0.0.1
+user    = anonymous</pre><p class="hint">${t('In oscam.user, add an account named anonymous, allow the radegast protocol, and give it access to the reader used for this channel.')}</p><p class="hint">${t('Names as in recent OSCam versions; check them against your OSCam. OSCam must be built with Stream Relay and Radegast.')}</p></details>`;
 }
 const relayRender = () => { const b = document.getElementById('relay-box'); if (b) b.innerHTML = relayPane(); };
 /* replays the channel on screen, so a change takes effect at once */

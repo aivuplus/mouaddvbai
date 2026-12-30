@@ -177,6 +177,7 @@ Object.assign(AR, {
   'No Stream Relay settings found in this file': 'لم أعثر على إعدادات Stream Relay في هذا الملف',
   'OSCam relay settings imported': 'تم استيراد إعدادات OSCam Relay',
   'Relay enabled': 'Relay مفعّل',
+  'In oscam.user, add an account named anonymous, allow the radegast protocol, and give it access to the reader used for this channel.': 'في ملف oscam.user أضف حسابًا باسم anonymous، واسمح له ببروتوكول radegast، واربطه بمجموعة تتيح الوصول إلى القارئ المستخدم لهذه القناة.',
   'No channel of your list is in this file': 'لا توجد أي قناة من قائمتك في هذا الملف',
   'Channels set to Stream Relay': 'قنوات ضُبطت على Stream Relay',
   'Lines without a channel': 'أسطر بلا قناة',
