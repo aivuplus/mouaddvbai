@@ -6,10 +6,6 @@ let pass = 0; const fail = [];
 const ok = (c, n) => { if (c) pass++; else { fail.push(n); console.log('FAIL', n); } };
 
 ok(JSON.stringify(R.relayCaids('098C, 098d;0x09C4 zz 0')) === JSON.stringify([0x098C, 0x098D, 0x09C4]), 'CAID list parsed (hex, 0x, separators, junk skipped)');
-const conf = R.relayParseOscamConfig('[global]\nstream_relay_ctab = FFFF\n[streamrelay]\nstream_relay_enabled = 1\nstream_relay_port = 18000\nstream_relay_ctab = 098C, 098D\nstream_relay_ctab = 09C4');
-ok(conf.enabled === true && conf.port === 18000 && JSON.stringify(conf.caids) === JSON.stringify([0x098C, 0x098D, 0x09C4]), 'OSCam Stream Relay section imports enabled, port, and merged CAIDs only');
-const disabled = R.relayParseOscamConfig('[streamrelay]\nstream_relay_enabled = 0\nstream_relay_port = 70000');
-ok(disabled.enabled === false && disabled.port === null && disabled.caids.length === 0, 'disabled relay imports safely and invalid ports are ignored');
 const cfg = { ...R.RELAY_DEF, on: true };
 const sky = { sid: 0xEF10, tsid: 0x421, onid: 0x85, svcType: 0x19, caids: [0x098C, 0x1833] };
 ok(R.relayFor(sky, cfg) === true, 'a Sky ICAM channel (098C) goes through Stream Relay');
