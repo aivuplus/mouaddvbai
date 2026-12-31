@@ -22,6 +22,7 @@ internal sealed class LanServer : IDisposable
     private readonly TcpListener _listener;
     private readonly CancellationTokenSource _cts = new();
     private readonly Func<LanRequest, Stream, CancellationToken, Task> _handler;
+    private readonly SemaphoreSlim _clientSlots = new(128, 128);
 
     public int Port { get; }
 
@@ -55,26 +56,31 @@ internal sealed class LanServer : IDisposable
             TcpClient client;
             try { client = await _listener.AcceptTcpClientAsync(_cts.Token); }
             catch (Exception ex) when (ex is OperationCanceledException or SocketException or ObjectDisposedException) { return; }
+            if (!_clientSlots.Wait(0)) { client.Dispose(); continue; }
             _ = Serve(client);
         }
     }
 
     private async Task Serve(TcpClient client)
     {
-        using (client)
+        try
         {
-            client.NoDelay = true;
-            var stream = client.GetStream();
-            try
+            using (client)
             {
-                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
-                timeout.CancelAfter(TimeSpan.FromSeconds(10));
-                var req = await ReadRequest(stream, client.Client.RemoteEndPoint?.ToString() ?? "", timeout.Token);
-                if (req is null) return;
-                await _handler(req, stream, _cts.Token);
+                client.NoDelay = true;
+                var stream = client.GetStream();
+                try
+                {
+                    using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
+                    timeout.CancelAfter(TimeSpan.FromSeconds(10));
+                    var req = await ReadRequest(stream, client.Client.RemoteEndPoint?.ToString() ?? "", timeout.Token);
+                    if (req is null) return;
+                    await _handler(req, stream, _cts.Token);
+                }
+                catch (Exception ex) when (ex is IOException or SocketException or OperationCanceledException or ObjectDisposedException or InvalidOperationException or FormatException or ArgumentException) { }
             }
-            catch (Exception ex) when (ex is IOException or SocketException or OperationCanceledException or ObjectDisposedException or InvalidOperationException) { }
         }
+        finally { _clientSlots.Release(); }
     }
 
     private static async Task<LanRequest?> ReadRequest(Stream s, string remote, CancellationToken ct)
@@ -93,9 +99,16 @@ internal sealed class LanServer : IDisposable
         var first = head[0].Split(' ');
         if (first.Length < 2) return null;
         int length = 0;
+        bool sawLength = false;
         foreach (var line in head.Skip(1))
-            if (line.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase)) int.TryParse(line[15..].Trim(), out length);
-        length = Math.Clamp(length, 0, 65536);
+        {
+            if (line.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase))
+            {
+                if (sawLength || !int.TryParse(line[15..].Trim(), out length) || length < 0 || length > 65536) return null;
+                sawLength = true;
+            }
+            else if (line.StartsWith("Transfer-Encoding:", StringComparison.OrdinalIgnoreCase)) return null;
+        }
         var body = new byte[length];
         int got = Math.Min(length, have - headEnd);
         Buffer.BlockCopy(buf, headEnd, body, 0, got);
@@ -216,11 +229,7 @@ internal sealed class TsStreamer : IDisposable
         }
         var queue = Channel.CreateBounded<byte[]>(new BoundedChannelOptions(2000) { FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true });
         var entry = (queue, whole);
-        // OSCam's stream-relay source client is modeled on the Enigma2 HTTP endpoint:
-        // it expects this HTTP/1.0 response and MIME type before reading the endless TS body.
-        // Keep the exact header form OSCam-compatible (LF line endings).
-        await s.WriteAsync(Encoding.ASCII.GetBytes("HTTP/1.0 200 OK\nConnection: Close\nContent-Type: video/mpeg\nServer: stream_enigma2\n\n"), ct);
-        await s.FlushAsync(ct);
+        await s.WriteAsync(Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nContent-Type: video/mp2t\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n"), ct);
         lock (_gate) _clients.Add(entry);
         if (e2Ref) Log.Info($"Stream Relay: OSCam reads the source stream {req.Path}");
         try

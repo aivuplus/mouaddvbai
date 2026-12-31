@@ -26,8 +26,8 @@ Your data
 Requirements
   Windows 10 or 11 (64-bit), Microsoft Edge WebView2 Runtime (included in Windows 11), a DVB-S/S2 card
   with a BDA driver for satellite TV (IPTV, IP Audio and weather work without a card).
-  .NET 10 Desktop Runtime (x64): the Setup installs it if missing. For this portable folder, install it once by
-  hand from https://dotnet.microsoft.com/download/dotnet/10.0 (the 32-bit engine carries its own runtime, so no
+  .NET 9 Desktop Runtime (x64): the Setup installs it if missing. For this portable folder, install it once by
+  hand from https://dotnet.microsoft.com/download/dotnet/9.0 (the 32-bit engine carries its own runtime, so no
   x86 .NET is needed). The media engine (LibVLC) is bundled in the libvlc folder, so no VLC install is required.
 
 -----------------------------------------------------------------------------------------------

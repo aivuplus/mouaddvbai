@@ -1742,7 +1742,7 @@ public partial class MainWindow : Window
             await LanServer.Reply(s, 200, "text/html; charset=utf-8", _remotePage, ct);
             return;
         }
-        if (!req.Query.TryGetValue("pin", out var pin) || _remotePin.Length == 0 || pin != _remotePin)
+        if (!req.Query.TryGetValue("pin", out var pin) || _remotePin.Length == 0 || !RemotePinMatches(pin, _remotePin))
         {
             await LanServer.Reply(s, 403, "application/json", "{\"error\":\"pin\"}", ct);
             return;
@@ -1766,6 +1766,13 @@ public partial class MainWindow : Window
             return;
         }
         await LanServer.Reply(s, 404, "text/plain", "Not found", ct);
+    }
+
+    private static bool RemotePinMatches(string supplied, string expected)
+    {
+        byte[] a = System.Text.Encoding.UTF8.GetBytes(supplied);
+        byte[] b = System.Text.Encoding.UTF8.GetBytes(expected);
+        return a.Length == b.Length && System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(a, b);
     }
 
     /// <summary>Audio, subtitle and teletext buttons on the info bar, or their keyboard shortcuts.</summary>

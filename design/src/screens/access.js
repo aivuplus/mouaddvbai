@@ -1,6 +1,6 @@
 /* CAM Manager, BISS Manager, Picon Manager */
 const CAM_TYPES = ['CCcam', 'Newcamd', 'Other plugin'];
-SCREENS.cam = () => `<div class="page">${pageHead('card', 'CAM Manager', 'MD-API plugins (AltDVB compatible), FFDecsa descrambling and connection profiles.', `<button class="btn primary" data-act="srv-add">${ic('plus')}${t('Add server')}</button>`)}
+SCREENS.cam = () => `<div class="page">${pageHead('card', 'CAM Manager', 'MD-API plugins for YOURINADVB, FFDecsa descrambling and connection profiles.', `<button class="btn primary" data-act="srv-add">${ic('plus')}${t('Add server')}</button>`)}
   <div class="note"> ${ic('shield')}<div>${t('Use only with services you are authorized to receive. Plugins are third-party modules that you install yourself.')}</div></div>
   <div class="panes" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
     <section class="card pane scroll" id="plug-box">${plugPane()}</section>
@@ -110,7 +110,7 @@ if (typeof module !== 'undefined') module.exports = { ...(module.exports || {}),
 
 /* ---------- MD-API plugins and FFDecsa (live status from the engine) ---------- */
 Object.assign(AR, {
-  'MD-API plugins (AltDVB compatible), FFDecsa descrambling and connection profiles.': 'إضافات MD-API (متوافقة مع AltDVB)، فك التشفير FFDecsa وملفات الاتصال.',
+  'MD-API plugins for YOURINADVB, FFDecsa descrambling and connection profiles.': 'إضافات MD-API لـ YOURINADVB، فك التشفير FFDecsa وملفات الاتصال.',
   'Use only with services you are authorized to receive. Plugins are third-party modules that you install yourself.': 'استعملها فقط مع القنوات المرخص لك باستقبالها. الإضافات برامج خارجية تثبتها بنفسك.',
   'Server profiles are stored only. A plugin connects to a server with its own configuration file.': 'ملفات السيرفرات محفوظة فقط. الإضافة تتصل بالسيرفر عبر ملف إعداداتها الخاص.',
   'MD-API plugins': 'إضافات MD-API', 'Plugins run in the Windows app.': 'الإضافات تعمل في تطبيق Windows فقط.', 'Waiting for the engine...': 'في انتظار المحرك...',

@@ -1,4 +1,4 @@
-﻿; MouadDVB installer (based on NOVA DVB Studio). Built by the GitHub workflow with Inno Setup.
+; MouadDVB installer (based on NOVA DVB Studio). Built by the GitHub workflow with Inno Setup.
 #define AppVersion GetEnv("MOUADDVB_VERSION")
 #if AppVersion == ""
   #define AppVersion "1.3.0"
@@ -49,7 +49,7 @@ Name: "{autodesktop}\MouadDVB"; Filename: "{app}\MouadDVB.exe"; Tasks: desktopic
 [Run]
 ; .NET Desktop Runtime (x64) for the WPF app, installed once if missing (the engine is self-contained and needs none).
 ; Downloaded on the Ready page (see [Code]).
-Filename: "{tmp}\dotnet-desktop-x64.exe"; Parameters: "/install /quiet /norestart"; StatusMsg: "Installing .NET 10 Desktop Runtime (x64)..."; Check: NeedsNetX64; Flags: waituntilterminated
+Filename: "{tmp}\dotnet-desktop-x64.exe"; Parameters: "/install /quiet /norestart"; StatusMsg: "Installing .NET 9 Desktop Runtime (x64)..."; Check: NeedsNetX64; Flags: waituntilterminated
 ; JavaScript add-ons that stream to the network or serve the phone remote need incoming connections on the local network.
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""MouadDVB"""; Flags: runhidden
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""MouadDVB"" dir=in action=allow program=""{app}\MouadDVB.exe"" profile=private enable=yes"; Flags: runhidden
@@ -64,12 +64,12 @@ Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=
 ; The 32-bit engine (MD-API plugins) is in {app}\engine.
 
 [Code]
-// The build is framework-dependent: it needs .NET 10 installed. If a runtime is missing, the installer downloads
+// The build is framework-dependent: it needs .NET 9 installed. If a runtime is missing, the installer downloads
 // the official Microsoft package on the Ready page and installs it silently (see [Run]). Already-present runtimes
 // are detected by their shared-framework folder and skipped, so no download happens when .NET is already there.
 const
   DotNetMajor = '10';
-  UrlDesktopX64 = 'https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe';
+  UrlDesktopX64 = 'https://aka.ms/dotnet/9.0/windowsdesktop-runtime-win-x64.exe';
 
 var
   DownloadPage: TDownloadWizardPage;
@@ -127,7 +127,7 @@ begin
             Log('.NET download cancelled by the user')
           else
             SuppressibleMsgBox('Could not download the .NET runtime automatically.' + #13#10 +
-              'Install .NET 10 Desktop Runtime (x64) from dotnet.microsoft.com, then run MouadDVB.',
+              'Install .NET 9 Desktop Runtime (x64) from dotnet.microsoft.com, then run MouadDVB.',
               mbError, MB_OK, IDOK);
           // Let setup continue: the app files still install; .NET can be added by hand if the download failed.
         end;
